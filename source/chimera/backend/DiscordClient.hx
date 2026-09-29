@@ -28,9 +28,8 @@ import hxdiscord_rpc.Types;
 class DiscordClient
 {
     public static var isInitialized:Bool = false;
-    // Client ID real de Discord Developer Portal — reemplazar por el de
-    // esta aplicación antes de publicar.
-    static inline var DEFAULT_CLIENT_ID:String = "1234567890123456789";
+    // Ronda 180: Application ID real (antes un marcador falso -> Discord rechazaba la conexión y nunca aparecía la presencia).
+    static inline var DEFAULT_CLIENT_ID:String = "1554404880322531378";
     public static var clientID(default, set):String = DEFAULT_CLIENT_ID;
 
     /**
@@ -112,7 +111,7 @@ class DiscordClient
                             if (shouldUpdate)
                                 try { updatePresence(); } catch (e:Dynamic) {}
                         }
-                        Sys.sleep(1.0);
+                        Sys.sleep(0.5); // Ronda 180: 1.0 -> 0.5
                     }
                 });
             }

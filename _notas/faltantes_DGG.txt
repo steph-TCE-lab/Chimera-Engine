@@ -1077,3 +1077,11 @@ INCERTIDUMBRE: compila? (mucho código nuevo sin compilar). Orden de capas del s
   (<=100 detrás de gf, <=200 detrás de dad, <=300 detrás de bf, >300 delante de bf).
 PROBAR: Mindless Reborn (V-slice-port) y Playtime 2026. Revisar la traza "[VSlice] N .hxc, M clases (...)" y los
   "[VSlice] Error en X.metodo" en el log.
+
+==================== RONDA 180 — Discord RP: client ID real ====================
+CAUSA: DEFAULT_CLIENT_ID era el marcador "1234567890123456789" -> Discord rechaza la conexión, la presencia nunca aparecía.
+HECHO: DiscordClient.DEFAULT_CLIENT_ID = 1554404880322531378 (app creada por el usuario); RunCallbacks/UpdatePresence cada 0.5 s (antes 1.0).
+REQUISITOS del usuario: Discord de escritorio abierto ANTES del juego; Ajustes > Actividad > compartir actividad activo;
+  imagen "icon" subida en Developer Portal > Rich Presence > Art Assets (tarda unos minutos).
+PROBAR: log "[DiscordClient] Conectado a Discord como: <usuario>"; si sale "Error (...)" pasarlo.
+NO HECHO (opcional): imágenes pequeñas por contexto (requieren assets subidos), tiempo restante de canción, isInitialized solo tras onReady.
