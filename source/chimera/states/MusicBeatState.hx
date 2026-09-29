@@ -138,7 +138,8 @@ class MusicBeatState extends FlxState
 
     override public function draw():Void
     {
-        try { TextFixer.fixAllInState(this); } catch(e:Dynamic) { }
+        // Ronda 181: fixAllInState cada draw recorría todo el state y hacía setFormat+updateHitbox a CADA FlxText (regenera
+        // el texto cada frame). Con F10 activo PlayState._drawProfiled se lo saltaba (por eso subía el FPS). fixBasic ya corre en add/insert.
         try { super.draw(); } catch(e:Dynamic) { }
     }
 }

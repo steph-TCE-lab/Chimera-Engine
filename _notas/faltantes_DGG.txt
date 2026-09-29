@@ -1085,3 +1085,12 @@ REQUISITOS del usuario: Discord de escritorio abierto ANTES del juego; Ajustes >
   imagen "icon" subida en Developer Portal > Rich Presence > Art Assets (tarda unos minutos).
 PROBAR: log "[DiscordClient] Conectado a Discord como: <usuario>"; si sale "Error (...)" pasarlo.
 NO HECHO (opcional): imágenes pequeñas por contexto (requieren assets subidos), tiempo restante de canción, isInitialized solo tras onReady.
+
+==================== RONDA 181 — F10 subía el FPS: TextFixer.fixAllInState por frame ====================
+CAUSA: MusicBeatState.draw() llamaba TextFixer.fixAllInState(this) en CADA draw: recorre el state (y grupos/subState) y a cada
+FlxText le hace setFormat + updateHitbox (regenera el texto) y fieldWidth = FlxG.width. PlayState con F10 usa _drawProfiled (no pasa
+por MusicBeatState.draw) -> se saltaba ese costo: 42 fps sin F10 vs 157 con F10 (mismo punto de la canción, 5 s de diferencia).
+HECHO: quitada la llamada por frame en MusicBeatState.draw. fixBasic sigue en add()/insert().
+RIESGO: textos creados/modificados después de add() (scripts) ya no se "arreglan" cada frame; con F10 se veía igual, así que se espera sin cambio visible.
+  Si algún FlxText aparece con tamaño/ancho raro o vacío, reportar (mod + pantalla).
+PROBAR: mismo punto de la canción sin F10: debe igualar los fps de con F10; revisar textos de HUD/menús/scripts.
