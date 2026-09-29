@@ -1046,3 +1046,34 @@ PENDIENTE (no hecho, grande/riesgoso): 3) runtime de scripts V-Slice (.hxc: Scri
 PROBAR: Voyage (historia: video + diálogo; reintentar tras morir no repite), MFM *-pico (diálogo no se repite al reintentar,
    sí al entrar de nuevo desde el menú), Bob&Bosip, 3EXTRA youre-mine y 1VOIID rejected (video sprite), Voiid Chronicles
    ("video event"), Garcello (aviso de motor).
+
+==================== RONDA 179 — Runtime de scripts V-Slice (.hxc) ====================
+NUEVO source/chimera/vslice/:
+- VSliceRuntime: al crear el PlayState (antes del countdown) carga <mod>/scripts/**.hxc, arregla sintaxis
+  (x ?? y -> __vsNC(x, y); a?.b = v -> if (a != null) a.b = v), extrae clases (CodenameSyntax) y las compila con
+  ScriptedClassDef (modo V-Slice). Instancia una vez cada Module/Song/Stage/SongEvent/NoteKind/*Character.
+  Eventos: buildStage, onStateChangeEnd(targetState=PlayState), onSongLoaded, onCreate, onCountdownStart,
+  onCountdownStep(THREE..GO)/onCountdownEnd, onSongStart, onUpdate(+update del stage), onStepHit, onBeatHit,
+  onNoteHit/onNoteMiss (solo cabezas; note kinds solo para su kind), onSongEvent + SongEvent.handleEvent (eventos
+  originales del chart: Song.hx ahora guarda SONG.vsliceEvents), onPause/onResume, onGameOver, onSongEnd, onDestroy.
+  Orden: módulos (prioridad) -> stage -> personajes -> canción. Errores: 1 traza por script.método.
+  onSongRetry NO se despacha (reiniciar en Chimera recrea el PlayState y el runtime).
+- VSScriptHost: instancia de clase de script; super(...) -> id/prioridad/noteKind; scriptCall/scriptGet/scriptSet;
+  en stage: add/getDad/getNamedProp/addCharacter/refresh; en personajes se enlaza al Character de Chimera con el
+  mismo id (holdTimer, playAnimation con override del script, playSingAnimation, isSinging).
+- VSliceApi: shims funkin.* (PlayState.instance -> proxy con currentStage, camGame/camHUD/camCutscene, health,
+  currentCameraZoom (tweenable), cameraFollowPoint, isPlayerTurn, currentSong/currentChart, strumlines mínimas),
+  Conductor.instance, Save.instance.modOptions (FlxSave propio), Paths (+frag/vert), Assets, Preferences, Constants,
+  FunkinSprite (makeSolidColor/createSparrow), ModuleHandler.getModule, CharacterDataParser/CharacterType,
+  CountdownStep, GameOverSubState (statics), eventos (VSEvent/VSEventData/VSNote/VSNoteData), zIndex.
+Cambios en código existente: ScriptedClass (flag isVSlice), CustomInterp (campos V-Slice en Character/HealthIcon/
+  zIndex, getDad().destroy() se intercepta -> addCharacter usa changeCharacterInPlace, new FlxBar con dirección String),
+  HScriptManager.createVSliceInterp, Song.hx (vsliceEvents), PlayState/GameplayCallbacks (hooks).
+NO SOPORTADO (falla dentro de su try/catch): FinnNotes (NoteStyleRegistry/StrumlineNote: cambiar skin de strums del
+  oponente), holdNotes de Strumline (FixAnimHoldNote no hace nada), comboPopUps (MyHUDModule no reubica ratings),
+  HealthIcon.updateHealthIcon/autoUpdate (no-op), OptionsAhh/LogoIntro (menús de V-Slice), GameOverSubState de V-Slice
+  (musicSuffix/blueBallSuffix se guardan pero el game over de Chimera no los usa).
+INCERTIDUMBRE: compila? (mucho código nuevo sin compilar). Orden de capas del stage por zIndex aproximado
+  (<=100 detrás de gf, <=200 detrás de dad, <=300 detrás de bf, >300 delante de bf).
+PROBAR: Mindless Reborn (V-slice-port) y Playtime 2026. Revisar la traza "[VSlice] N .hxc, M clases (...)" y los
+  "[VSlice] Error en X.metodo" en el log.

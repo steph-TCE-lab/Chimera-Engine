@@ -374,6 +374,11 @@ class CustomInterp extends Interp
             var def:chimera.codename.ScriptedClass.ScriptedClassDef = cast variables.get(cl);
             return def.create(args);
         }
+        // Ronda 179: new FlxBar(x, y, "LEFT_TO_RIGHT", ...) — V-Slice/Polymod acepta el nombre del enum como String.
+        if (args != null && args.length > 2 && Std.isOfType(args[2], String) && (cl == "FlxBar" || StringTools.endsWith(cl, ".FlxBar")))
+        {
+            try { args[2] = Type.createEnum(flixel.ui.FlxBar.FlxBarFillDirection, args[2]); } catch (e:Dynamic) { args[2] = null; }
+        }
         // Ronda 55r: sin acceso a editores desde scripts (pedido usuario).
         if (HScriptManager._isEditorClassName(cl)) throw 'Los editores no se pueden abrir desde scripts ($cl)';
         if (classResolver != null && Type.resolveClass(cl) == null && !variables.exists(cl))

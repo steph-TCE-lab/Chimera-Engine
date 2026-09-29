@@ -106,10 +106,10 @@ class VSScriptHost implements CnDynamicFields
             _inPlayAnim = false;
             return;
         }
-        VSliceApi.playAnimation(bound, name, restart == true, reversed == true);
+        if (bound != null) bound.playAnim(name, restart == true, reversed == true);
     }
     public function __super_playAnimation(name:String, ?restart:Bool = false, ?ignoreOther:Bool = false, ?reversed:Bool = false):Void
-        VSliceApi.playAnimation(bound, name, restart == true, reversed == true);
+        if (bound != null && name != null) bound.playAnim(name, restart == true, reversed == true);
     public function playSingAnimation(dir:Dynamic, ?miss:Bool = false, ?suffix:String):Void VSliceApi.playSing(bound, dir, miss == true, suffix);
     public function isSinging():Bool
         return bound != null && bound.animation != null && bound.animation.curAnim != null && StringTools.startsWith(bound.animation.curAnim.name, "sing");

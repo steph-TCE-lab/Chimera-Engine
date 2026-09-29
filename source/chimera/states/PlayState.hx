@@ -964,6 +964,11 @@ class PlayState extends MusicBeatState
             // tendría sentido narrativo real), y solo si el archivo
             // realmente existe (Paths.exists real, sin generar ningún
             // error/placeholder si la canción no tiene diálogo).
+            #if HSCRIPT_ALLOWED
+            // Ronda 179: scripts V-Slice (.hxc) del mod: buildStage, onSongLoaded, onCreate — antes del countdown
+            // (V-Slice: CREATE -> COUNTDOWN_START; PAcountdown/CinematicBars crean sus sprites en onCountdownStart).
+            chimera.vslice.VSliceRuntime.start(this);
+            #end
             var dialoguePath = 'data/${Song.formatToSongPath(SONG.song)}/dialogue.json';
             // Ronda 55i: Psych no abre dialogue.json solo; lo abren los scripts con startDialogue() (típicamente
             // en onStartCountdown). Si un script del mod ya lo hace, el diálogo automático salía 2 veces.
@@ -993,8 +998,6 @@ class PlayState extends MusicBeatState
                 catch (e:Dynamic) { trace('[PlayState] Error real en onCreatePost de script de canción "$id": $e'); }
             }
             _pendingSongScriptPosts = [];
-            // Ronda 179: scripts V-Slice (.hxc) del mod: buildStage, onSongLoaded, onCreate.
-            chimera.vslice.VSliceRuntime.start(this);
             #end
             _luaSpriteLimitArmed = true;
             // Ronda 117: Modo Focus (Opciones -> Mejoras): oscurece camGame, no toca HUD ni notas.
@@ -2812,7 +2815,7 @@ class PlayState extends MusicBeatState
         // usuario: "el juego se queda congelado y la música reproduciendo
         // como si nada". Con este try/catch, en el peor caso se saltea
         // UN frame de scripts, sin congelar el resto del gameplay.
-        if (chimera.vslice.VSliceRuntime.active != null)
+        if (chimera.vslice.VSliceRuntime.active != null) // Ronda 179: módulos V-Slice, también durante el countdown
         {
             try { chimera.vslice.VSliceRuntime.update(elapsed); }
             catch (e:Dynamic) { trace('[PlayState] V-Slice update: $e'); }

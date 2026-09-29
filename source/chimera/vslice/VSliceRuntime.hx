@@ -71,7 +71,7 @@ class VSliceRuntime
             rt.modules.sort(function(a, b) return a.priority - b.priority);
             rt.bindCharacters();
             rt.loadRawEvents();
-            trace('[VSlice] ${files.length} .hxc, ${rt.hosts.length} clases (módulos ${rt.modules.length}, canción ${rt.songHosts.length}, stage ${rt.stageHosts.length}, personajes ${rt.charHosts.length}, eventos ${Lambda.count(rt.eventHosts)}, note kinds ${Lambda.count(rt.kindHosts)}) en ${Math.round((haxe.Timer.stamp() - t0) * 1000)} ms');
+            trace('[VSlice] ${files.length} .hxc, ${rt.hosts.length} clases (módulos ${rt.modules.length}, canción ${rt.songHosts.length}, stage ${rt.stageHosts.length}, personajes ${rt.charHosts.length}, eventos ${[for (k in rt.eventHosts.keys()) k].length}, note kinds ${[for (k in rt.kindHosts.keys()) k].length}) en ${Math.round((haxe.Timer.stamp() - t0) * 1000)} ms');
 
             rt.dispatchTo(rt.stageHosts, "buildStage", []);
             var targetState = VSPlayState.instance;
@@ -281,6 +281,15 @@ class VSliceRuntime
         dispatchTo(songHosts, method, args);
     }
 
+    /** Host del script de personaje enlazado a este Character (o null). */
+    public static function charHost(c:Character):VSScriptHost
+    {
+        var rt = active;
+        if (rt == null || c == null) return null;
+        for (h in rt.charHosts) if (h.bound == c) return h;
+        return null;
+    }
+
     public function moduleById(id:String):VSScriptHost
     {
         for (m in modules) if (m.id == id) return m;
@@ -298,6 +307,7 @@ class VSliceRuntime
         while (rt.eventIdx < rt.rawEvents.length && rt.rawEvents[rt.eventIdx].time <= pos)
             rt.fireSongEvent(rt.rawEvents[rt.eventIdx++]);
         for (c in pendingDestroy) if (c != null) c.visible = false;
+        rt.bindCharacters(); // changeCharacterInPlace cambia el id del mismo objeto
         var ev = new VSEvent("UPDATE", ["elapsed" => elapsed]);
         rt.dispatch("onUpdate", ev);
         // Stage/personajes que sobrescriben update(elapsed) de FlxBasic.
@@ -335,14 +345,14 @@ class VSliceRuntime
 
     public static function countdownStart():Void simple("onCountdownStart", "COUNTDOWN_START");
 
-    static final COUNTDOWN_STEPS = [VSCountdownStep.THREE, VSCountdownStep.TWO, VSCountdownStep.ONE, VSCountdownStep.GO, VSCountdownStep.AFTER];
+    static final COUNTDOWN_STEPS = ["THREE", "TWO", "ONE", "GO", "AFTER"];
     public static function countdownStep(counter:Int):Void
     {
         var rt = active;
         if (rt == null) return;
-        var st = (counter >= 0 && counter < COUNTDOWN_STEPS.length) ? COUNTDOWN_STEPS[counter] : VSCountdownStep.AFTER;
+        var st = (counter >= 0 && counter < COUNTDOWN_STEPS.length) ? COUNTDOWN_STEPS[counter] : "AFTER";
         rt.dispatch("onCountdownStep", new VSEvent("COUNTDOWN_STEP", ["step" => st]));
-        if (st == VSCountdownStep.AFTER) rt.dispatch("onCountdownEnd", new VSEvent("COUNTDOWN_END", ["step" => st]));
+        if (st == "AFTER") rt.dispatch("onCountdownEnd", new VSEvent("COUNTDOWN_END", ["step" => st]));
     }
 
     /** Nota golpeada (jugador u oponente) o fallada. Las piezas de sustain de Chimera no cuentan (V-Slice: solo la cabeza). */

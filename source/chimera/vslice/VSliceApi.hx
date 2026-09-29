@@ -23,7 +23,7 @@ class VSliceApi
         "funkin.Conductor" => VSConductor,
         "funkin.save.Save" => VSSave,
         "funkin.Paths" => VSPaths,
-        "funkin.Assets" => chimera.codename.CnAssets,
+        "funkin.Assets" => chimera.codename.CnStatics.CnAssets,
         "funkin.Preferences" => VSPreferences,
         "funkin.util.Constants" => VSConstants,
         "funkin.graphics.FunkinSprite" => VSFunkinSprite,
@@ -140,7 +140,9 @@ class VSliceApi
     public static function playAnimation(c:Character, name:String, restart:Bool, reversed:Bool):Void
     {
         if (c == null || name == null) return;
-        // V-Slice: los personajes con script pueden reemplazar playAnimation (VSliceRuntime.charPlayAnimation).
+        // V-Slice: un personaje con script puede reemplazar playAnimation (bfsword: sufijos de muerte).
+        var h = VSliceRuntime.charHost(c);
+        if (h != null && h.hasMethod("playAnimation")) { h.playAnimation(name, restart, false, reversed); return; }
         c.playAnim(name, restart, reversed);
     }
 
@@ -361,20 +363,20 @@ class VSCharacterDataParser
 
 class VSCharacterType
 {
-    public static inline var BF:String = "BF";
-    public static inline var DAD:String = "DAD";
-    public static inline var GF:String = "GF";
-    public static inline var OTHER:String = "OTHER";
+    public static var BF:String = "BF";
+    public static var DAD:String = "DAD";
+    public static var GF:String = "GF";
+    public static var OTHER:String = "OTHER";
 }
 
 class VSCountdownStep
 {
-    public static inline var BEFORE:String = "BEFORE";
-    public static inline var THREE:String = "THREE";
-    public static inline var TWO:String = "TWO";
-    public static inline var ONE:String = "ONE";
-    public static inline var GO:String = "GO";
-    public static inline var AFTER:String = "AFTER";
+    public static var BEFORE:String = "BEFORE";
+    public static var THREE:String = "THREE";
+    public static var TWO:String = "TWO";
+    public static var ONE:String = "ONE";
+    public static var GO:String = "GO";
+    public static var AFTER:String = "AFTER";
 }
 
 class VSGameOver
@@ -386,9 +388,9 @@ class VSGameOver
 
 class VSConstants
 {
-    public static inline var PIXELS_PER_MS:Float = 0.45;
-    public static inline var STEPS_PER_BEAT:Int = 4;
-    public static inline var DEFAULT_ZOOM:Float = 1.05;
+    public static var PIXELS_PER_MS:Float = 0.45;
+    public static var STEPS_PER_BEAT:Int = 4;
+    public static var DEFAULT_ZOOM:Float = 1.05;
 }
 
 class VSPreferences
@@ -468,7 +470,7 @@ class VSPaths
     /** "assets/shaders/x.frag": CnAssets.getText (Assets de V-Slice/openfl) lo resuelve al mod. */
     static function shaderPath(key:String, ext:String):String
     {
-        var f = chimera.codename.CnAssets.toFile('assets/shaders/$key.$ext');
+        var f = chimera.codename.CnStatics.CnAssets.toFile('assets/shaders/$key.$ext');
         return f != null ? f : 'assets/shaders/$key.$ext';
     }
     public static function image(key:String, ?lib:String):Dynamic return chimera.backend.Paths.image(key);
