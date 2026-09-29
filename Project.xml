@@ -6,7 +6,7 @@
 
 	<meta title="Chimera Engine" package="chimera.engine" version="1.0.0" company="m28KING" />
 
-	<window title="Chimera Engine" fps="1000" background="#000000" hardware="true" vsync="false" antialiasing="24" />
+	<window title="Chimera Engine" fps="1000" background="#000000" hardware="true" vsync="false" antialiasing="4" />
 	<window width="1280" height="720" unless="mobile" />
 	<window fullscreen="false" unless="mobile" />
 

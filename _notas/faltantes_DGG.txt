@@ -1094,3 +1094,7 @@ HECHO: quitada la llamada por frame en MusicBeatState.draw. fixBasic sigue en ad
 RIESGO: textos creados/modificados después de add() (scripts) ya no se "arreglan" cada frame; con F10 se veía igual, así que se espera sin cambio visible.
   Si algún FlxText aparece con tamaño/ancho raro o vacío, reportar (mod + pantalla).
 PROBAR: mismo punto de la canción sin F10: debe igualar los fps de con F10; revisar textos de HUD/menús/scripts.
+
+==================== RONDA 182 — MSAA 24 -> 4 ====================
+HECHO: Project.xml window antialiasing="24" -> "4" (24 no es potencia de 2; costo de GPU). Requiere recompilar.
+PROBAR: FPS en la misma canción y bordes de sprites/formas; si se ve serrado subir a 8, si hace falta más FPS bajar a 0.
