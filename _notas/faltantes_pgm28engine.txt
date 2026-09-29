@@ -1,0 +1,1242 @@
+==============================================================
+PGM28 ENGINE — ESTADO DE PENDIENTES (reestructurado sesión 8;
+historial de rondas 12-26 comprimido en ronda 31 para ahorrar
+tokens — ver bloque "HISTORIAL RESUMIDO" al final del archivo)
+==============================================================
+
+==============================================================
+REGLA LEVANTADA en ronda 66 (usuario compiló). Texto original ronda 58: NO agregar más código hasta que el usuario compile y pruebe las rondas
+55s-57 + 56b (11 rondas sin compilar; 56b la hizo la tarea programada). Mientras tanto las tareas (manuales o programadas) SOLO investigan y auditan
+(mods instalados, otros engines, sistemas que podrían ayudar o ser necesarios) y anotan hallazgos/pendientes acá.
+Incluye investigar en INTERNET (GameBanana API v11, GitHub) mods nuevos que convenga instalar y testear en el engine;
+anotar en _notas_pgm28/mods_nuevos_internet.txt (engine, versión, tamaño, qué cubre, qué ronda valida). No descargar ni instalar sin permiso.
+Se levanta cuando el usuario confirme compilación (o pase el log de errores para corregirlos).
+==============================================================
+
+SESIÓN 2026-09-28 (ronda 115, pedido usuario) — Reiniciar desde pausa / Game Over no hacía nada
+Backup: backup_fuentes/r115_antes.tgz (PlayState, LoadingState). Typecheck OK.
+- resetSong empezaba con `if (ClientPrefs.noReset || endingSong) return;`: con la opción "Sin Reset" activa, Reiniciar
+  de pausa y de Game Over no hacía nada (sin congelar). Ahora noReset solo bloquea la tecla R (como Psych).
+- Limpieza de resetSong protegida con try/catch (unloadAll, partículas, shaders, modchart, caché): una excepción cortaba
+  la función antes de loadAndSwitch. Si el chart no se puede releer se reinicia con el ya cargado (antes null -> Freeplay).
+- LoadingState.releaseSwitchLock() antes de loadAndSwitch: un candado de carga colgado ignoraba el reinicio.
+- Guardia _resetting contra doble reinicio en el mismo PlayState.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-28 (ronda 114, pedido usuario) — Chaotic-Hero: visión de error por shader, shaders que faltaban, stage visible
+Backup: backup_fuentes/pibby_chaotic_r114_antes.tgz (ambient + remake). Lua validado (lupa).
+- Shaders que faltaban: custom_events/Shader Glitch.lua (onCreatePost) hace camGame/camHUD.setFilters([vcr]) y REEMPLAZA
+  los filtros -> borraba los del remake. chaotic_remake.lua re-asegura sus shaders (setCameraShader solo agrega si faltan)
+  en onSongStart, cada 2 beats y al evento 'Shader Glitch'.
+- Visión de error: fallo -> viñeteado rojo intenso (missRed, se apaga solo) + aberración + glitch por shader. En
+  pibby_glitch_ambient.lua se quitaron los velos de pantalla completa (errorOvr rojo, chromaR/B/G, tearOvr negro) de
+  noteMiss, doGlitch y del pulso RGB del drop; en su lugar publica setVar('chaosBurst', x) que el remake convierte en
+  estallido de shader.
+- Stage visible: bg_fill/bg_deep (negro 2680x1120 alpha 1) ocultos; niebla top/bot 0.22/0.30 (máx 0.35/0.45, antes
+  0.85/0.90 y subiendo a 1); sin velo rojo por beat en el drop.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-28 (ronda 113, pedido usuario) — Remake visual de Chaotic-Hero (mod del usuario, autorizado)
+Backup: backup_fuentes/pibby_chaotic_r113_antes.tgz (pibby_glitch_ambient.lua). Lua validado (lupa).
+- NUEVO mods/Pibby collection/data/Chaotic-Hero/chaotic_remake.lua:
+  * Energía por compás calculada en onCreatePost desde unspawnNotes (densidad^2 + notas alt/glitch/shifter), suavizada
+    entre compases vecinos; se sigue en onUpdate con 1-exp(-dt*k). Publica setVar('chaosLevel').
+  * Shaders del propio mod (initShader/setCameraShader de la API Voiid, sin reemplazar filtros existentes):
+    ChromAbEffect en camGame y camHUD, glitchChromatic (GLITCH/iTime) y VignetteEffect en camGame (púrpura Pibby ->
+    rojo en compases con notas alt). Uniforms solo se envían si cambian.
+  * Beat: ladeo de camGame según energía (sin tweens, solo mientras hay golpe), temblor de HUD en compases muy intensos;
+    fallos y eventos 'Shader Glitch'/'Blammed Lights' -> estallido de glitch; 'BlackOut' apaga todo; 'RedVG' fuerza rojo.
+  * Fundido a neutro en los 2 últimos compases. Respeta shadersEnabled y flashingLights (glitch a la mitad).
+- pibby_glitch_ambient.lua: secciones intro/buildup/drop/outro ahora salen de chaosLevel (con histéresis) en vez de
+  compases fijos (antes el "drop" terminaba en el compás 48 = ~1/3 de una canción de 136 compases).
+PENDIENTE: probar en juego (intensidad de viñeta/aberración y costo de 3 pasadas de shader en camGame).
+
+--------------------------------------------------------------
+SESIÓN 2026-09-28 (ronda 112, pedido usuario) — canciones-a-revisar.txt (Pibby) + CÓDEX Voiid
+Backups: r112_antes.tgz (CoolUtil, HScriptManager), r112b_antes.tgz (CodexState, StrumNote, Note). Paths/Freeplay: cambios
+  mínimos (getDefaultGraphic público; focusMod sin focusSong). Typecheck OK.
+- Lua `difficulty` = índice en la lista de dificultades de la WEEK (Psych), no el índice fijo de PGM28 (easy0/normal1/hard2).
+  CoolUtil.psychDifficultyIndex + weekDifficultyOrder (setDifficultyDisplayFromWeek). Pibby week1 = "Hard" -> Psych 0, PGM28
+  daba 2 -> "GF Sing Alt.lua" (Chaotic-Hero, 82 notas) tomaba la rama difficulty==2: textura pNotes2 y animación de GF por
+  triggerEvent en vez de la rama normal.
+- Note.reloadWithCustomTexture: textura inexistente (Paths.image devuelve el gráfico invisible por defecto) -> antes la nota
+  quedaba INVISIBLE ("no spawnean las flechas": GF Sing Alt pide pNotes2/pNotes2i y Glitch pide GlitchNotes; el mod no los
+  trae, solo pNotes.xml sin png). Ahora conserva la skin actual.
+- FIGHT-BACK: getStrumTimeFromStep(step) (Voiid/Leather, Conductor.getTimeFromStep; firma deducida del uso) -> ambEX.lua
+  (modchart 3D) cortaba en createPost y luego updatePost fallaba cada frame (pos = nil). StrumNote.defaultX/defaultY como
+  alias de baseX/baseY (amb.lua los lee del strum; antes nil -> errores en onUpdate/onBeatHit).
+  Sin reproducir: "muerte antes de empezar" (ningún script de la canción toca health; settings-mod mata con misses >= 100).
+  Pedir log al usuario tras compilar.
+- CÓDEX: la entrada "Freeplay" de un mod Codename ahora abre el freeplay BASE del engine en la primera canción de ese mod
+  (texto: "El freeplay base del engine con las canciones de este mod."). El freeplay propio de Voiid Chronicles (shaders 3D,
+  todo .hx) quedaba en negro.
+PENDIENTE:
+- Voiid Chronicles: al entrar a sus canciones desde el freeplay base también queda todo negro (shaders 3D + full hx) -> falta
+  log de consola al entrar a una canción.
+- Chaotic-Hero: mejorar la estética "caótica" con shaders del propio mod -> es trabajo creativo sobre el mod del usuario;
+  definir con él qué quiere (y si va como script nuevo en su mod).
+
+--------------------------------------------------------------
+SESIÓN 2026-09-28 (ronda 111, pedido usuario) — Límite de regeneración de textos Lua (30 Hz)
+Backup: backup_fuentes/r111_antes.tgz (HScriptManager, PlayState). Typecheck OK.
+Usuario: triple-corruption 230 FPS, visuales OK, sin cortes a 144 Hz ni movimientos bruscos en menús.
+Log F10: tirones de 150-200 ms cada ~3.5 s, heap subiendo (667 -> 724 MB), objeto más caro: lua:hudB / lua:hudBase
+  (settings-mod: 8 FlxText de 1280 px reescritos con texto "glitcheado" aleatorio en cada frame -> ~1800 regeneraciones/s
+  a 230 FPS: TextField -> BitmapData -> textura, basura constante para el GC).
+- setTextString pasa por HScriptManager.setTextThrottled: cada FlxText se regenera como máximo a 30 Hz; si el script pide otro
+  valor antes, se guarda y PlayState.update lo aplica en el siguiente tick (flushPendingTexts). Mismo texto = no-op.
+  resetTextThrottle en PlayState.destroy. Diferencia con Psych: getProperty('tag.text') justo después de setTextString
+  puede devolver el valor anterior durante < 33 ms.
+PENDIENTE: nuevo log F10 en triple-corruption para confirmar que desaparecen los tirones / se estabiliza el heap.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-28 (ronda 110, pedido usuario) — Splash roto al volver a jugar + loadGraphic con grilla > imagen
+Backup: backup_fuentes/r110_antes.tgz (Paths, HealthIcon) + HScriptManager en r108. Typecheck OK.
+Usuario: skins de notas, flechas y splash OK en primera jugada; al volver a jugar los splash fallaban.
+- Paths.image: el mapa currentTrackedAssets podía devolver un FlxGraphic ya destruido por FlxG.bitmap.clearUnused() (fin de
+  PlayState/menús); getSparrowAtlas reusaba el atlas cacheado de ese gráfico -> "Attempting to use frames that belong to a
+  destroyed graphic" + "no frames were found with the prefix note splash <color>". Ahora un gráfico destruido se descarta
+  y se recarga.
+- loadGraphic (Lua): grilla más grande que la imagen (o imagen faltante -> gráfico por defecto de 100 px) dejaba el sprite
+  sin frames ("frameWidth:150 is larger than the graphic's width:100", "icons/idle"). Se limita al tamaño real.
+
+PEDIDO FUTURO (IMPLEMENTADO en ronda 117, ver abajo): SubState en Opciones "Mejoras" con:
+  - Audio: realce de bajos, mejora de sonido (EQ/claridad). Requiere filtro de audio (lime/OpenAL no trae EQ directo;
+    evaluar efectos de OpenAL EFX o procesamiento propio) -> investigar antes de prometer.
+  - Visual: saturación, contraste, iluminación (brillo). Un shader de corrección de color (ColorGrade.frag: sat/contrast/
+    brightness uniforms) aplicado como ShaderFilter a camGame (y opcional camHUD), valores en ClientPrefs.
+  - Modo Focus: oscurecer camGame (overlay negro con alpha configurable o brightness del mismo shader) para ver mejor las
+    flechas. Debe convivir con shaders de mods (agregar al final de cam.filters, sin reemplazar) y con S.frag.
+  - "Entre otras mejoras": definir con el usuario.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-28 (ronda 109, pedido usuario) — Iconos de 3 frames (voidmatt freeplay)
+Backup: backup_fuentes/r109_antes.tgz (HealthIcon). Typecheck OK.
+- HealthIcon.loadIcon: tiras de frames cuadrados con ancho múltiplo casi exacto del alto (ratio redondeado >= 3, error < 0.08)
+  -> un frame por cuadrado (450x150 -> 3 de 150x150) + animación "winning" (frame 2). Antes nFrames tope 2 -> se cortaba a
+  la mitad y se veían 1,5 caras (voidmatt: 10 de 12 iconos son 450x150). Sin cambios: ~cuadrados completos, largos no
+  cuadrados (amor.png 259x101) a la mitad, 300x150 a la mitad.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-28 (ronda 108, pedido usuario) — Vía rápida get/setProperty de sprites Lua (sin tocar mods)
+Backup: backup_fuentes/r108_antes.tgz (HScriptManager). Typecheck OK. Usuario: mecánicas Pibby OK con sonidos, nota larga
+  genérica perfecta (no tocar recorte). Regla recordada: ante fallos se mejora el ENGINE, no los mods.
+- getContextual/setContextual: "tag.x|y|alpha|angle|visible|width|height" y "tag.scale.x|y" de sprites Lua se resuelven
+  directo (sin reflexión, sin los casos especiales, sin _stepProp). Caso: power-slash aal.lua (230 gotas x 4 llamadas por
+  frame). Valores no numéricos / campos fuera de la lista siguen el camino normal (mismo resultado).
+  Límite: el costo de la llamada Lua->Haxe (linc_luajit: conversión de argumentos + Reflect.callMethod) es de la librería.
+PENDIENTE: usuario revisa skins de notas, rendimiento y menú de Voiid Chronicles; log F10 de triple-corruption con "objeto:".
+
+--------------------------------------------------------------
+SESIÓN 2026-09-28 (ronda 107, pedido usuario) — Framerate 144, forceSettings, centro 9K, skins, zoom HUD, menús, profiler
+Backup: backup_fuentes/r107_antes.tgz (PlayState, Options, ClientPrefs, HScriptManager, StrumNote, Note, MultikeyLayoutData,
+  Pause, GameOver, StoryMenu). Typecheck OK. Confirmado por el usuario: nota larga OK, zoom HUD OK, 9K OK salvo el centro,
+  Boxing-Match fondos OK, Voiid Chronicles restaurado, sonidos de Pibby agregados (estaban en assets de su engine).
+- Opciones "FPS Máximo": getOptValue devuelve "144 FPS" y choices.indexOf buscaba "144" -> -1 -> siempre saltaba a la 2da
+  opción (solo 60 o "Sin límite"). Ahora se matchea por prefijo. ClientPrefs.applyFramerate: al subir asigna primero
+  updateFramerate y al bajar primero drawFramerate (sin el WARNING de Flixel); Options y PlayState la usan.
+- setPropertyFromClass('ClientPrefs', campo, valor) con el mismo valor actual = no-op (forceSettings de Pibby por frame
+  queda aplicado una vez por canción; ronda 98 lo revierte al salir).
+- 9K: columna central (↑ repetida) con tono blanquecino (setColorTransform 0.45 + offset 140) en strum y notas
+  (Note.mkTintCol / MultikeyLayoutData.tintColumn).
+- Strums siguen SONG.arrowSkin (Note.noteSkin) si ese atlas tiene frames "arrow..." (antes siempre NOTE_assets: con
+  arrowSkin cambiaban las notas y no las flechas del HUD).
+- Splash: sin splashSkin en el chart, si el MOD activo trae images/noteSplashes(.png/.xml) o noteSplashes/noteSplashes con
+  frames "note splash" se usa ese (default de Psych) en vez del genérico del engine.
+- Zoom HUD sin retorno (voidmatt Boxing-Match paso 1536: camZooming=false + camHUD.zoom=2): opponentNoteHit vuelve a
+  poner camZooming = true como Psych (mods, salvo tutorial) -> el HUD retorna a 1.
+- Menús: Opciones con barra de selección única con resorte + brillo, filas entrando en cascada al abrir/cambiar pestaña;
+  Pausa con barra de selección deslizante (resorte) bajo las filas; Game Over por frame (color, escala, rebote) sin tweens;
+  Story con resaltado que se desvanece, semana elegida adelantada y alpha suavizado.
+- PerfProfiler (F10): con el overlay activo, PlayState.draw mide cada miembro; los HITCH con draw >= 10 ms muestran el objeto
+  más caro ("objeto: lua:<tag>" o clase). Log usuario (Pibby triple-corruption, GPU Cache ON): heap 492 MB, tirones de
+  ~100 ms en DRAW cada ~1.5 s, sin GC -> falta identificar el objeto (esperar nuevo log).
+PENDIENTE: si el caso de skins de notas/splash sigue fallando, pedir canción exacta (Boxing-Match usa NOTE_assets y
+  noteSplashes del mod; el notetype BoxingMatchPunch usa noteskin/BoxingMatchPunch).
+
+--------------------------------------------------------------
+SESIÓN 2026-09-28 (ronda 106, pedido usuario) — Pre-creación de personajes de cambio + trail de Pibby fuera
+Backups: r106_antes.tgz (PlayState, LoadingState, Character), pibby_settings-mod_r106_antes.tgz. Typecheck OK, Lua OK (lupa).
+- LoadingState: changeCharTargets = value2 de TODOS los "Change Character" (eventos de secciones, song.events y events.json;
+  antes solo song.events) -> se precachea su atlas (máx 16 personajes en total).
+- PlayState.prewarmChangeCharacters() (en create, junto al pre-roll de videos): personajes de changeCharTargets + scripts
+  cargados (.lua/.hx: changeCharacter('x','nombre'), triggerEvent('Change Character','x','nombre'), addCharacterToList('nombre')),
+  máx 10, sin los actuales. Se crea un Character oculto por cada uno (atlas/frames/JSON en caché) y se sube su textura
+  (y la de sus capas) a la GPU con bitmap.getTexture -> el cambio en caliente no carga nada de disco ni sube texturas.
+  Se destruyen en PlayState.destroy. Limitación: nombres armados en tiempo de ejecución (variables) no se detectan.
+- Character.getCharacterData: caché del texto JSON/XML por mod+personaje (antes 5 Paths.exists + lectura en cada cambio);
+  Character.clearDataCache() en LoadingState.taskInit.
+- settings-mod.lua (717 -> 507 líneas): quitado el trail propio (TRAIL_*, resetTrailForRole, 12 funciones HScript trail*,
+  trailInit/trailTick por frame, reinicio en Change Character). Queda runHaxeCode con FlxG.autoPause/fixedTimestep = false.
+  El engine ya dibuja el trail (CharacterTrail bf/dad, alpha 0.27, life 0.2 = mismos valores que usaba el mod).
+  No se tocaron los eventos de chart con trail (custom_events: Trail, Toggle Trail, Toggle FlxTrail, cooltrail).
+
+--------------------------------------------------------------
+SESIÓN 2026-09-28 (ronda 105, pedido usuario) — settings-mod.lua de Pibby limpio + limitadores de precarga/resync
+Backups: backup_fuentes/pibby_settings-mod_r105_antes.tgz (script del mod del usuario, editado con su permiso),
+  r105_antes.tgz (HScriptManager). Lua validado con lupa (sin errores de sintaxis). Typecheck OK.
+- mods/Pibby collection/scripts/settings-mod.lua (891 -> 717 líneas): quitado setBorderlessWindow (onCreatePost) y el
+  forzado por frame de fullscreen=false/borderless=true en onUpdate (en Psych no había pantalla completa; acá sí).
+  Quitada toda la precarga: precacheImage('DTSR')/precacheSound('FRes'), precache de personajes/iconos, cola
+  push/drainOne (1 trabajo por frame), addAlwaysNeeded, parseChart. Quitado el auto-corrector de sincronía
+  (SYNC_*, doSyncCheck que movía backend.Conductor.songPosition, y onStartCountdown/onSongStart/onEndSong que solo
+  activaban syncActive). Sigue: forceSettings() por frame (middleScroll/shaders/antialiasing; lo revierte ronda 98 al salir).
+- HScriptManager: allowScriptPrecache=false -> precacheImage/AnimatedSprite/Sound/Music/Shader de scripts se ignoran
+  (aviso único por script). addCharacterToList NO se limitó (lo usan scripts que cambian personaje sin evento de chart).
+  allowScriptAudioResync=false -> se ignoran: setPropertyFromClass Conductor.songPosition/offset y FlxG sound.music.time/pitch,
+  setProperty vocals/inst/opponentVocals.time, vocals.pitch, songPosition, y setSoundTime sin tag (instrumental).
+  Limitación: código HScript (.hx) que asigne Conductor.songPosition o FlxG.sound.music.time directamente no pasa por
+  estas funciones -> no se bloquea.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-28 (ronda 104, pedido usuario) — Mecánicas de Pibby (ARMJK, sword, bounce, beginning zoom)
+Backup: backup_fuentes/r104_antes.tgz (PlayState, HScriptManager). Typecheck OK. Video mid-song confirmado OK por el usuario.
+- PlayState.songSpeed (get/set, Psych) sobre eventScrollMult: ARMJK.lua (10 canciones) leía/escribía songSpeed por frame
+  para acelerar a 6 durante el evento del brazo; no existía -> nil -> error aritmético en onUpdate (silenciado) y sin boost.
+- setTextString acepta números (Std.string): ARMJK.lua pasa hitsNeeded (número).
+- _twOld (doTweenX/Y/Angle/Alpha/Zoom...): tween hacia el valor actual = no-op si ningún script escucha el tag (como
+  noteTween r82). "bounce you little shit, bounce!!.lua" relanzaba 6 tweens por frame hacia el mismo destino.
+FALTA EN EL MOD (no es del engine, el usuario debe agregarlo):
+- sounds/1.ogg y sounds/2.ogg (playSound('1') en sword.lua, playSound('2') en ARMJK.lua): en sounds/ solo está C.ogg.
+- images/jake_hand.png (beginning zoom.lua). Además en downscroll el script no crea 'jake' (solo setObjectCamera).
+- 'icon' (bounce / beginning zoom tweenean un objeto 'icon' que ningún script crea) y 'angel' arranca en nil.
+REVISADO OK: getRandomFloat, runTimer/onTimerCompleted, characterPlayAnim, cameraFlash('other'/'camGame'),
+  doTweenColor/Zoom, getPropertyFromClass('flixel.FlxG','keys.justPressed.SPACE') (SPACE sin uso del engine en 4K),
+  setProperty('health', -1) -> muerte inmediata (sword fail).
+
+--------------------------------------------------------------
+SESIÓN 2026-09-28 (ronda 103, pedido usuario) — Pool de textos Lua (scripts que escriben texto constantemente)
+Backup: backup_fuentes/r103_antes.tgz (PlayState, HScriptManager). Typecheck OK.
+- Caso: Pibby scripts/settings-mod.lua goodNoteHit crea por cada nota un makeLuaText('msText'..N, "x.xx ms") con
+  setTextSize/Alignment/Color, 2 tweens y runTimer de borrado a 0.5 s -> un FlxText nuevo (TextField + BitmapData +
+  textura GPU) por golpe y su destrucción al rato: basura continua para el GC y subidas de textura.
+- PlayState: pool de FlxText (máx 48). removeLuaSprite/removeLuaText de un FlxText (clase exacta) cancela sus tweens, lo
+  mata y lo guarda; makeLuaText toma uno del pool y lo resetea (posición, ancho, texto, alpha, escala, flip, shader,
+  blend, clipRect, formato Psych por defecto). El BitmapData se reusa si el tamaño coincide. Invisible para el script.
+  El límite de 30 por prefijo también devuelve al pool. Se destruye el pool en PlayState.destroy.
+PENDIENTE: medir con F10 en Pibby (tirones de ~200 ms); si siguen, siguiente candidato: lluvia de aal.lua.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-28 (ronda 102, pedido usuario) — Hold en downscroll + medición real de tirones
+Backup: backup_fuentes/r102_antes.tgz (PlayState, Note). Typecheck OK.
+- Downscroll (por columna, strum.downScroll): piezas de sustain con flipY (la punta mira hacia arriba) y colgando hacia
+  ARRIBA desde su tiempo (y += strum.height - note.height): espejo de upscroll respecto a la línea de golpe. Antes colgaban
+  hacia abajo y el hold se estiraba un tramo pasando el strum antes de desaparecer.
+  clipToStrumNote: con flipY el recorte usa clip.y = frameHeight - height (como Psych).
+- PerfProfiler: tiempo real con haxe.Timer.stamp (FlxG.elapsed se topa en 100 ms: todos los tirones grandes decían
+  "100ms"); cada HITCH muestra heap actual. Deltas > 2 s se ignoran (pausa/cambio de estado).
+- Log nuevo del usuario: tirones de ~200+ ms cada ~2-3 s, alternando update/draw, sin "fuera" -> pausa global (GC de
+  hxcpp con heap grande casi seguro). Probar GPU Cache ON (Paths.uploadToGPU + disposeImage: saca los píxeles de las
+  texturas del heap). Pendiente: si con GPU Cache sigue, bajar la basura por frame (Lua get/setProperty de aal.lua).
+
+--------------------------------------------------------------
+SESIÓN 2026-09-28 (ronda 101, pedido usuario) — Holds que tardaban en desaparecer + video mid-song en camHUD
+Backup: backup_fuentes/r101_antes.tgz (PlayState, VideoSprite). Typecheck OK.
+- updateNotes: pieza de sustain con wasHit se quita al pasar strumTime + stepCrochet (jugador y oponente). Antes: oponente
+  hasta strumTime + sustainLength + 300 ms; jugador sin ruta de salida -> la textura del hold quedaba visible tras el strum.
+- startVideo en plena canción: VideoSprite en camHUD e insertado debajo de `notes` (debajo de notas, strums y barra).
+  VideoSprite.draw copia sus cameras al FlxVideoSprite interno (antes dibujaba en la cámara por defecto = camGame).
+- Pendiente de revisar si sigue asomando: clipToStrumNote usa mid = strum.y + strum.height/2 (hitbox escalado) y no el
+  centro visual (strum.y + baseFrameHeight/2, ~30 px más abajo en 4K) — no se tocó para no mover el recorte en 4K sin prueba.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-28 (ronda 100, pedido usuario) — Movimiento de menús (Opciones, Pausa, Game Over, Freeplay, Story)
+Backups: backup_fuentes/r100_antes.tgz (Options, Pause), r100b_antes.tgz (Freeplay, StoryMenu), r100c_antes.tgz (GameOver).
+Usuario: monitor 144 Hz, FPS ilimitados (vsync=false) -> todo lo animado por frame o con tweens encadenados se nota.
+HECHO:
+- Opciones: lista con scroll suave (antes saltaba de golpe), resaltado de fila que se desvanece (color interpolado),
+  label/icono se desplazan un poco, marcador lateral entra deslizando, barra de scroll se desliza. Todo por frame con
+  1-exp(-dt*k) (mismo resultado a 60 o 500 FPS). Filas que salen por arriba/abajo se desvanecen.
+  Bug: rebuildList no destruía itemMarkers -> al cambiar de pestaña los marcadores quedaban duplicados y con índices corridos.
+- Pausa: selección animada por frame (fondo rosa, texto, ">" y rebote leve). Bug: "mark.x -= 8" + tween cancelado a medias
+  corría el ">" a la izquierda con navegación rápida.
+- Game Over: mismo bug de desplazamiento acumulado del texto (nudge -6) -> x base fija.
+- Freeplay: scroll con 1-exp(-dt*8) (antes dt*8 lineal); caída del visualizador 0.93 por frame -> pow(0.93, dt*60).
+  StoryMenu: lerp de semanas con 1-exp(-dt*10).
+- (100b) Log F10 del usuario en Pibby power-slash: tirones de ~100-120 ms cada ~1 s (t=122.3/123.8/124.6/125.4),
+  FPS 53, heap 859/1049 MB (vs 414 en otra canción). El pico cae en el script que corre en ese momento (func.lua,
+  que solo llama removeLuaSprite de un tag inexistente) o en draw -> pausa global, típico del GC de hxcpp.
+  Sospecha principal: el video precargado de la ronda 99 quedó reproduciéndose oculto (la pausa del pre-roll dependía
+  del evento onPlaying / VLC puede ignorar la pausa pedida en ese instante) -> decodificación + subida de textura por frame.
+  Fix: VideoSprite.update pausa en 0 cualquier pre-roll no iniciado que esté reproduciendo, sin depender del evento.
+  PerfProfiler: el GC se detectaba mal (memInfo(0) = uso en la última recolección); ahora usa MEM_INFO_CURRENT (2),
+  que cae de golpe cuando corre el GC -> las líneas HITCH muestran "GC -XMB" si fue el recolector.
+  A confirmar con nuevo log. Si sigue: lluvia de aal.lua (230 sprites x 4 get/setProperty por frame = ~920 llamadas
+  Lua->Haxe por frame) es la otra fuente de basura candidata.
+PENDIENTE: probar a 144 Hz; revisar QuickOptions/ModsMenu/Title si se nota algo (no se vieron patrones por-frame sin dt).
+
+--------------------------------------------------------------
+SESIÓN 2026-09-28 (ronda 99, pedido usuario) — Pre-roll de videos mid-song + bandeja de volumen + colores FPS
+Backup: backup_fuentes/r99_antes.tgz (VideoSprite, PlayState, HScriptManager). Sin compilar (typecheck OK, incluido hxCodec 3.0.2).
+HECHO:
+- Videos mid-song (Pibby power-slash, startVideo('pwsh') a 293.28s): VLC tardaba en abrir el archivo y el video salía
+  después de las voces que trae el instrumental. PlayState.prerollScriptVideos() escanea los scripts cargados buscando
+  startVideo('x') (máx 2, solo si el video existe) y los abre en create() mudos, ocultos y pausados en el primer frame
+  (VideoSprite.preload). startVideo usa ese VideoSprite y solo reanuda (playPrerolled). Además, en mid-song el video se
+  compara con la canción durante ~1.5 s y si va >120 ms atrasado se adelanta (VideoSprite.syncClock).
+  Guardia: FlxVideoSprite reanuda al recuperar foco -> un pre-roll no iniciado se vuelve a pausar en 0.
+- Bandeja de volumen propia (ui/VolumeTray.hx, registrada en Main vía _customSoundTray): panel UITheme, % y 10 segmentos,
+  entra deslizando / sale con fundido; sin "beep" (tick scrollMenu al 35%, con límite de frecuencia).
+- FPSCounter: morado FNF 0xC24B99; FPS bajos 0xC286AE (-50% saturación). Ojo: UITheme.ACCENT es 0xA855F7 (unificar si se pide).
+- PerfProfiler (F10): detector de tirones (frame real > max(25ms, 2x prom)) con desglose update/draw/fuera,
+  GC (bajada de heap) y sección top; últimos 6 en pantalla y todos en performance_log.txt.
+  Caso champion (voidmatt?): prom 11.3 ms / máx 19 ms, CPU update 2.4 + draw 5.7 -> ~3 ms fuera de lo medido (GPU).
+  Sospechas: vsync=false en Project.xml con ~89 fps (ritmo irregular vs Hz del monitor), S.frag en 3 cámaras
+  (7 muestras/píxel x 3 pasadas + shaders del mod), GC con heap 414/604 MB.
+PENDIENTE / A PROBAR:
+- power-slash: confirmar que el video arranca junto a las voces. Si VLC no respeta el mute durante el pre-roll se oiría un
+  instante de audio al cargar la canción. Con hxvlc (no es la lib actual) el pre-roll no aplica: cae a carga en caliente.
+- Videos precargados quedan abiertos toda la canción (memoria de 1 decoder + textura cada uno).
+
+--------------------------------------------------------------
+SESIÓN 2026-09-28 (ronda 98, pedido usuario) — Multikey con dirección visual + tareas de IMPORTANTE.txt
+Backup: backup_fuentes/r98_antes.tgz (solo Note, StrumNote, PlayState, MultikeyLayoutData; HScriptManager, EventSystem,
+  LoadingState, ClientPrefs, Mods, Paths y S.frag se editaron sin backup previo — cambios puntuales marcados "Ronda 98"). Sin compilar: solo typecheck en la nube (OK).
+HECHO:
+- Multikey (!=4K, ej. 9K cosmic-truth 1VOIID CHRONICLES): cada columna tiene skin (singDirectionIndexes) + giro visual propio
+  (MultikeyLayoutData.visualAngles; repetidas -> diagonal ±45). 5K ← ↓ ↑ ↗ →, 6K ← ↑ → ↖ ↓ ↘, 7K ← ↖ → ↑ ↙ ↓ ↘,
+  8K ← ↓ ↑ → ↖ ↙ ↗ ↘, 9K ← ↓ ↑ → ↑ ↖ ↙ ↗ ↘ (el centro de 9K repite ↑: solo hay 8 direcciones).
+  El giro es solo de dibujo (Note/StrumNote.visualAngle en draw): scripts siguen leyendo/escribiendo `angle` como en Psych.
+- Tamaño multikey: nota = strum = realScale*mk (antes nota scale.set(mk) absoluto -> más grande que el strum). mk recortado
+  para que ambos strumlines entren en 1280px; columna = 165*realScale*mk (mismo paso que 4K). Nuevo spawnMultikeyStrums
+  posiciona por centro visual (x + baseFrameWidth/2) y updateNotes centra la nota igual (4K sin cambios, sigue con +32).
+  playAnim("static") tras escalar: el strum ya no salta al primer press. Note.mkSkin/mkAngle se limpian en destroy.
+- s.frag (assets/shaders, preload, shared): b /= 5 con 3 muestras dejaba color y alpha al 60% (cámaras semitransparentes). Ahora /3.
+- Zoom de HUD sin retorno: mods (psychCompatHud) con camZooming -> camHUD.zoom = lerp(1, zoom, exp(-dt*3.125*camZoomingDecay)) como Psych.
+  Nuevo campo camZoomingDecay.
+- Change Character: EventSystem llamaba char.loadCharacter() directo (no reiniciaba flipX/escala/offsets/capas -> personaje volteado).
+  Ahora changeCharacterInPlace (también el callback Lua changeCharacter). value1 numérico como Psych (0 bf, 1 dad, 2 gf).
+  LoadingState precachea los personajes de eventos "Change Character" (máx 12) -> sin congelón al cambiar.
+- Alt Animation: las piezas de sustain no heredaban noteType (solo resetNote lo copiaba) -> hold de nota alt cantaba normal y los
+  scripts de note type no veían los sustains. Ahora heredan noteType + flags. Oponente: si la sección ACTUAL es altAnim (no gf)
+  se fuerza "-alt" al momento del hit (Psych opponentNoteHit) -> un hold que entra en sección alt pasa a animación alt.
+- Hold splash: el splash genérico (note.png) se mantiene sobre el strum del jugador mientras se sostiene una nota larga (pulso leve),
+  se desvanece si dejan de llegar piezas (1.6 steps). No aplica con skin de splash Psych ni en calidad MINIMAL.
+- Prefs tocadas por scripts: setPropertyFromClass('ClientPrefs', ...) y setProperty('downscroll') guardan el valor original y
+  PlayState.destroy lo restaura (tras onDestroy). Pibby: settings-mod forzaba middleScroll y custom_events/downscroll.lua bajaba
+  downScroll en onDestroy -> scroll invertido en las siguientes canciones. Tampoco se pisan métodos ('saveSettings' = true).
+- voidmatt Boxing-Match: el script del stage recibía onCreate dos veces (stage.startScript + flush de pendientes) y recreaba Sky/Ring
+  encima de Ring2/Ring3 -> tras el cambio de alpha se veía el cielo. Ahora el flush salta el script del stage.
+- Aislamiento de mods: Mods.strictIsolation=true -> con un mod activo no se cargan scripts/assets de mods "runsGlobally" ajenos
+  (WeekEnd 1 entraba en todas las canciones). Paths.getSoundPath ya no busca sonidos en otros mods durante carga/gameplay.
+- Pibby power-slash: la lluvia (230 sprites "rainDrop_N" en onCreatePost) chocaba con el límite de 30 sprites por prefijo y se
+  destruía -> quieta + error onUpdate. El límite ahora solo cuenta sprites creados durante la canción.
+  startVideo con la canción corriendo = video superpuesto (sin pausar música/notas, inCutscene=false, sin skip por ENTER).
+- API: StrumNote.texture (get/set, reloadSkin; eventos noteskinchange de Pibby), Note.noteSplashHue/Sat/Brt (Psych 0.6, solo guardan),
+  global Lua scrollSpeed (= SONG.speed, Psych), playCharacterAnimation / setCharacterShouldDance (Leather, usados por voidmatt;
+  firma deducida del uso, no verificada en engine_reference), tweens Lua sin tag ya no disparan onTweenCompleted(nil) (Psych).
+REVISADO SIN CAMBIO (errores del mod, iguales en Psych):
+- Song Name.lua (Pibby coward): chart manda ('COMING','') y luego ('','') -> 'everything' nunca se crea.
+- Lyrics Opp Side / AddRemove Score: tonumber(0 + value2) antes de filtrar el nombre -> error con eventos de value2 no numérico.
+- NoteSpinThing*/NoteThing: table.insert(defaultX, ...) sin declarar defaultX. detected.lua: 'end' sobrante al final (sintaxis).
+- getStrumTimeFromStep / makeGraphicRGB: no son API de Psych/Leather conocida; no se inventan.
+PENDIENTE / A PROBAR (compilar):
+- 9K cosmic-truth: confirmar tamaño/separación y giros; si un mod Codename reposiciona strums, el giro se mantiene (solo draw).
+- Hold splash con modcharts que mueven strums; Change Character con personajes con capas; Boxing-Match paso 1456/4016.
+- Pibby con settings-mod.lua de vuelta: scroll del jugador debe quedar como lo tenga en Opciones al salir de la canción.
+- Mods que dependan de otro mod "runsGlobally" (ninguno conocido): poner Mods.strictIsolation=false si hace falta.
+- Textos de eventos de Pibby: los errores listados son del mod; el render de makeLuaText (camHUD, vcr, borde) es igual a Psych.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 97, pedido usuario) — Aviso de mod pesado en la carga + tweens repetidos + precarga de imágenes de eventos
+--------------------------------------------------------------
+| Punto | Antes | Ahora | Archivo |
+| Pantalla de carga | sin aviso | si el mod tiene heavyWarning (ronda 96): "Mod pesado: la carga puede tardar y puede haber tirones" | states/LoadingState.hx |
+| doTween*/noteTween* relanzados cada frame (Pibby Cinematics.lua: 18 tweens/frame mientras dura la cinemática; cualquier mod con el mismo patrón) | cancelar + crear FlxTween nuevo cada vez (~1000/s) | si ya hay un tween activo del mismo tag con el mismo objeto, destino, duración y ease, se deja correr (firma luaTweenSig/luaTweenObj). No se aplica si algún script con onTweenCompleted menciona el tag o su prefijo sin números | scripts/HScriptManager.hx |
+| Imágenes creadas en onEvent de custom_events (Pibby: Static, Trail, Red, rocket, count_slide*, DodgeEvent...) | se decodificaban al dispararse el evento (tirón) | taskPrecacheScriptAssets precarga las imágenes literales de makeLuaSprite/makeAnimatedLuaSprite de los eventos del chart (máx. 20) | states/LoadingState.hx |
+DIFERENCIA CON PSYCH (a propósito): en Cinematics y similares el movimiento termina en la duración pedida (0.5 s) en vez de acercarse
+en forma asintótica por el reinicio de cada frame. Si algún mod depende de ese "arrastre", revisar.
+Backups: backup_fuentes/r97_antes.tgz. TYPECHECK nube OK (mismos 3 errores ajenos).
+PRUEBA (usuario): recompilar; Pibby (canción con Cinematics, ej. hes-not-here o survival): barras y flechas entran igual y sin tirones;
+pantalla de carga de Pibby / Cage Fight con el aviso naranja; eventos Static/Trail sin tirón al aparecer.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 96, pedido usuario) — Aviso de mod pesado + caché ON-DEMAND + shaders neutros de Cage Fight + StageData
+--------------------------------------------------------------
+| Punto | Antes | Ahora | Archivo |
+| Carga ON-DEMAND de scripts de evento / note type | cada disparo de un evento SIN script propio (nativo o manejado por onEvent de otro script) y cada nota de un tipo sin script volvía a sondear el disco (exists x variantes + readDirectory x carpetas del mod y content/). Cage Fight: 756 "mirrorbump" en gameplay; voidmatt: 19274 notas "default" al armar el chart | caché negativa por id (se limpia en taskInit de cada carga). Log "NoteType NO encontrado" reemplazado por "NoteType sin script" una sola vez | states/LoadingState.hx |
+| Aviso de mod pesado | no existía | Mods.analyzeCompatibility -> ModData.heavyWarning: PNG > 8192 px (lee solo la cabecera IHDR), >= 5 PNG de 8192, setFilters con > 8 ShaderFilter (líneas no comentadas), makeLuaSprite/makeLuaText en onUpdate/onUpdatePost. Se muestra en el Gestor de Mods ("MOD PESADO ...", color de aviso) y se traza en consola | backend/Mods.hx, states/ModsMenuState.hx |
+| Filtros neutros (55y) | Cage Fight: solo 4 de sus shaders reconocidos | +9 huellas verificadas leyendo cada .frag: ChromAbEffect c59e0e9ba2, SobelEffect 06a3e78af5, bloom 9c15e26fc3, mirrorRepeat 8bbe091e1d, barrelblur df4b7e17ec, Gaussian Blur 99943aeea1, EyeFishEffect 75994b8671, WaveBurstEffect e8c2604b15, scanline d0ad994726 | backend/ShaderManager.hx |
+| addHaxeLibrary('StageData','backend') | pgm28.backend.StageData no se compilaba (nadie la referenciaba) -> "no encontrada" | referencia de compilación en HScriptManager._reflectionOnlyClasses | scripts/HScriptManager.hx |
+Backups: _notas_pgm28/backup_fuentes/r96_antes.tgz. TYPECHECK nube OK (mismos 3 errores ajenos).
+COSTO: la primera apertura del Gestor de Mods lee la cabecera de todos los PNG de los mods (miles en Fanchart/Pibby; queda en caché).
+INCERTIDUMBRE: EyeFishEffect usa texture2D (sin transformación de color de flixel); como filtro de cámara es equivalente.
+PENDIENTE: aviso de mod pesado también al cargar la canción (pantalla de carga); WaterEffect sin regla (no verificado).
+PRUEBA (usuario): recompilar; Gestor de Mods -> Pibby Collection / Cage Fight muestran "MOD PESADO"; Cage Fight en gameplay: F10 "draw"
+y "frame real" deberían bajar en los tramos sin efectos; consola sin "NoteType NO encontrado" repetido.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 95, pedido usuario) — Limpieza + Voiid Chronicles no aparece + log de Cage Fight
+--------------------------------------------------------------
+VOIID CHRONICLES "no aparece en Freeplay ni en el CÓDEX": NO es la detección. La carpeta mods/Voiid Chronicles ya no está en la raíz del
+proyecto (desde las 22:08) y el build (Project.xml: mods/ -> bin) dejó bin/windows/bin/mods/Voiid Chronicles solo con carpetas vacías (0 archivos).
+Verificado con Wine y la build 22:32 usando una copia de los datos del mod: WeekData carga 97 canciones, la búsqueda del Gestor de Mods
+encuentra "Boxing Match [Voiid Chronicles]" etc. ACCIÓN usuario: volver a poner la carpeta en PGM28Engine/mods/ y recompilar.
+LIMPIEZA (con permiso): 213 .bak de source -> _notas_pgm28/backup_fuentes/source_bak_hasta_r94.tgz (7.4 MB) y borrados; faltantes .bak50-78 y
+mods_nuevos .bak63 -> backup_fuentes/faltantes_bak_hasta_r94.tgz y borrados; borrados temporales de pruebas (_skel/, _mods_skel.tgz, _bin_boot.tgz,
+_src_snapshot.tgz, src_snapshot.tgz), _to_delete_icon_debug/ y fffg.txt (vacío). _notas_pgm28: 101 MB -> 11 MB. Se conservan vc_snapshot.tgz y
+flxanimate_snapshot.tgz (entorno de typecheck de otras rondas). REGLA: desde ahora los backups de una ronda van a backup_fuentes/<ronda>.tgz, no .bakNN sueltos.
+GESTOR DE MODS: la fuente vcr no tiene flechas (↑↓→←►) -> textos de la ronda 93 cambiados a ARRIBA/ABAJO/DERECHA/IZQUIERDA y ">" (ModsMenuState.hx).
+LOG Cage Fight (usuario): shaders "goodchrom, cross_hatch, effect weird, gameboy, Gradient, lightsrgb, radialBlur, vcr with (no) glitch, vcrshader"
+NO existen en el mod (fallan igual en Psych); imágenes "null", "iconobj", "empty" faltan en el mod. "NoteType NO encontrado ON-DEMAND: No Animation" =
+ruido (tipo nativo) -> PENDIENTE silenciar para tipos nativos. addHaxeLibrary('StageData','backend') falla porque pgm28.backend.StageData no se
+compila (nadie la referencia) -> PENDIENTE: referencia de keep para clases que piden los scripts (StageData, etc.); el script tiene fallback.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 94, pedido usuario) — Auditorías de mods pesados (solo lectura) + idea "aviso de mod pesado"
+--------------------------------------------------------------
+Detalle: _notas_pgm28/auditoria_pibby_collection.txt y _notas_pgm28/auditoria_cage_fight.txt.
+| Mod | Compat PGM28 | Causa principal de lag |
+| Pibby Collection (proyecto del usuario, Psych 1.0.x, 2.4 GB, 63 canciones) | alta | atlas 8192x8192 en casi todos los personajes (hasta 1.7 GB por canción), 6 PNG > 8192; Cinematics.lua re-crea 18 tweens por frame |
+| Voiid Chronicles (Codename, 2.2 GB) | rondas 87-90 | modchart.xml + shaders de vértice, 97 canciones |
+| Cage Fight (Psych 0.6.3, 1 canción) | completa | zshadTONICO.lua: ~25 ShaderFilter de pantalla completa por frame (17 camGame + 8 camHUD) + runHaxeCode por frame |
+PENDIENTE (pedido usuario, "avisar de mods similares"): detector de mod pesado en Mods.analyzeCompatibility -> aviso en el Gestor de Mods
+y al cargar la canción. Criterios propuestos: PNG > 8192 px (o > 4096 en personajes), suma de atlas de personajes de una canción > 1 GB,
+setFilters con > 8 ShaderFilter en una cámara, runHaxeCode/makeLuaSprite/makeLuaText dentro de onUpdate, > 20 scripts Lua por canción.
+PENDIENTE (rendimiento): reglas de identidad para variantes de ChromAb/Sobel/bloom/mirrorRepeat/barrelblur de Cage Fight (55y).
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 93, pedido usuario) — Gestor de Mods: canciones por mod + búsqueda global
+--------------------------------------------------------------
+| Punto | Detalle | Archivo |
+| Panel de detalle | "Canciones (N): a, b, c, ..." del mod seleccionado (mismas que Freeplay: WeekData.weeksList, weeks con hideFreeplay != true, incluye Codename/V-Slice). Mod deshabilitado -> aviso | states/ModsMenuState.hx |
+| → / D | lista completa de canciones del mod (↑↓, ENTER abre Freeplay con esa canción seleccionada, ← / ESC vuelve) | idem |
+| F | búsqueda en TODOS los mods habilitados: se escribe (letras, números, espacio, guion; BORRAR), coincide nombre de canción o de mod (ignora - _ .), ↑↓ + ENTER | idem |
+| FreeplayState.focusSong/focusMod | al abrir Freeplay selecciona esa canción (luego se elige dificultad y ENTER como siempre) | states/FreeplayState.hx |
+| habilitar/deshabilitar / R | re-arma el índice de canciones | idem |
+Backups .bak93. TYPECHECK nube OK (mismos 3 errores ajenos). Adicional: auditoría Pibby Collection en _notas_pgm28/auditoria_pibby_collection.txt.
+PRUEBA (usuario): Mods -> elegir mod -> ver "Canciones (N)"; → lista; F escribir "pibby" o parte de un nombre -> ENTER -> Freeplay en esa canción.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 92, pedido usuario) — CRASH AL ARRANCAR (se abre y se cierra, sin crash report): save .sol ilegible
+--------------------------------------------------------------
+Diagnóstico (WinDbg del usuario + símbolos reconstruidos desde el exe con las StackPosition de hxcpp):
+Main.init -> new FlxGame -> FlxG.init -> FlxG.initSave -> FlxSave.bind -> FlxSharedObject.getLocal -> excepción al leer/deserializar
+el .sol -> flixel la atrapa con `catch (e)` -> haxe.Exception.caught -> ValueException.new -> Exception.new ->
+__hxcpp_get_exception_stack -> hx::FormatStack lee un StackFrame con position basura (0xbaadf00d) -> access violation c0000005.
+REPRODUCIDO con Wine (exe 21:31 + esqueleto de los 42 mods): save limpio -> llega al title; %APPDATA%\m28KING\PGM28Engine.sol con una
+clase inexistente -> page fault en 0x141571E41 (misma función que el WinDbg del usuario). Voiid Chronicles/Codename NO es la causa directa;
+probable origen del .sol roto: un script de mod que guardó un objeto de clase en FlxG.save.data (se serializa al cerrar).
+| Punto | Acción | Archivo |
+| SafeSave (NUEVO) | valida cada .sol (ruta nueva y legacy de flixel) con el mismo resolver de FlxSave dentro de catch(e:Dynamic) (no crea haxe.Exception: verificado en el C++ generado); si no se puede leer -> renombra a .corrupt | backend/SafeSave.hx |
+| Main.init | sanitize del save por defecto de Flixel (meta "file") y del legacy "flixel" antes de new FlxGame | Main.hx |
+| binds propios | ClientPrefs (x2), Highscore, Achievements, Mods (x2), initSaveData de scripts -> SafeSave.bind | varios (.bak92) |
+TYPECHECK nube OK (mismos 3 errores ajenos de versiones de libs: LuaRuntime 139/211, PsychUIInputText 124).
+PENDIENTE (investigar): cualquier `catch (e)` / catch tipado de flixel/openfl/libs pasa por Exception.caught -> mismo crash nativo;
+también CrashHandler usa CallStack.exceptionStack (por eso no quedan crash reports). Sospecha: ronda 77 dejó HXCPP_STACK_TRACE sin
+HXCPP_STACK_LINE en release. Prueba sugerida: compilar con -D crashlines (activa STACK_LINE) y repetir el .sol roto; si no crashea, volver a
+definir STACK_LINE en release o quitar STACK_TRACE.
+WORKAROUND inmediato (sin recompilar): renombrar %APPDATA%\m28KING\PGM28Engine.sol.
+PRUEBA (usuario): recompilar; arrancar con el .sol actual -> consola "[SafeSave] ... Renombrado a ...corrupt" y el juego abre.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 91, tarea programada, IMPLEMENTACIÓN) — Stages JSON de V-Slice (props) + nombres de stage del importador Psych
+--------------------------------------------------------------
+Motivo: "Playtime 2026" (V-Slice, instalado) usa data/stages/factory.json (props/characters). PGM28 no lo leía -> fondo genérico y
+personajes en posiciones por defecto. Referencia: "claude/Referencia V-Slice (verificada).txt" (StageData + importador Psych 1.0).
+| Punto | Antes | Ahora | Archivo |
+| data/stages/<s>.json V-Slice | 0 soporte | Stage.loadVSliceStageJson (después de stages/*.json de Psych y del XML Codename; también si un JSON en stages/
+  trae "props" sin "backgrounds") -> vsliceStageToFile: cameraZoom -> defaultZoom (def 1); props ordenados por zIndex (estable), zIndex >
+  el mayor zIndex de personajes -> al frente; assetPath "#RRGGBB" -> sólido (scale = tamaño); scale Float o [x,y]; scroll; alpha; flipX/Y;
+  angle; isPixel -> sin antialiasing + isPixelStage; animations (prefix, frameIndices, frameRate, looped), animType packer, startingAnimation.
+  Se reutiliza el camino de sprites XML de Codename (buildCodenameSprite, ahora con indices/packer/startAnim/flipY/angle) | objects/Stage.hx |
+| Posición de personajes | — | stage V-Slice => origen pie-centro: x -= width/2, y -= height tras crear (spawnCharacters), en Change Stage y en
+  changeCharacterInPlace (vuelve al pie-centro antes de recargar y reaplica con el tamaño nuevo) | states/PlayState.hx |
+| cameraOffsets V-Slice | — | reemplazan los fijos de Psych: camera_boyfriend = off - (-100,-100); camera_opponent = off - (150,-100); gf = off | Stage.hx |
+| pd.stage mainStage/spookyMansion/phillyTrain/limoRide/mallXmas/tankmanBattlefield | nombre crudo | Song.vsliceStageName -> stage/spooky/
+  philly/limo/mall/tank (Psych 1.0), salvo que el mod traiga data/stages/<n>.json o stages/<n>.json | backend/Song.hx |
+Backups .bak91. TYPECHECK en la nube (Haxe 4.3.6; flixel 6.1.2, openfl 9.5.2, lime 8.3.2 de git; hscript/format/tjson/linc_luajit master):
+Stage/PlayState/Song sin errores. Único error ajeno: LuaRuntime.hx:139/211 (Lua.isfunction Int vs Bool por versión de linc_luajit de git; ya
+anotado en r90; parcheado SOLO en la copia de la nube). lib.haxe.org bloqueado por el proxy (se usaron clones de GitHub).
+NO HECHO / PENDIENTES NUEVOS:
+- ALTO: personajes V-Slice (data/characters/<id>.json: renderType sparrow/multisparrow/packer/animateatlas, assetPath, animations[name,prefix,
+  offsets,frameIndices], scale, flipX, isPixel, singTime, danceEvery, healthIcon, cameraOffsets, startingAnimation). Playtime 2026 usa
+  bf-newoffic/huggy (multisparrow)/noGF -> hoy no cargan con el formato Psych. Siguiente tarea recomendada (el stage ya está).
+- props con danceEvery (bopper en beat), blend, offsets por animación, zIndex intermedio (entre gf y bf): no soportados (solo atrás/adelante).
+- characters.<x>.scale/scroll/alpha/angle del stage V-Slice: ignorados.
+INCERTIDUMBRES: (a) sólido "#RRGGBB" con scale como tamaño (recuerdo de Stage.hx de V-Slice, no está en la referencia verificada);
+(b) regla de frente "zIndex > mayor zIndex de personajes"; (c) ancho/alto del personaje para el pie-centro = hitbox tras loadCharacter
+(V-Slice usa el del frame idle); (d) cameraOffsets: V-Slice suma char.cameraOffsets + stage.cameraOffsets al midpoint; PGM28 usa
+cameraPosition del JSON Psych -> válido para personajes Psych en stage V-Slice.
+PRUEBA (usuario): Freeplay -> Playtime 2026 (V-Slice) -> consola "[Stage] Stage V-Slice convertido: ...factory.json (3 props)";
+fondo "background", sombra por delante de los personajes; bf/huggy parados en el piso (si los personajes no cargan es el pendiente ALTO).
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 90, pedido usuario) — Codename: events.json de canción, eventos de cámara 1.0, scripts data/notes (Playtime Codename)
+--------------------------------------------------------------
+Cierra los gaps 1, 3 y 4 de la entrada "registro usuario, post-ronda 88".
+| Punto | Antes | Ahora | Archivo |
+| songs/<Canción>/events.json | no se leía (Playtime: 85 Camera Movement, 64 Camera Zoom, Cinematic Bars... perdidos) | Song.mergeCodenameEventsFile: unión con los eventos del chart, sin duplicados exactos (nombre+tiempo+params). Se usa en el conversor (eventos Psych + secciones/cámara) y en CnPlayState.buildSong (onEvent de scripts Codename; así también se cargan data/events/<evento>.hx que solo aparecen en events.json, ej. Cinematic Bars.hx) | backend/Song.hx, codename/CnStatics.hx |
+| Camera Zoom [tween, zoom, cámara, steps, ease, tipo, modo] | pasaba "True" como zoom (sin efecto) | camGame + modo "direct" -> "Camera Zoom" nativo (v1 zoom, v2 segundos o 0). camHUD / modo "stage": sin mapeo | Song.hx |
+| Camera Modulo Change [intervalo, intensidad, BEAT/MEASURE, offset] | sin manejador | "Set Camera Bop" (beats = intervalo x beatsPerMeasure si MEASURE; intensidad). offset ignorado | Song.hx |
+| Continuous BPM Change [bpm, steps] | sin manejador | cambio instantáneo de BPM para secciones (notas ya en ms) | Song.hx |
+| Time Signature Change | evento suelto sin manejador | omitido | Song.hx |
+| data/notes/<tipo>.hx | no se cargaba (Alt Anim Note sin -alt) | CnScriptPack.collectSongScripts(..., noteTypes) carga los de los tipos del chart (mod + content/) | codename/CnScriptPack.hx, states/LoadingState.hx |
+Backups .bak90. TYPECHECK en la nube (Haxe 4.3.6, flixel 6.1.2, openfl 9.5.2, lime 8.3.2, hscript 2.7.0, flxanimate/linc_luajit/hxdiscord_rpc de git):
+los 4 archivos tocados sin errores. Aparecen 3 errores AJENOS al cambio, atribuibles a versiones de libs de git distintas a las del usuario
+(linc_luajit master: Lua.* devuelve Int en LuaRuntime.hx:139/211; openfl KeyboardEvent.controlKey en PsychUIInputText.hx:124). Sin hxCodec ni GIF.
+INCERTIDUMBRES: (a) si Codename 1.0.1 fusiona o reemplaza events.json con los del chart (en Playtime los rangos son complementarios -> unión
+correcta para este mod); (b) semántica exacta de Camera Modulo Change (param 2 = intensidad, "MEASURE" = compás) tomada de los valores del
+chart, sin fuente; (c) Camera Position [x, y, tween, steps, ease, tipo, bool] sin mapear (no se sabe si es absoluta u offset).
+PRUEBA (usuario): Freeplay -> Playtime (hard): la cámara sigue a Huggy/BF desde 0:21, zooms tweeneados, barras de cine, notas "Alt Anim Note"
+con -alt. Consola: "[Song] Codename: events.json de "Playtime" -> N evento(s) agregados", "[LoadingState] Codename: N script(s)".
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (registro usuario, post-ronda 88) — Mods recomendados de internet INSTALADOS + auditoría estática de Playtime Codename
+--------------------------------------------------------------
+INSTALADOS por el usuario en mods/ (de _notas_pgm28/mods_nuevos_internet.txt):
+| Carpeta | Mod | Engine | Estado de prueba |
+| Playtime (2026) | Playtime 2026 Codename Fan-Chart (GB 675049) | Codename 1.0.1 | sin probar (ver gaps abajo) |
+| Playtime 2026 | Playtime [2026] V-Slice (GB 663842) | V-Slice (polymod api 0.8.3, data/levels/gokil.json) | sin probar |
+| WeekEnd 1 | WeekEnd 1 Psych Port (GB 528413) | Psych | sin probar |
+| cfmot | CFMOT 1.0.4 Port (GB 655557) | Psych 1.0.4 | sin probar |
+| Tord Mod Folder 0.7.3 Port | VS Tord 0.7.3 (GB 537315) | Psych 0.7.3 | sin probar |
+NO instalados (de la lista): Tricky Psych port, Nonsense Duology, Shaders Pack V-slice.
+
+AUDITORÍA ESTÁTICA "Playtime (2026)" (Codename, contenido en la RAÍZ del mod, sin content/):
+songs/Playtime/{meta.json, charts/hard.json, events.json, scripts/Intro_TextEXE.hx+creditText.hx, song/}; data/stages/factory.xml+factory.hx;
+data/characters/bf1.xml, huggy.xml; data/notes/Alt Anim Note.hx; data/events/{Change Character, Cinematic Bars, Set Camera Offset}.hx;
+data/weeks/weeks.txt ("example", plantilla). Chart: stage factory, strumLines dad[huggy]/boyfriend[bf1]/girlfriend[gf] 4K, noteTypes ["Alt Anim Note"].
+| # | Punto | PGM28 (ronda 87-88) | Codename | Acción propuesta |
+| 1 | songs/<Canción>/events.json (85 Camera Movement, 64 Camera Zoom, 11 Camera Modulo Change, 6 Camera Position, 5 Camera Flash, 5 Cinematic Bars, 4 Time Signature Change) | NO se lee (Song.hx solo lee eventos del chart + LE_events.json). El chart solo trae 4 Camera Movement -> la cámara casi no sigue a los personajes | eventos compartidos por todas las dificultades (INCERTIDUMBRE: confirmar con fuente de Codename 1.0.1 si se fusiona o reemplaza) | Leer events.json junto al chart (fusionar; dedupe por nombre+tiempo) |
+| 2 | Camera Movement nuevo formato [target, tween(bool), duración steps, ease "CLASSIC", "In"] | conversor usa params[0] -> OK para el objetivo; tween ignorado | tween de cámara | sin acción (se ve como corte clásico) |
+| 3 | Camera Zoom [tween, zoom, "camGame", steps, ease, "InOut", "direct", false] / Camera Position / Camera Modulo Change / Time Signature Change / Continuous BPM Change (chart) | sin mapeo -> pasan con v1=params[0] sin manejador | eventos nativos Codename 1.0 | Mapear: Camera Zoom -> tween de defaultCamZoom; Camera Modulo Change -> intervalo de bop (camZoomingMult/frecuencia); Camera Position -> cameraFollowPos; Time Signature -> ignorar (solo visual); Continuous BPM -> ya no afecta posiciones (tiempos en ms) |
+| 4 | data/notes/<tipo>.hx (Alt Anim Note.hx: onNoteHit -> animSuffix "-alt") | CnScriptPack no carga data/notes/ (solo events/stages/characters/songs) -> sin -alt | scripts de note type de Codename | Cargar data/notes/<noteType>.hx usados por el chart en CnScriptPack; o mapear "Alt Anim Note" -> "Alt Animation" nativo |
+| 5 | data/stages/factory.xml <combo x> y gf sin y | <combo> ignorado | posición del combo | sin acción |
+| 6 | data/weeks/weeks.txt + weeks/*.xml (weeks XML de Codename) | no soportado; freeplay por loadCodenameSongs de la raíz (OK) | menú historia | sin acción (solo plantilla "example") |
+PRUEBA (usuario): Freeplay -> Playtime (hard). Ver: cámara sigue a huggy/bf (hoy probablemente NO: gap 1), notas -alt (gap 4), consola "[Song] Chart Codename convertido".
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 88) — Voiid Chronicles (Codename) completo: modchart.xml, scripts de canción, menús propios (CÓDEX)
+--------------------------------------------------------------
+ENTORNO NUEVO: typecheck del proyecto completo en la nube (Haxe 4.3.6 + mismas libs que bin/windows/haxe/release.hxml:
+flixel 6.1.2, lime 8.3.2, openfl 9.5.2, hscript 2.7.0, flxanimate 4.0.0...). Todas las rondas 69-88 TYPECHECKEAN sin errores
+(solo warnings de deprecación ya existentes). Harness hscript: 59/60 scripts .hx de VC parsean (falla solo ModchartEditor, editor).
+| Área | Cambio | Archivos |
+| modchart.xml (Krakatoa 4996 l.) | Runtime NATIVO VCModchart: Init (initShader + defaults shaders/<x>.txt + iTime/speed, setCameraShader,
+  setShaderProperty, initModifier), Events por curStepFloat (set/tween Shader/Modifier, addCameraZoom/addHUDZoom, DI_*), colorswap
+  en sprites del stage; noteModchart: shaders/notePerspective.vert/.frag del mod por strumLine×columna con los modificadores GLSL,
+  atributos vertexID/noteCurPos por vértice, pool por nota. Velocidad PGM28 0.5 px/ms vs 0.45 de Codename compensada. | codename/VCModchart.hx, PlayState |
+| Sintaxis Codename | CodenameSyntax: quita public/private/static/override/inline (publics/statics compartidos), final->var, var de nivel
+  superior -> asignación (visibles en todas las funciones), extrae "class X extends Y". | codename/CodenameSyntax.hx |
+| Clases en scripts | ScriptedClass: parseModule + reescritura del AST (campos -> __self.x, this, super.m(), super()) sobre hosts nativos
+  ScriptedSprite/Text/Group/SpriteGroup/Basic. VCSongText (toca privados de FlxText) portado NATIVO. | codename/ScriptedClass.hx, VCSongText.hx |
+| Runtime Codename | CustomInterp modo Codename: variables públicas compartidas (pack), asignación a campos del juego, facade CnGame
+  (strumLines, cpuStrums/playerStrums, scrollSpeed, downscroll, inst, vocals, events, scripts, health...) con PlayState de respaldo,
+  sprites del stage XML por nombre, uniforms de shaders por campo (shader.iTime = x / hset/hget), clases facade: Paths/Assets (claves
+  "assets/..." -> mod+content), CoolUtil (flxeaseFromString, fpsLerp), Options, Conductor (curStepFloat...), PlayState (SONG con meta
+  del chart original), Script.staticVariables, CustomShader/FunkinShader (dedupe de declaraciones del header de flixel), FlxPoint/FlxAxes,
+  EventManager, FlxG.game.addShader. StringTools para scripts vía ScriptStringTools (contains/startsWith son inline). | codename/*, CustomInterp, HScriptManager |
+| Carga (LoadingState) | Canción Codename -> CnScriptPack: songs/*.hx globales (mod + content), songs/<Canción>/scripts/, data/stages/<stage>.hx,
+  data/events/<evento>.hx usados, data/characters/<personaje>.hx ("this" = personaje), importScript(), "import X" de source/X.hx.
+  Reemplazos nativos (no se cargan): vcModcharts.hx, modchartManager.hx, multikey.hx, controlsCheck.hx, characterAndStageChanges.hx,
+  Set Key Count.hx. | LoadingState, CnScriptPack |
+| Eventos de Codename | onEvent(e) con los eventos ORIGINALES del chart (params tipados) + los que agregan los scripts (vc.hx LE_events).
+  onNoteCreation (skin event.noteSprite, avoid -> ignoreNote), onStrumCreation (event.sprite -> StrumNote.reloadSkin), onPlayerHit/
+  onDadHit/onNoteHit (healthGain, animSuffix, animCancelled con efecto real), onPlayerMiss (cancel = sin miss). | PlayState, CnScriptPack |
+| Conversor chart | Change Characters -> Change Character (primer nombre); Camera Shake -> Screen Shake (+HUD); Camera Flash -> color/segundos;
+  codenameStrumSides en SONG. | Song.hx |
+| Change Stage | NATIVO: PlayState.changeStage (precarga, swap de sprites/foreground, posiciones, zoom, offsets de cámara) + evento. | PlayState, EventSystem |
+| Skins de notas | atlas por dirección ("left", "left hold", "left hold end", "left static/press/confirm") en Note y StrumNote. | Note, StrumNote |
+| CÓDEX (ALT en Freeplay) | Libro con una página por mod con menús propios que parsean bien: data/states/*.hx de Codename (mod + content/).
+  FreeplayState -> CnFreeplayHost (base de Codename: songs, curSelected, curDifficulty, bg, scoreBG, scoreText, diffText, coopText,
+  grpSongs, iconArray, curPlayingInst, controls escribibles, changeSelection/changeDiff/select + eventos onChangeSelection/onChangeDiff/
+  onSelect, autoplay del Inst). Otros -> CnMenuHost (ModState). Chart.loadChartMeta, FunkinSave, AudioAnalyzer, Paths.assetsTree,
+  Leaderboards (sin servidor). "select()" carga la canción con el mod del Códex. MainMenuState -> vuelve al Freeplay de PGM28. | states/CodexState, codename/CnMenuHost, CnMenuSupport |
+Archivos (.bak88 en los modificados). NO COMPILADO con hxcpp (solo typecheck), NO PROBADO en ejecución.
+INCERTIDUMBRES: atributos por vértice (vertexID/noteCurPos) en el batch de flixel 6 (Codename usa el mismo mecanismo de openfl);
+multikey de VC (charts 5-9K) usa el multikey propio de PGM28, sin "Set Key Count"; stage VoiidArenaNew usa canvas.__cacheBitmap de
+openfl (interno); iconColor/setIcon de Codename no existen en PGM28 (colores de barra por defecto); menús de Psych con substates Lua
+aún no se listan en el Códex (falta proveedor).
+PRUEBA (un solo debug): Freeplay -> V3 Content -> Krakatoa (Voiid): modchart en flechas y shaders; log "[VCModchart] modchart.xml
+cargado", "[LoadingState] Codename: N script(s)", errores "[HScriptManager] Error en ... de cn_...". Freeplay -> ALT -> CÓDEX ->
+Voiid Chronicles -> Freeplay del mod -> elegir canción.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 87) — AUDITORÍA mods nuevos: "Voiid Chronicles" (Codename, 2.2 GB) y Krakatoa
+--------------------------------------------------------------
+Voiid Chronicles (mods/Voiid Chronicles) = mod Codename puro:
+- data/global.hx monta content/<pack>/ (V1..V3, Extras, VIP, Collabs, FG) como librerías (ModsFolder.loadModLib + Paths.assetsTree).
+- 97 canciones en content/*/songs/<Canción>/ (meta.json + charts/<dif>.json formato Codename: strumLines/codenameChart/noteTypes).
+- 144 character XML, 63 stage XML, 27 .hx + 14 .lua en content; songs/*.hx globales (vc, vcModcharts 535 l., vcNoteTypes, vcUI...).
+- data/states/*.hx: reemplaza Freeplay/Options/Pause/Charter/editores. data/scripts/multikey.hx (658 l.), modchartManager.hx (624 l.).
+- Krakatoa (V3): modchart.xml 4996 l. (initModifier con código "x += x_value;", initShader/setCameraShader/setShaderProperty,
+  eventos ease/set). vcModcharts.hx GENERA shaders de VÉRTICE GLSL por strum (FunkinShader(frag, vert), proyección 3D).
+- LE_events.json (eventos Leather) además del chart.
+PGM28 HOY: sin parser de chart Codename (strumLines), sin content/ como librerías, sin FunkinShader con vertex shader,
+sin PlayState estilo Codename (strumLines, StrumLine, eventos postUpdate/onNoteCreation...). Character/Stage XML: soporte parcial.
+FFC OVERHAUL/Krakatoa (Psych, otra versión): uftShaders.lua hace ~26 runHaxeCode + 26 getProperty POR FRAME y 10 ShaderFilter en
+camGame (10 pasadas de pantalla completa) -> lag también en Psych. Optimizable: atajo nativo para
+'game.variables["X"].setFloat/setBool("p", n)' sin intérprete + omitir si el valor no cambió.
+DECISIÓN usuario: Fase 1 (cargar canciones). HECHO en ronda 87:
+| Mods.getContentLayers(mod) | "<mod>/content/<pack>" en orden de content/order.txt + resto (cache, se limpia con getModsList(true)) |
+| Paths._inModOrLayers | modFolderPath/resolveModPath (con modDir, mod activo en gameplay, currentMod y globales) buscan también en content/* |
+| ModContext.buildFolderList(For) | incluyen content/* |
+| Song.codenameSongRel/getCodenameDifficulties/convertCodenameChart | songs/<Canción>/meta.json + charts/<dif>.json -> psych_v1_convert:
+  strumLine type 1 = jugador (d 0..k-1), 0 = oponente (d k..2k-1), 2 + position girlfriend = "GF Sing"; note.type N -> noteTypes[N-1]
+  ("char[n]" -> sin tipo); personajes = characters[0] del primer strumLine de cada lado; keyCount != 4 -> mania.
+  Eventos (params verificados en charts de VC): Camera Movement -> mustHitSection/gfSection; BPM Change -> changeBPM;
+  Scroll Speed Change [tween, vel, steps, ease, tipo] -> Change Scroll Speed (mult. de speed, seg.); Add Camera Zoom [n, "camGame"/"camHUD"];
+  Play Animation [strumLine, anim, force] -> v1 anim, v2 bf/dad/gf. Resto pasa con v1=params[0], v2=params[1].
+  LE_events.json ([nombre, tiempo, v1, v2]) se agrega a los eventos. |
+| Paths._songAudioBase | audio Codename en songs/<Canción>/song/Inst|Voices(.ogg) |
+| WeekData.loadCodenameSongs | una week solo-freeplay por librería (nombre = carpeta de content/), orden data/freeplaySongs.json (VC) >
+  data/freeplaySonglist.txt > alfabético; ícono/color de meta.json; omite canciones ya listadas por weeks Psych/V-Slice del mod |
+Archivos (.bak87): backend/Mods.hx, Paths.hx, ModContext.hx, Song.hx, WeekData.hx. No compilado.
+NO incluido (fases siguientes): scripts Codename de VC (songs/*.hx globales, data/scripts/*, content/*/songs/*/scripts), data/events/*.hx,
+states custom (data/states), modchart.xml (vcModcharts.hx), multikey.hx, Camera Flash/Camera Shake/Alt Animation Toggle nativos,
+voces por personaje (vocalsSuffix), UI skin de VC.
+PRUEBA: freeplay -> semanas "V3 Content", "V1 Content"...; Krakatoa (dif Voiid) debe cargar chart, audio, stage Volcano y personajes.
+Log: "[Mods] "Voiid Chronicles": 8 librerías content/", "[Song] Chart Codename convertido: ...".
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 86) — voidmatt ParryNote (texture images/middle.xml)
+--------------------------------------------------------------
+middle.xml: "green"(7 frames, sin número), "green hold piece", "green hold end", "arrow static", "space press/confirm".
+ParryNote.lua (onCreate): texture "middle" -> noteData 4 -> mustPress true. Las ParryNote del chart (rawData 2 y 6) nacían con
+player 1 cuando la sección no era del jugador; updateNotes elegía strums por note.player (no se actualiza al cambiar mustPress) ->
+opponentStrums[4] no existe -> nota nunca posicionada. ACCIÓN: updateNotes elige grupo por note.mustPress (Psych). Skin: la textura
+se aplica con noteData 2 (antes del cambio a 4) -> prefijo "green" sin número ya soportado (checkExactFrameExists). states/PlayState.hx.
+No compilado.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 85) — voidmatt OK (usuario: Voiid y notas moviéndose bien). Columna extra (King Hit)
+--------------------------------------------------------------
+CAUSA: King-Hit-Voiid.json (formato Leather: keyCount/playerKeyCount 4) tiene 41 notas con rawData 8 (espacio/5ª tecla). PGM28 las
+convertía a 8%4 = izquierda del oponente. 5thKey.lua crea su propio StrumNote (noteData 4) vía runHaxeCode y espera notas noteData 4.
+ACCIÓN: chart con campo playerKeyCount y keyCount 4: rawData >= 8 -> noteData 4 del jugador. Note.extraColumnFrom/skinData: columna
+>= keyCount usa skin UP (nota, strum, splash, ghost); getSingDirectionIndex(4K, col>=4) = UP. Tras onCreatePost, si ningún script
+agregó un strum noteData 4 a playerStrums, spawnExtraColumn crea uno a la derecha del jugador (skin UP) y extraColumns=1 -> input
+con ESPACIO (handleInput/handleHolds recorren keyCount+extraColumns). Si el script lo creó, su input es del script (sin doble tecla).
+Archivos: states/PlayState.hx, objects/Note.hx, StrumNote.hx, NoteSplash.hx, backend/MultikeyLayoutData.hx (.bak85). No compilado.
++ PlayState.strumLine (FlxSprite no agregado, y = strums del jugador) como Psych: 5thKey.lua usa game.strumLine.y y antes su
+runHaxeCode fallaba. Con eso el script crea su strum "middle" y la columna del engine no se crea.
+INCERTIDUMBRE: si igual aparece "[PlayState] Columna extra creada" en King Hit, el script falló y puede haber doble conteo con ESPACIO.
+PENDIENTE (usuario): "notas con skin o animaciones" — falta el caso concreto (Wiik3Punch usa texture noteskin/Wiik3Punch, ParryNote "middle").
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 84) — Las 2 incertidumbres de r83
+--------------------------------------------------------------
+| setProperty Leather con Bool en 3er arg | En scripts detectados como Leather (LuaRuntime.leatherStyle==1), 3 args = siempre forma Leather
+  (_isLeatherScript por currentLuaScriptId). En scripts Psych sigue la regla de r83. |
+| modAngle | Fuente: Leather v0.4.2 StrumNote.update "angle = modAngle" cada frame; Note: angle = modAngle + localAngle.
+  StrumNote.modAngle:Null<Float> (null = Psych, sin efecto). setActorModAngle sobre strum fija modAngle -> setActorAngle posterior
+  sobre ese strum queda anulado como en Voiid (Fisticuffs setActorAngle(0,i)). Sobre otros actores sigue = angle. Notas: sin cambio
+  (setRenderedNoteAngle escribe angle después de updateNotes, efecto equivalente). |
+Archivos: objects/StrumNote.hx, scripts/HScriptManager.hx (.bak84). No compilado.
+PACKS LEATHER: los 10 "1..9 + 1.5" (Fanchart Collection, Dustin, HeckinLeBork, Tabi, Bad Time, Zardy, Dead Choir, DDTO, Hotline024,
+Space breaker) venían probablemente en la carpeta mods/ del build de Leather Engine v0.4.2 (GameBanana 334945, windows_x64_build.zip
+~300 MB). SIN VERIFICAR: API de GameBanana bloqueada por proxy; el usuario confirma al abrir el zip.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 83) — Leather/Voiid en scripts Lua (voidmatt: flechas "se mueven pero se desconfiguran")
+--------------------------------------------------------------
+Referencia: Voiid V2 PlayState.hx + ModchartUtilities.hx (proyecto: "Referencia Leather-Voiid Lua (verificada r83).txt").
+| Causa | Acción |
+| strumLineNotes se llenaba INTERCALADO (opp0,plr0,opp1...). Psych/Leather: 0..k-1 oponente, k..2k-1 jugador. Afectaba
+  setActorX(i)/getActorX(i) de Voiid y getPropertyFromGroup('strumLineNotes', i) de Psych | PlayState.spawnStrums: se agrega
+  opponentStrums completo y después playerStrums (ambas ramas). getStrum() ya mapeaba bien y no cambia. |
+| createPost/updatePost/songStart/update/create/stepHit/beatHit/start nunca se llamaban en Lua (solo existía mapeo Codename .hx) |
+  _callLuaInner: LuaRuntime.leatherStyle (detección 1 vez: sin onCreate/onCreatePost/onUpdate/onUpdatePost y con create/createPost/
+  update/updatePost/songStart). Si el script no define el on* de Psych, se llama el alias Leather. create recibe [SONG.song]. |
+| getProperty('', 'speed') / setProperty('', 'cameraSpeed', 3) (2 y 3 args) caían en la firma Psych -> nil | getProperty 2º arg String
+  => forma Leather; setProperty con variable "" o 3er arg no-Bool => forma Leather. 'speed' = 1.0 (rate de canción en Voiid). |
+| Globals Leather ausentes (keyCount/playerKeyCount/defaultStrum{i}X/Y/Angle/downscrollBool/modcharts/opponentPlay...) |
+  syncLeatherGlobals solo para scripts Leather; downscroll=1/0 y crochet=stepCrochet SOLO ahí. defaultStrum* se fija 1 vez
+  (primer sync con strums creados = onCreatePost), como Voiid. |
+| Faltaban getPlayingActorAnimation(+Frame), getActorWidth/Height, get/setActorScaleX/Y (id, s), setActorFlipX/Y, setActorColor,
+  playActorAnimation | Agregadas con firmas/orden de args de ModchartUtilities. |
+Archivos: states/PlayState.hx, scripts/HScriptManager.hx, scripts/LuaRuntime.hx (.bak83). No compilado.
+INCERTIDUMBRE: setProperty Leather con valor Bool en 3er arg (setProperty('obj','visible',false)) es indistinguible de Psych -> va por Psych.
+setActorModAngle sigue mapeado a angle (PGM28 no tiene modAngle).
+PRUEBA: voidmatt Blastout/Banger/Fisticuffs/King-Hit/Mat/Target-Practice: log "[HScriptManager] Script Leather/Voiid detectado";
+flechas en posición inicial correcta y modchart estable. Regresión Psych: mods con getPropertyFromGroup('strumLineNotes', i) (rejVIP).
+PENDIENTE: packs Leather Engine (data/song data, character data, stage data, arrow types, _append) — reinstalar packs para probar.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 82) — rejected-vip: picos de ~63 ms en event_wavy_arrows (usuario borró mods_test_tmp)
+--------------------------------------------------------------
+CAUSA: rejVIP/custom_events/Wavy Arrows.lua, en onUpdate con el efecto APAGADO (default), llama noteTweenY 35 veces por frame
+(índices 1-35 envueltos sobre 8 strums) hacia defaultPlayerStrumY0 -> 35 FlxTween + objetos de valores por frame = basura para el
+GC (el pico cae en ese script porque la pausa de GC ocurre durante su llamada).
+ACCIÓN: noteTween* (_twNote) omite el tween si TODOS los campos ya valen el destino (no-op visual). Con el efecto activo (valores
+que cambian) no cambia nada. Diferencia menor con Psych: ese tween omitido no dispara onTweenCompleted (en uso por frame en Psych
+tampoco llega a completarse). scripts/HScriptManager.hx (.bak82). No compilado.
+PRUEBA: rejected-vip con F10: "event_wavy_arrows" sin picos de 60+ ms; memoria (heap) más estable.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 81) — rejected-vip: "todo en su lugar" (usuario). Notas "GF Sing" del jugador
+--------------------------------------------------------------
+Chart rejected-vip.json: 137 "GF Sing" (60 lado jugador, 77 oponente); gf cambia por eventos (shaggyrev-fd-g, coolmatt, Pigogo...).
+CAUSA: PlayState.noteHit (jugador) siempre animaba a boyfriend (comentario "pendiente" en l.~1193); opponentNoteHit ya usaba gfNote.
+ACCIÓN (Psych goodNoteHit/noteMiss): gfNote -> GF canta (holdTimer/isSustaining de GF) y hace la animación de miss. states/PlayState.hx (.bak81).
+Log nuevo (380 líneas): sin spam del limitador (r80 OK). Resto = contenido del mod (onTweenCompleted con 'duration' nil: Psych también
+lo difunde a todos los scripts; ca_burst compara string con número; glove_vc attackMatts nil; preRank falta).
+F10 captura: 38 fps, FRAME 9.65 ms, draw 10.6 ms; pico 63-67 ms en event_wavy_arrows (scripts onUpdate 4.9/67). Pendiente mirar wavy_arrows.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 80) — Log de rejected-vip (7-8 min, 3226 líneas) + performance_log (solo quedó Rivalry: 81-85 fps, FRAME 1.7 ms)
+--------------------------------------------------------------
+| Hallazgo | Cant. | Acción |
+| Límite de 30 sprites por prefijo: un trace por cada sprite destruido ("shadowdad" de dad_shadow.lua, "echoSlash") | 2977 + 32 líneas | aviso UNA vez por prefijo (escritura a consola sincrónica = tirones). states/PlayState.hx |
+| runHaxeCode "Null Function Pointer" (stage_rivalry_other, paso 896: game.camGame.setFilters([...])) sigue con dce std | 3 | la flixel instalada no tiene FlxCamera.setFilters: CustomInterp.fcall lo traduce a filters = arr. Además addShader/removeShader (Codename) -> ShaderFilter en filters. scripts/CustomInterp.hx |
+| notetype_* onUpdate "compare nil with number" (glove_vc l.22: echosAttack[attackMatts] con attackMatts sin inicializar) | 3 c/u | contenido del mod (en Psych también falla); silenciado tras 3 |
+| event_mirrorswing 'value2' string, mirrorscreenmoveyco curMovePos nil, stage_change_manager oldStage nil, punchEvent nil | pocos | contenido del mod |
+| playSound "preRank" no encontrado | 5 | asset faltante del mod |
+INCERTIDUMBRE: override de hscript.Interp.fcall(o, f, args):Dynamic (firma de hscript 2.4/2.5; no se pudo leer la librería instalada).
+Si no compila, quitar el override. Backups .bak80. No compilado.
+NOTA: performance_log.txt se sobrescribe por sesión: para medir rejected-vip, pasar ese archivo justo después de jugarla.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 79, captura usuario) — rivalry: el shader ya cubre toda la pantalla (r71 OK) pero BF queda por encima
+--------------------------------------------------------------
+CAUSA: setObjectOrder("blood", getObjectOrder("boyfriend")+9). boyfriend no está en members -> -1 -> 8. En Psych, al correr el
+stage Lua, members = [lava, ground, gfGroup, dadGroup, boyfriendGroup, luaDebugGroup] -> insert(8) = al final (encima de todos).
+PGM28 tiene 5 objetos internos antes (fondo negro, graphicCache, camFollow, camFollowPos, grupo stage) -> índice 8 caía entre
+gfGroup y boyfriendGroup.
+ACCIÓN: PlayState.psychOrderOffset() = objetos internos antes de gfGroup; getObjectOrder devuelve idx - offset y setObjectOrder
+inserta en order + offset (índices iguales a Psych; las cuentas relativas de los mods no cambian). states/PlayState.hx,
+scripts/HScriptManager.hx (.bak79). No compilado.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 78) — rejVIP: barra de tiempo arriba con downscroll activo (confirmado por usuario)
+--------------------------------------------------------------
+CAUSA: HScriptManager._callLuaInner solo sincronizaba globals (syncLuaStateGlobals) en onUpdate. onCreate/onCreatePost diferidos
+(scripts de canción siempre; globales desde r66) veían downscroll/screenWidth/screenHeight/middlescroll/flashingLights... = nil.
+voiidHUD.lua onCreatePost: "if not downscroll then timeBar.y = 5" -> arriba. Afecta a cualquier script que lea globals en onCreate(Post).
+ACCIÓN: sincronizar también en onCreate/onCreatePost (una vez por script). scripts/HScriptManager.hx (.bak78). No compilado.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 77, captura usuario) — rejVIP rejected-vip: 35 fps (antes ~66-79)
+--------------------------------------------------------------
+F10 vs captura anterior (mismo tema): FRAME total 4.63->10.43 ms, draw 6.1->12.1, super.update 0.2->2.57, scripts onUpdate 0.63->4.3,
+updateNotes 0.92/8 -> 2.57/67, noteHit 0.07/2 -> 2.17/64, heap 310->375 MB. Picos simultáneos de ~65 ms = pausa de GC.
+Causas probables: (1) r68 HXCPP_STACK_LINE+STACK_TRACE+CHECK_POINTER en release (STACK_LINE actualiza línea en cada línea);
+(2) r66: scripts globales ahora corren de verdad (voiidHUD, maniacat, hud, judgements...): más sprites/updates/callbacks por nota
+(voiidHUD hace loadGraphic de timeBarBGVoiid en cada onUpdatePost: crea un FlxTileFrames por ancho distinto).
+ACCIÓN: HXCPP_STACK_LINE solo con -D crashlines (se mantienen CHECK_POINTER y STACK_TRACE para crash reports). Project.xml. No compilado.
+PENDIENTE: medir de nuevo; si sigue bajo, probar sin CHECK_POINTER/STACK_TRACE para aislar. Barra de tiempo arriba: el mod la
+coloca según "downscroll"; con strums abajo y barra en y=10 -> falta saber si "downscroll" está activo en Opciones.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 76, usuario: OK mover mods + leer código fuente)
+--------------------------------------------------------------
+MODS: movidos bin/windows/bin/mods/* -> <proyecto>/mods (16 mods, 2.5 GB, 4145 archivos). Project.xml:
+<assets path="mods" rename="mods" embed="false" unless="web" /> -> lime copia a bin en cada build (solo nuevos/modificados);
+un -clean ya no los borra. INSTALAR/EDITAR MODS EN <proyecto>/mods (lo que se toque en bin se pisa/pierde).
+Carpeta vacía bin/windows/bin/mods queda (sin permiso de borrado). Sobrante a borrar a mano: <proyecto>/mods_test_tmp (prueba de mv).
+REFERENCIAS descargadas (solo lectura, no son dependencias) en _notas_pgm28/referencias/:
+Voiid_V2_ModchartUtilities.hx (TheZoroForce240/Voiid-Chronicles-V2-Source), Kade_master_ModchartState.hx (Kade 1.8, API por objetos),
+Codename_CustomShader.hx + Codename_FunkinShader.hx.
+HALLAZGO: los mods "Kade" instalados (voidmatt 8 canciones, rejVIP blockStuff/rejectedStage) usan la API de Leather/Voiid
+(setActorX(valor, id), tweenActorProperty(id, prop, valor, tiempo, ease), getRenderedNote*...), NO la de Kade 1.8.
+IMPLEMENTADO (HScriptManager registerAPI, semántica de Voiid_V2_ModchartUtilities.hx):
+makeSprite, getActorLayer, setActorX/Y/Pos/Alpha/Angle/ModAngle(->angle)/Visible/Scale/ScaleXY, getActorX/Y/Alpha/Angle,
+setActorProperty, tweenActorProperty (ease sin mayúsculas), tweenPos/PosOut/PosXAngle/PosYAngle/PosYAngleOut/Angle/AngleOut,
+tweenCameraZoom/ZoomOut (defaultCamZoom), tweenHudZoom (camHUD.zoom), getCamZoom, getRenderedNotes y getRenderedNote
+X/Y/Type/Hit/Strumtime/ScaleX/ScaleY/SustainScaleY/Width/Height/OffsetX/OffsetY/PrevNoteStrumtime/CalcX, setRenderedNote
+Pos/Alpha/Scale/ScaleX/ScaleY/Angle. Actor: sprite Lua | boyfriend/dad/girlfriend | número = strumLineNotes[n] | campo PlayState.
+Ya existían (r55x): initShader, setCameraShader, setShaderProperty, tweenShaderProperty, getCameraScrollX/Y, getMouseY.
+getCamProperty/setCamProperty/getCamX/getCamY/setCamOfs/getCamString/tweenAngleNote: definidas por los propios mods en Lua.
+LIMITACIONES: Voiid reposiciona notas desde Lua cada frame (setRenderedNotePos); si PlayState.updateNotes corre DESPUÉS del
+onUpdate de scripts, pisa la posición -> revisar con voidmatt Blastout. modAngle no existe en PGM28 (se usa angle).
+Codename CustomShader/FlxCamera.addShader: NO implementado (requiere IHScriptCustomBehaviour de hscript-improved y el fork
+de flixel de Codename; sin mod de prueba). Archivos: scripts/HScriptManager.hx (.bak76), Project.xml. No compilado.
+PRUEBA: voidmatt Blastout / King-Hit / Burnout: sin "attempt to call a nil value (setActorX / tweenActorProperty)"; flechas animadas.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 75, usuario: "dale con las que puedas hacer") — pendientes sin dependencias
+--------------------------------------------------------------
+| # | Punto | Cambio | Archivo |
+| 3 | Reinicio rápido (r63, paso 1) | LoadingState.isRestart (lo pone PlayState.resetSong: pausa y Game Over). En reinicio: NO Paths.clearStoredMemory(true) (sin re-leer XML/atlas ni GC compact), ShaderManager.clearInstancesOnly() (instancias nuevas, conserva código leído/preprocesado) | states/LoadingState.hx, states/PlayState.hx, backend/ShaderManager.hx |
+| 9 | "Camera Zoom"/ZoomCamera con duración (r62) | tween de defaultCamZoom (no de camGame.zoom); sin "zoom en beat" aplica camGame.zoom directo; cancela el tween anterior | backend/EventSystem.hx |
+| 8 | SetCameraBop (V-Slice) | nuevo case -> camZoomingFrequency / camZoomingMult | backend/EventSystem.hx |
+| 8 | camZoomingFrequency / camZoomingMult (Psych) | campos nuevos en PlayState; beatHit: bop cada N beats * mult, respeta camZooming | states/PlayState.hx |
+| 8 | ZoomCamera / ScrollSpeed V-Slice: duración en steps | conversor pasa steps -> segundos con el BPM del momento; ease INSTANT -> 0; ScrollSpeed absolute=true -> scroll/velocidad del chart | backend/Song.hx |
+| 10 | Change Scroll Speed | ignorado con scrolltype "constant"; ease linear; un tween nuevo cancela el anterior (tweens estáticos atados al PlayState dueño) | backend/EventSystem.hx |
+| 12 | noteType "alt" | ya no es GF Sing (Psych: nota normal) | backend/NoteType.hx |
+| 13 | lowPriority | orden de notas golpeables como Psych sortHitNotes (lowPriority al final; strumTime sin truncar) | states/PlayState.hx |
+| 11 | Contador de FPS nunca visible | FPSCounter reescrito como openfl TextField en Main (persistente, "Mostrar FPS"); FPS + RAM, rojo si < framerate/2 | ui/FPSCounter.hx, Main.hx |
+| 11 | Volumen no se guardaba | +/- guardan (saveSettings) 1 s después del último cambio; carga con Std.parseFloat(Std.string(...)) | Main.hx, backend/ClientPrefs.hx |
+Backups .bak75. No compilado.
+LIMITACIONES: ZoomCamera mode "stage" no se multiplica por el zoom del stage; masterVolume sigue sin afectar SFX.
+PRUEBA: pausa -> Reiniciar (debe ser notablemente más rápido); Opciones "Mostrar FPS"; bajar volumen, cerrar, reabrir.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 74, pedido usuario) — Modo historia: flujo directo + "PRESIONA ESPACIO" + resultados tipo libro
+--------------------------------------------------------------
+Confirmado por usuario: Garcello OK (rondas 71/72).
+| Parte | Implementación |
+| Flujo | PlayState.showResults en historia: guarda la página (campaignResults.push) y si quedan canciones llama loadNextStorySong() (carga storyPlaylist[0] y LoadingState directo, sin ResultsState intermedio) |
+| "PRESIONA ESPACIO PARA COMENZAR" | storyWaitForStart (static): startCountdown() la muestra (camOther, parpadeo) y no sigue; ESPACIO en update la quita y llama startCountdown() -> onStartCountdown/diálogo/countdown normales. Reintento tras Game Over no la vuelve a mostrar |
+| ResultsState "libro" | una página por canción + página "TOTAL DE LA SEMANA" (puntaje/notas/misses sumados, precisión ponderada por notas, mejor combo máximo). IZQ/DER o A/D pasan página (deslizamiento), ESPACIO avanza, ENTER (o ESPACIO en la última) vuelve a StoryMenuState. Freeplay: igual que antes (1 página) |
+| Reset | StoryMenuState.startWeek limpia campaignResults y storyWaitForStart |
+Archivos: states/PlayState.hx, states/ResultsState.hx (reescrito el create en buildPage), states/StoryMenuState.hx (.bak74). No compilado.
+PRUEBA: Garcello historia -> al terminar Headache carga Nerves y espera ESPACIO; al final 5 páginas (4 canciones + total).
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 73, usuario) — Compatibilidad de shaders de otros engines (Kade / V-Slice / Codename)
+--------------------------------------------------------------
+Escaneo de mods instalados (225 .frag, scripts .lua/.hx/.hxc): 1015 usos de ShaderFilter (patrón Psych); 0 usos de
+CustomShader/addShader (Codename), FunkinRuntimeShader/.hxc (V-Slice) o API de Kade -> no hay mod para probar esas APIs.
+HECHO (capa GLSL, independiente del engine; ShaderManager.preprocessShaderCode, .bak73):
+| Punto | Antes | Ahora |
+| BUG: .frag con mainImage(out vec4, in vec2) + su propio void main(){ mainImage(gl_FragColor, ...) } (port Psych) | se renombraba mainImage->main -> DOS main() -> error de compilación. 16 shaders instalados (rivalry vhsEffect/MotionBlur/SunRays/glitch..., Wii-Funkim VHS/HSV/Glitching/BlurShader..., Hello2021 vcr) | si el .frag ya tiene main() no se toca |
+| mainImage(out vec4 C, in vec2 P) sin main() (Shadertoy puro) | C y P quedaban sin declarar | #define C gl_FragColor + vec2 P = openfl_TextureCoordv*openfl_TextureSize |
+| #version 3xx | error (debe ser 1ª línea) | se quita; "out vec4 X;" -> #define X gl_FragColor; texture( -> texture2D( |
+| iResolution / iTime usados sin declarar | error | #define iResolution vec3(openfl_TextureSize,0.0) / uniform float iTime |
+NO HECHO (API sin fuente verificada en el proyecto; regla: no inventar):
+| Engine | Qué falta | Necesario |
+| Codename | new CustomShader(name) (shaders/name.frag+.vert), FlxCamera.addShader/removeShader, shader.hset/hget | fuente funkin/backend/shaders/CustomShader.hx + FunkinShader.hx y un mod Codename con shaders |
+| V-Slice | scripts .hxc (no soportados) con FlxRuntimeShader/Paths.frag | decisión de soportar .hxc; mod de prueba |
+| Kade | API de shaders de modchart (si existe) | ModchartState.hx de KadeEngine |
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 72, usuario) — Crash Garcello (Nerves final): "[ERROR] Animation file not found ... gar-alley/fucking dies rip bozo"
+--------------------------------------------------------------
+Ruta ya correcta (r71). CAUSA real (fuente leída: C:/HaxeToolkit/haxe/lib/flxanimate/4,0,0): FlxAnimate.loadAtlas y
+FlxAnimateFrames.fromTextureAtlas usan openfl.Assets.exists/getText -> no ven archivos sueltos en mods/ -> sprite sin
+datos -> Null Object Reference al dibujar.
+ACCIÓN: HScriptManager._loadAnimateAtlasSys: lee Animation.json y spritemap[N].json/png con sys (File/FileSystem,
+BitmapData.fromFile), arma FlxAnimateFrames con FlxAnimateFrames.sliceFrame (misma lógica que fromSpriteMap) y llama
+FlxAnimate.loadSeparateAtlas(animTxt, frames). Si falla -> sprite vacío (sin crash). playAnim -> fa.anim.play(Name, Force,
+Reverse, Frame) (firma verificada en FlxAnim.hx:274). No compilado. Backup .bak71.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 71, usuario) — Garcello/Tutorial-P-MIX: anims especiales, crash de cutscene; rivalry zoom; crash reports
+--------------------------------------------------------------
+Confirmado por usuario: Garcello personajes bien posicionados (r67); historia pasa a la siguiente canción (r66).
+| Problema | Causa | Acción | Archivo |
+| Animaciones especiales no salen (Garcello "cough", Tutorial-P-MIX) | EventSystem.handlePlayAnimation tenía los valores INVERTIDOS (v1=personaje, v2=anim); Psych: v1=anim, v2=personaje (bf/gf/1/2, resto dad) + specialAnim=true | igual a Psych | backend/EventSystem.hx |
+| Crash en final de Nerves (Garcello; nerves.lua: makeFlxAnimateSprite 'gar-alley/fucking dies rip bozo') | makeFlxAnimateSprite no anteponía images/ (Psych Paths.loadAnimateAtlas) -> FlxAnimate sin atlas -> Null Object Reference al dibujar (crash_reports 00:03:49 = pila de render) | busca images/<ruta>/Animation.json en mod/assets; sin atlas -> sprite vacío; playAnim sobre FlxAnimate -> anim.play (Reflect) | scripts/HScriptManager.hx |
+| setProperty('campo', v) de un segmento (defaultCamZoom, camZooming, cameraSpeed...) NO tocaba PlayState (solo contexto del script) | setContextual guardaba en scriptContext | _setPlayStateFieldPsych: PlayState.variables -> campo real de PlayState con coerción de strings numéricos/bool (Psych setVarInArray). rivalry "Set Cam Zoom" (setProperty defaultCamZoom '1') ahora aplica zoom 1 -> 'blood' cubre la pantalla | scripts/HScriptManager.hx |
+| crash_reports sin línea del error | CrashHandler.onUncaughtError usaba CallStack.callStack() | CallStack.exceptionStack(true) (fallback callStack) | backend/CrashHandler.hx |
+Backups .bak71. No compilado.
+INCIDENTE: 05:07 bin/windows/bin recreado por build limpio -> se perdió bin/windows/bin/mods (y crash_reports, pgm28_downloads, ReShade).
+Avisado al usuario. PROPUESTA (esperando OK): mods/ en la raíz del proyecto + <assets path="mods" embed="false" /> (como Psych) para que
+una limpieza no lo borre.
+PEDIDO NUEVO (usuario): al terminar una semana en historia, substate de estadísticas igual al actual pero con desglose POR CANCIÓN
+(score, misses, accuracy, rating por tema + total). Diseño: PlayState acumula campaignSongStats:Array<{song, score, misses, acc, fc}>
+(static, reset en StoryMenuState.startWeek); ResultsState muestra la tabla cuando storyPlaylist queda vacío. PENDIENTE implementar.
+PENDIENTE: "videos entre canciones" de Garcello: videos/ del mod está vacío; revisar tras recompilar qué cutscene crashea (con el nuevo crash report).
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 70, usuario) — rivalry/Rivalry: sprite con shader de mitad de canción detrás de los personajes
+--------------------------------------------------------------
+Sprite: stages/Rivalry.lua onCreate -> makeLuaSprite('blood','redVG') + setSpriteShader BloodBGEffect, addLuaSprite('blood', true),
+setObjectOrder("blood", getObjectOrder("boyfriend")+9); otherScripts/Rivalry.lua lo muestra en el paso 640.
+CAUSA: Psych agrega gfGroup/dadGroup/boyfriendGroup (vacíos) ANTES de ejecutar el stage Lua. PGM28 ejecutaba stage.startScript()
+antes de spawnCharacters (sin grupos en members) y luego movía los grupos al final -> todo sprite de stage con front=true
+o reordenado quedaba detrás de los personajes.
+ACCIÓN: PlayState.create crea y agrega los 3 grupos antes de stage.startScript(); spawnCharacters los reutiliza; eliminado
+el "mover grupos al final" (ronda 67 lo había dejado con splice). Archivo: states/PlayState.hx (.bak70). No compilado.
+PRUEBA: rivalry Rivalry paso 640 -> 'blood' delante de los personajes; stages con addLuaSprite(tag,false) siguen detrás.
+Riesgo a vigilar: stages que antes "funcionaban" por el orden viejo (sprites front=true que ahora sí tapan personajes = Psych).
+PENDIENTE: "no cubre toda la pantalla": redVG es 1280x720 en camGame con scrollFactor 0 y defaultZoom 0.8 -> ocupa 80% del
+centro (igual en Psych). "El resto de shaders no se ajusta" (filtros de camGame, otherScripts paso 896): FALTA captura.
+Warnings del usuario (strengthX/stretch/lineHeight no encontrados, icons/icon-idle sin frames, "attack"): contenido del mod
+(uniform inexistente en el .frag / animaciones faltantes). Iconos animados "icons/icon-idle": revisar si el mod usa iconos
+animados de Psych 1.0 (xml) y el engine los carga como estáticos -> pendiente verificar.
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 69, usuario) — Wii-Funkim-bside wiik2: Sporting/Boxing-Match pantalla negra (Punchout OK)
+--------------------------------------------------------------
+Confirmado por usuario tras build limpio: ResultsState/historia OK, rejected (rejVIP) se ve bien, voiidHUD funciona.
+CAUSA (análisis): los 3 Shaders.lua son iguales salvo valores iniciales: Punchout arranca ColorOverride red/green/blue = 1;
+Sporting/Boxing en 0 (negro) y dependen de onStepHit "if curStep == 2 then triggerEvent('FadeScreenOut')".
+ 1) PlayState.stepHit llamaba onStepHit sin actualizar el global Lua curStep (se sincroniza en onUpdate, que corre DESPUÉS
+    de super.update) -> el script veía el paso anterior. Psych: setOnScripts('curStep') antes del callback.
+ 2) MusicBeatState.update solo dispara 1 stepHit por frame: un frame largo al arrancar (compilación de 10 shaders de
+    cámara) saltea el paso 2 -> nunca se cumple la condición.
+ACCIÓN: PlayState.beatHit/stepHit/sectionHit -> setOnScriptsFiltered(curBeat/curStep/curSection, 1) antes del callback;
+MusicBeatState.update recupera hasta 8 pasos salteados (hacia adelante). Archivos: states/PlayState.hx, states/MusicBeatState.hx (.bak69).
+PENDIENTE:
+| Punto | Estado |
+| rejVIP: barra de tiempo "arriba de la de vida" | FALTA captura (voiidHUD reposiciona timeBar y2/usa setObjectOrder; no se reproduce por lectura) |
+| 58 fps + latencia | ClientPrefs.framerate por defecto 60 -> subir en Opciones; revisar V-Sync. HXCPP_CHECK_POINTER (ronda 68) costo menor |
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 68, usuario) — Crash al iniciar Boxing-Match (Wii-Funkim-bside) tras build de ronda 66/67 (fffg.txt)
+--------------------------------------------------------------
+Log: termina en "Event script cargado: event_split_screen"; no aparece el trace "Imagen no encontrada 'empty'" (onCreatePost
+de Better Cinematics, 1er frame) -> cierre nativo durante el final de PlayState.create o el 1er update. Sin crash_reports/:
+en release hxcpp no convierte accesos a null en excepción (cierre silencioso).
+Diferencia con el build anterior: por ronda 66 los scripts globales (scripts/) ejecutan onCreatePost DENTRO de PlayState:
+PunchEchoNoteType (fallback nativo de punchstufflol.hx; antes salía por PlayState.instance null), Stage Change Manager.lua
+(ahora sí recorre eventNotes y carga stages de "Change The Stage"), Count.hx, HUD/Icons/Judgements.
+ACCIÓN: Project.xml -> HXCPP_CHECK_POINTER + HXCPP_STACK_LINE + HXCPP_STACK_TRACE en release (como Psych CRASH_HANDLER):
+un null nativo pasa a ser excepción (los try/catch de los callbacks lo atrapan; si escapa, CrashHandler escribe
+bin/windows/bin/crash_reports/crash_*.txt con archivo:línea).
+PENDIENTE: recompilar y probar Boxing-Match; si crashea, pasar el crash_reports/*.txt. Sospechosos por orden: PunchEchoNoteType,
+Stage Change Manager (Change The Stage), Split Screen.hx (FlxG.cameras.remove/add).
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 67, usuario) — Barras de cinemáticas (Better Cinematics) tapan flechas/notas
+--------------------------------------------------------------
+CAUSA: PlayState.spawnCharacters (~l.1013) movía gf/dad/bfGroup al final con remove(g) SIN splice -> 3 huecos null
+antes de los personajes; FlxGroup.add() rellena el primer null -> notes, grpNoteSplashes y strumLineNotes quedaban
+DEBAJO de los personajes en members. addLuaSprite(tag, false) (Psych: insert antes del grupo de personajes más bajo)
+ponía las barras (camHUD) por ENCIMA de strums/notas. Afecta a todo sprite Lua de HUD con front=false.
+ACCIÓN: remove(g, true). Archivo: states/PlayState.hx (.bak66 previo). No compilado.
+PRUEBA: Tutorial-P-MIX y Wii-Funkim-bside con Better Cinematics -> barras debajo de flechas y notas.
+PEDIDOS NUEVOS (usuario):
+| Punto | Estado |
+| Soporte mods Kade (usuario: SÍ) | FALTA FUENTE: API de Kade (ModchartState.hx: setActorX/tweenActorProperty/...) no está en el proyecto -> pedir archivo o permiso para leerlo de GitHub (KadeEngine) |
+| Mods "V-Slice": bf muy abajo, dad muy arriba | RESUELTO (ronda 67b): era Garcello. stages/garAlley.json y garAlleySunrise.json tienen comas faltantes (JSON inválido); haxe.Json fallaba -> Stage.loadStageData devolvía {} -> posiciones por defecto (bf 770,450 + [0,350] = y 800; dad 100,100). Psych usa tjson (tolerante). Nuevo CoolUtil.parseJsonLenient (repara comas faltantes/finales y comentarios, sin dependencias) usado en Stage.loadStageData. Escaneo: solo esos 2 JSON fallaban en todos los mods. ANTES decía: FALTA DATO: ningún mod instalado es V-Slice real (0 *-metadata.json / data/characters V-Slice). Los 10 packs "1..9" con _polymod_meta.json son Leather Engine (sin soporte). Garcello tiene 3 .hxc -> detectado "vslice" (solo cambia HUD/cámara, no posiciones). Pedir mod + canción |
+
+--------------------------------------------------------------
+SESIÓN 2026-09-27 (ronda 66, pedido usuario) — AUDITORÍA DE BUGS de menús: Title, Historia, Freeplay, GameOver, Opciones y sub-states
+--------------------------------------------------------------
+Solo lectura (regla ronda 58). 3 revisiones en paralelo; las marcadas [V] las verifiqué yo en el código.
+| # | Archivo:línea | Grav. | Bug | Corrección |
+| 1 | FreeplayState:1001-1008 [V] | ALTA | chart no encontrado -> return sin _selectingSong = false: Freeplay queda bloqueado (ENTER no hace nada) y sin preview | _selectingSong = false (+ schedulePreview) antes del return |
+| 2 | QuickOptionsSubState:196 [V] | ALTA | se abre con TAB y en el MISMO frame lee justPressed.TAB -> se cierra al instante (Flixel 5.7 actualiza el substate nuevo en el mismo frame) | ignorar el input del primer frame |
+| 3 | OptionsState:127-129 + 676 [V] | ALTA | Vol. Master/Hitsound/Música Menú con decimals:0 -> roundDecimal(…,0): solo 0 o 1 (Master salta 0.6->1 y no baja; Hitsound no sube de 0) | decimals:2 |
+| 4 | OptionsState:464 + 667 [V] | ALTA | FPS Máximo: getOptValue da "60 FPS" y las choices son "60" -> indexOf = -1 -> solo alterna 60 / Sin límite | índice por ClientPrefs.framerate |
+| 5 | OptionsState:532-533 [V] | ALTA | onComplete del tween usa itemLabels[i] tras rebuildList (TAB) -> null -> CRASH | cancelar tweens en rebuildList y capturar el label en el closure |
+| 6 | OptionsState:757-758; ClientPrefs:540 [V] | ALTA cond. | VSync pone draw/updateFramerate = 0 (no activa vsync real; stage.frameRate 0); applyFramerate al iniciar ignora vsync | usar la tasa del monitor (fallback 60), nunca 0 |
+| 7 | FreeplayState:474-494 | ALTA | ESC sin guarda: varios fadeOutIn/switchState; ENTER+ESC -> LoadingState y TitleState a la vez | flag _leaving; nadie usa CustomFadeTransition.canAcceptInput() |
+| 8 | StoryMenu:282-289, Title:260-307 | MEDIA | mismo problema de input durante la transición (ESC+ENTER inicia la week en medio del cierre; F1/DELETE doble cortina) | flag transitioning |
+| 9 | TitleState:421-425 | MEDIA | la opción se decide al terminar el tween (60 ms): ENTER en Historia + ABAJO abre Freeplay | guardar la opción al pulsar |
+| 10 | ui/CustomFadeTransition:65-133 | MEDIA | openCurtain corre en el state viejo (switchState es diferido en 5.7) -> la cortina de apertura no se ve en el nuevo | abrir la cortina en postStateSwitch |
+| 11 | TitleState:248, 444 | MEDIA | la música del menú se corta al salir de Title y reinicia al volver; Story/Opciones/Mods sin música (Psych la mantiene) | playMusic solo si no suena; no pararla en destroy |
+| 12 | GameOverSubState:246-316 | MEDIA | sin guarda de confirmación doble (ENTER+ESC -> onGameOverConfirm x2); _quit hace close() antes del cambio de state -> PlayState vuelve a actualizar 0.35 s | flag _confirmed; no cerrar hasta el switch |
+| 13 | GameOverSubState:37-44 | BAJA | resetVariables() nunca se llama: deathSoundName/loopSoundName de un mod quedan para la canción siguiente | llamarlo en PlayState.create (Psych) |
+| 14 | GameOverSubState:313 | BAJA compat | salir -> TitleState; Psych -> StoryMenu/Freeplay según isStoryMode | replicar Psych |
+| 15 | GameOverSubState:299-304 | BAJA | gameOverEnd suena y la canción reinicia en el mismo frame (Psych espera ~0.7 s con fade) | reiniciar con timer |
+| 16 | FreeplayState:965 | MEDIA | canción sin dificultades -> song.difficulties[0] = null -> "-null" y cae en el bug #1 | validar length |
+| 17 | FreeplayState:490 / TitleState:242 | MEDIA | keepPreviewForTitle no funciona: el preview no es persist y switchState lo destruye; queda referencia a sonido destruido | persist = true o quitar la función |
+| 18 | FreeplayState:905 / Highscore:213 | MEDIA | récord por nombre-dificultad sin mod ni variación: mods con la misma canción comparten récord; changeVariation no actualiza el puntaje | clave con mod/variación |
+| 19 | FreeplayState:406 / WeekData:304 | MEDIA | ícono tomado de la 1ª week con esa canción sin filtrar mod | getSongCharacter con modDir |
+| 20 | FreeplayState:639-720 | MEDIA | preview carga síncrona (decodifica el Inst entero, y si falla parsea charts) -> tirones al navegar | cachear nombre resuelto; streaming |
+| 21 | StoryMenuState:342 / Highscore:218 | BAJA | clave de week sin mod: dos mods con "week1" comparten puntaje y desbloqueos | modDir:weekName |
+| 22 | StoryMenuState:469-495, 486 | BAJA | para música y modifica statics de PlayState antes de validar el chart; songsArray[0] sin validar | validar primero |
+| 23 | StoryMenuState:377 | BAJA | modText no se limpia al pasar a una week base | else updateModText() |
+| 24 | ClientPrefs:363 | MEDIA cond. | defaultKeys se captura DESPUÉS de cargar los binds guardados -> "Resetear Controles" restaura los del usuario | loadDefaultKeys() antes (verificar Main) |
+| 25 | LatencyState:122 | MEDIA | ESC "sin guardar" no revierte Conductor.offset -> lo guarda el siguiente saveSettings | restaurar el valor original |
+| 26 | OptionsState:317-342 | MEDIA | itemMarkers no se destruye en rebuildList -> sprites acumulados y marcador fantasma | limpiarlos |
+| 27 | ClientPrefs:464 | MEDIA | guarda el tamaño de ventana estando en pantalla completa -> al salir de fullscreen la ventana queda del tamaño del monitor | guardar solo en ventana |
+| 28 | OptionsState:806 / ClientPrefs | MEDIA | "Vol. Música Menú" se guarda pero nunca se aplica al iniciar (queda 0.8) y además afecta al Inst del gameplay | aplicar en loadPrefs; separar menú/canción |
+| 29 | Options:733 vs QuickOptions:198 | MEDIA | botplay/práctica en 2 lugares distintos que no se sincronizan | un solo campo |
+| 30 | OptionsState:750 | MEDIA | "Luces Parpadeantes" no cambia ClientPrefs.flashing (el que leen los mods Psych) | asignar ambos |
+| 31 | AudioManager (amplía ronda 60) | MEDIA | Master no afecta SFX ni la música de LatencyState; +/- no guarda | FlxG.sound.volume + saveSettings |
+| 32 | Options:869; MultikeyBinds:266 | BAJA | teclas duplicadas entre direcciones/columnas sin aviso | quitar la tecla de las otras acciones |
+| 33 | OptionsState:619 | BAJA | autorepetición de ←/→ también en TOGGLE/CHOICE (fullscreen parpadea y guarda cada 80 ms) | solo NUMBER |
+| 34 | LatencyState:139 | BAJA | notas no reviven al hacer loop la música (32 notas ~16 s) | reciclar notas |
+NO VERIFICABLE (faltaban PlayState/Main en la revisión): storyWeek con índice de la lista filtrada vs WeekData.weeksList (Psych); uso de Conductor.offset vs noteOffset en PlayState.
+ORDEN SUGERIDO post-compilación: 5, 1, 2, 3, 4, 6, 7-8 (guarda de transición común en MusicBeatState), 12, 24-31, resto.
+
+--------------------------------------------------------------
+SECCIONES ANTIGUAS MOVIDAS (ronda 125): rondas 32 a 66 (parte) -> _notas/historial_pgm28engine_2026.txt
+Backup del archivo completo previo: _notas/backup_fuentes/r125_faltantes_pgm28engine_antes.txt
+Las pruebas "PENDIENTE (usuario): recompilar..." de esas rondas quedaron allá (build compilado desde r66).
+PENDIENTES DE CÓDIGO/DISEÑO de esas rondas (copiados aquí; hN = línea en el historial; varios pueden estar
+resueltos en rondas posteriores -> verificar antes de implementar y tachar acá):
+TRIAGE r125 (grep en source/): YA RESUELTOS -> FPS counter (Main.fpsCounter), volumen persistente (VolumeTray guarda
+  FlxG.save.data.volume), lowPriority (PlayState sortHitNotes r75), stageUI (Stage.hx). El resto sin verificar.
+
+h18: PENDIENTE / NO HECHO:
+      | Punto | Estado |
+      | Cinemáticas tapan flechas/notas | FALTA DATO: startVideo agrega VideoSprite a camGame (no debería tapar camHUD). Pedir mod/canción: probablemente video creado por script (setObjectCamera 'other'/'hud') |
+      | lowPriority en prioridad de hit | solo campo; falta usarlo en keyPressed (Psych prefiere notas no-lowPriority) |
+      | Garcello detectado como "vslice" (PlayState l.639) | revisar detección de motor |
+      | Kade/Voiid (tweenActorProperty/setActorX en Blastout) | decisión usuario (ronda 58) |
+      | Pantalla negra Wii-Funkim-bside Boxing/Sporting | re-probar tras dce std + scripts globales; si sigue: verificar curStep==2 / triggerEvent->onEvent propio |
+      | Reinicio rápido (ronda 63) | siguiente tras validar esta ronda |
+      | Editor (skins de notas, controles, info) | pedido usuario, pendiente de diseño |
+      Errores restantes del log = contenido de mods (nil propios: Nps, camAngle, sicks, oldStage, 'duration', 'value2' string, etc.).
+      PRUEBA: recompilar (más lento/exe más grande por dce std); baki/rejVIP sin "Null Function Pointer" y shaders visibles; Wii-Funkim HUD con Crazys/Cools y Score/Misses; Garcello historia con botplay juega las 4.
+h41: PENDIENTE (código, post-compilación): Paths.dumpExclusions tiene "assets/shared/music/freakyMenu.ogg"/breakfast -> ahora la ruta real es
+h50: largos del HUD/menús pueden cortarse o desbordar (ajustar anchos). Pendiente: Paths.font("vcr") sin extensión y "RetronoidItalic" inexistente.
+h184: PENDIENTES NUEVOS (pedido usuario, ronda 60) — implementar cuando se levante la regla de ronda 58:
+      | Punto | Causa encontrada | Acción propuesta (Psych) |
+      | Contador de FPS nunca visible | ui/FPSCounter.hx existe (FlxText) y ClientPrefs.showFPS se guarda/lee y se cambia en Opciones, pero NINGÚN archivo hace `new FPSCounter` (solo el import de import.hx). Además, al ser FlxText agregado a FlxG.state, se destruiría en cada cambio de state | Psych: openfl TextField (debug.FPSCounter) con Main.addChild, persistente entre states; visible = ClientPrefs.showFPS al cargar y al cambiar la opción. Reescribir FPSCounter como openfl.text.TextField (sin dependencias nuevas) y crearlo en Main tras addChild(game) |
+      | Volumen siempre al 100% al iniciar | 1) Flixel: volumeUp/Down/muteKeys vaciados (Init.setupAudio / AudioManager.init) -> FlxG.sound.volume nunca cambia y el soundtray no se usa. 2) Teclas +/- (Main preUpdate) cambian AudioManager.masterVolume pero NO llaman ClientPrefs.saveSettings -> se pierde al cerrar (solo se guarda al salir de Opciones/Freeplay/Latency). 3) masterVolume solo afecta música/voces/preview, no SFX. 4) INCERTIDUMBRE: ClientPrefs l.282 hace Std.parseFloat(save.data.masterVolume) sobre un Float guardado -> en hxcpp puede dar NaN y no cargar nunca | Psych: FlxG.sound.volume se guarda en FlxG.save.data.volume y se restaura en loadPrefs; soundtray con +/-/0. Propuesta: cargar con `Std.isOfType(v, Float)` o `Std.parseFloat(Std.string(v))`; guardar (flush) al soltar +/- (debounce ~1 s) y en onExit; aplicar masterVolume también vía FlxG.sound.volume (cubre SFX) o unificar ambos |
+      Archivos a tocar (futuro): Main.hx, ui/FPSCounter.hx, backend/ClientPrefs.hx, backend/AudioManager.hx, core/Init.hx.
+      PRUEBA: activar "Mostrar FPS" -> contador visible en todos los states; bajar volumen con -, cerrar, reabrir -> mismo volumen.
+h223: Cambiarlo altera el look actual -> PENDIENTE evaluar con el usuario (setProperty('dad.danceEveryNumBeats', n) hoy no tiene efecto).
+h241: PENDIENTES NUEVOS (post-compilación): quitar alias "alt" (revisar "gf"/"gf note") de NoteType.applyBuiltIn; aviso único de
+      eventos sin manejador; caché de noteType. Decisión usuario: Kade/Voiid y Leather.
+h251: | Dificultades custom en historia (pendiente 55k) | selector solo easy/normal/hard | lista de la week | AGREGADO: StoryMenuState suma a "difficulties" las custom disponibles en TODAS las canciones de la week; color violeta fuera de los 3 fijos; puntaje por curDiffInt() (índice CoolUtil) |
+h324: | Leather Engine (data/modcharts/*.lua, data/song data, polymod_meta) | 1 - Fanchart Collection (179 modcharts), 5 - HeckinLeBork, 8 - Vs. Tabi, 9 - Bad Time, 4 - Dustin | makeSprite, setActorX/Y/Angle/ScaleXY/Alpha, tweenPos*, tweenAngle*, tweenFade*, playActorAnimation... | NINGUNA: PGM28 no carga data/modcharts (formato Leather, fuera de prioridad Psych>V-Slice>Codename) -> no corren, sin costo. PENDIENTE (decisión usuario): capa Leather/Kade |
+h326: | idem, API Kade de actores/notas renderizadas | voidmatt (Banger, Blastout, Mat, King-Hit, TP...) | tweenActorProperty 199, getActorX/Y/Angle, setActor*, getRenderedNote* (~20 funciones), perlin, tweenStageColorSwap, setActorModAngle | PENDIENTE: capa Kade de modchart (grande; errores ya silenciados por LuaRuntime tras la 1ra repetición) |
+h354: | makeLuaSprite/add/remove/scale/setObjectCamera en onUpdate | ManiaCat.lua (mods/scripts GLOBAL y rejVIP): ~5 sprites creados+destruidos por frame, hasta 52 llamadas | global | ruta de imagen ya cacheada (ronda 54); queda churn de FlxSprite + GC + members.remove | PENDIENTE (ver abajo) |
+h355: | noteTweenY x24 por frame | 1VOIID custom_events/Wavy Arrows.lua (206 tweens en onUpdate, 24 por frame con coolArrowMoveEnabled=false) | 1VOIID | cancel + FlxTween nuevo x24 por frame (~1440/s) | PENDIENTE (ver abajo) |
+h356: | getPropertyFromGroup('notes', i) en bucle por frame | 5thKey.lua (rivalry, voidmatt x2), pauser.lua (1VOIID/2SHAGGY/3EXTRA) | — | 1 resolución de ruta por nota por frame | PENDIENTE: medir con F10 (desglose por script) |
+h367: PENDIENTE (diseño, no implementado por riesgo de semántica):
+      - makeLuaSprite mismo tag + misma imagen: reciclar el FlxSprite exige resetear TODO el estado (shader, escala, offset,
+        color, blend, cámaras, scrollFactor...) para igualar "sprite nuevo" de Psych. Alternativa segura a evaluar: pool de
+        FlxSprite por imagen para evitar GC. Medir antes con F10 en rejVIP (ManiaCat activo).
+      - noteTween* repetido con mismo tag/destino/duración/ease y valor ya alcanzado: saltar recreación cambia cuándo dispara
+        onTweenCompleted (Psych nunca lo dispara mientras se re-lanza). Solo seguro si ningún script define onTweenCompleted.
+      Archivos: scripts/HScriptManager.hx (.bak55w). No compilado.
+h456: PENDIENTE CS 2.0: playtest F5/F6 (requiere que PlayState vuelva al editor al salir: pausa/fin de canción), waveform, selección múltiple, auto-guardado, paleta de note types, minimap.
+h493: PENDIENTE: eventos ZoomCamera/SetCameraBop nativos (mapear a zoom de cámara / bop) si aparecen mods que los usan.
+h521: | Rebind de gamepad en opciones | no existe | Psych lo tiene | PENDIENTE (feature de UI) |
+h564: | addHaxeLibrary(libName, libPackage) | no hacía nada (return null) | importa al intérprete de runHaxeCode | CORREGIDO: al intérprete del script (o pendiente hasta el primer runHaxeCode) |
+h604: | V-Slice (chart + metadata separados, notas {t,d,l,k}) | NO soportado (notas objeto se descartan) | Psych tampoco (conversor externo) | PENDIENTE para la guía "Mods de V-Slice": conversor por ESTRUCTURA (notes = objeto por dificultad con arrays de {t,d,l,k}; metadata playData.characters/stage, timeChanges) |
+h645: PENDIENTE: colisión del MISMO formato (ej. "My Event.lua" y "my-event.lua" -> mismo id): el 2º se sigue ignorando. Psych cargaría ambos. Requiere ids únicos por archivo en los cargadores.
+h646: PENDIENTE (menor): hot reload (F5) solo vigila el archivo principal del id; cambios en la gemela no disparan recarga (recargar el principal recarga ambas).
+h658: PENDIENTE: updateNotes 19ms y resto de FASE 5 -> requieren captura F10 (release) con sub-secciones.
+h669: updateNotes 19ms: sin captura con sub-secciones (noteHit/opponentNoteHit/popUpScore) no hay dónde cortar con seguridad; el bucle en sí ya no aloca. Sigue PENDIENTE de captura F10 en release.
+h709: PENDIENTE (feature): GameOver opcional estilo Psych (characterName/bf-dead, deathDelay, cámara al personaje) -> habilitaría addLuaSprite isDead y mods tipo Death.lua.
+h727: PENDIENTES que siguen abiertos (ver ronda 54s): removeLuaSprite group (1.0.4), addLuaSprite isDead.
+h760: GUÍAS nuevas pendientes de leer/auditar: Videos y cutscenes, Mods de V-Slice, Mods de Codename,
+h950: | onEventPushed | 2 llamadas en cada disparo | 1 vez por evento al CARGAR el chart | Queda 1 llamada al disparar (EventSystem). Al cargar no es posible: los scripts de eventos se cargan lazy (SyncGuard). PENDIENTE si un mod lo necesita |
+h989: PENDIENTE: heap usado 1.46GB -> investigar (¿assets de rejVIP, sprites Lua no liberados,
+h991: PENDIENTE: updateNotes 19ms en botplay -> ver sub-secciones F10 en la próxima captura.
+h1002: PENDIENTE (decisión usuario): resto de callEvent con nombres de callback (onCreate, onBeatHit,
+h1061:   desde un custom_event no funcionan. Pendiente de auditoría.
+h1080: PENDIENTE: [HECHO ronda 54e] desglose por script.
+h1108: PENDIENTE (optimización):
+      - [HECHO ronda 54d] Profiler F10.
+      - FASE 7: fusionar ShaderFilters de cámara.
+h1138: PENDIENTE (optimización) -> ver ronda 54c.
+h1156:   venir del chart editor no guarda). Pendiente si se agrega chartingMode.
+h1158:   acumula/guarda). Verificar si StoryMenu muestra score de week -> PENDIENTE.
+h1187: PENDIENTE (futuro): .rar/.7z (requiere librería -> preguntar), caché de
+h1239: | addLuaSprite | inserta bajo grupo más bajo de personajes / front | igual + si game.isDead inserta en GameOverSubstate | PENDIENTE (bajo): caso isDead no soportado |
+h1240: | makeAnimatedLuaSprite 'tex'/'texture' | no soportado (cae a sparrow) | AtlasFrameMaker / FlxAnimate | PENDIENTE: evaluar con flxanimate existente (no seguro sin probar) |
+h1312: PENDIENTES de ronda 49 aún abiertos (ver engine debug.txt):
+      - BUG-A fallback vanilla + chart sin personajes (osu/Hello2021) — cambio en
+        PlayState.create/Paths; requiere revisar spawnCharacters (no hecho, riesgo medio).
+      - BUG-C camGame.filters=1 en Boxing Match — requiere reproducir.
+      - BUG-D frames '!!0000' / ' idle0000' — verificar si el extractor de ronda 28
+        ya lo cubre (el log podría ser de un build anterior).
+      - BUG-E detección de engine (codename en mod mayormente Lua) — baja.
+      - BUG-F orden de _loadStageScript — solo verificación.
+      - Auditoría FunkinLua.hx principal (callbacks generales) — EN CURSO (ronda 51: nombres completos; faltan cuerpos por grupo).
+      INCERTIDUMBRE: si PlayState.instance apunta a un PlayState anterior ya
+      destruido durante LoadingState, el sync usaría valores viejos (no nil).
+      No verificado.
+h1587: | Pendiente | Resultado | Acción |
+h1627: marcados PENDIENTE en rondas 34-39 (stageUI, makeVideoSprite "_video",
+h1651: - stageUI (ronda 37): sigue pendiente.
+h1678: | stageUI | NO se lee | 0.7+/1.0: "normal"/"pixel"/custom -> prefijo de UI (countdown/ratings: "<stageUI>UI/") | PENDIENTE: solo se soporta pixel vía isPixelStage. Implementar requiere revisar carga de assets de countdown/rating; sin caso real reportado |
+h1808:   requiere un conversor dedicado (pendiente, sin caso real reportado).
+h2052: instancia), ya documentado como tarea grande pendiente desde rondas
+h2106: Haxe/lime real y ya compiló una vez — pendiente que corra de nuevo).
+
+==============================================================
+HISTORIAL RESUMIDO (rondas 12-30, todas CERRADAS; rondas 32-66 en historial_pgm28engine_2026.txt — comprimido en
+ronda 31 para reducir tamaño del archivo; detalle completo solo en
+versiones anteriores de este doc si hiciera falta consultarlo)
+==============================================================
+
+- Ronda 12: 4 eventos nativos ya implementados sin registrar + bug
+  real Camera Follow Pos + weekList.txt + Discord Lua API/achievements
+  — CERRADO.
+- Ronda 14: backtrace crash ronda 13 + auditoría 5 scripts de mod +
+  ~49 funciones duplicadas en registerAPI (no es bug, última capa
+  gana) — CERRADO.
+- Ronda 15: crash "Wii-Funkim b-side" — fromLuaTable() en
+  llua/Convert.hx (linc_luajit) usaba índice de tabla fijo "-2". Fix
+  entregado como archivo — PENDIENTE que el usuario lo copie sobre el
+  haxelib real (C:\HaxeToolkit\haxe\lib\linc_luajit\...\llua\
+  Convert.hx) y recompile. Ronda 52: copia lista en _notas_pgm28/linc_luajit_fix/Convert.hx.
+- Ronda 16: pantalla tapada en "boxing match" (Wii-Funkim-bside) —
+  tryLoadSeparateEventsJSON() no reconocía wrapper
+  {"song":{"events":[...]}} — CERRADO.
+- Ronda 17: getProperty('<sprite>.<campo>') sobre sprites Lua
+  devolvía nil siempre (getContextual reusaba "root" como campo) —
+  CERRADO.
+- Ronda 18: mismo bug en 3 rutas más (setProperty sobre sprites Lua,
+  get/set sobre variables de contexto compuestas) — CERRADO.
+- Ronda 19: DISEÑO pedido por el usuario — iconP1/2, healthBar,
+  notes, strumLineNotes protegidos contra mods (solo textura/alpha/
+  angle libres). Límite conocido: runHaxeCode crudo puede saltarse
+  esto (no cerrable sin sandboxear execHaxeCode).
+- Ronda 20: campo "indices" del JSON de animación nunca se leía en
+  Character.hx (mezclaba danceLeft/danceRight con mismo prefijo) —
+  CERRADO. JBL-NG "invisible" explicado como comportamiento normal de
+  NY-Nigth.lua (no bug).
+- Ronda 21: Paths.clearStoredMemory() nunca se llamaba — memory leak
+  real de assets (atlas/sonidos/gráficos) entre mods/canciones — fix
+  en LoadingState.taskInit(). Sin confirmar si resolvió el síntoma
+  puntual original (botplay/timebar de un mod cruzándose con otro).
+- Ronda 22: fix de compilación — _isBlockedHudFieldPath (static)
+  llamaba _stepPropFieldName (instancia) — CERRADO.
+- Ronda 23: "return Function_Stop" de Lua se descartaba siempre
+  (LuaRuntime.pcall pedía 0 resultados + HScriptManager.call() no
+  propagaba + constantes Function_Stop/etc no existían como
+  variables). Cableado real de cancelación para onStartCountdown/
+  onPause — CERRADO (infraestructura base para toda cancelación
+  posterior).
+- Ronda 24: goodNoteHitPre/opponentNoteHitPre ahora cancelan de
+  verdad el hit — CERRADO. onGameOverStart/onGameOverConfirm
+  confirmado que NO son cancelables en Psych real (pendiente fantasma
+  cerrado, solo corrección de documentación).
+- Ronda 25: onGameOver (bug: se llamaba DESPUÉS de todo el
+  housekeeping, nunca podía cancelar nada) + onKeyPressPre/
+  onKeyReleasePre (no existían) — CERRADO.
+- Ronda 26: preUpdateScore (no existía) + onEndSong +
+  onRecalculateRating ahora cancelables y reordenados para gatear de
+  verdad — CERRADO. Con esto: 9/9 callbacks cancelables reales de
+  Psych (según grep fresco de Function_Stop contra PlayState.hx real
+  de ShadowMario/FNF-PsychEngine) quedaron auditados y cerrados.
+- Ronda 27: campo público "modchartSprites" (alias de luaSprites) no
+  existía — mods reales con game.modchartSprites.get(tag).shader vía
+  runHaxeCode crasheaban y abortaban el resto de onCreatePost() —
+  CERRADO. Candidatos game.grpNoteSplashes/notes/unspawnNotes/
+  strumLineNotes/playerStrums/opponentStrums re-verificados y
+  CERRADOS en ronda 33 (ya eran public var, sin gap real).
+- Ronda 28: sprite.animation.addByPrefix() real de HaxeFlixel 5.7.0
+  usa Std.parseInt ingenuo para ordenar frames — frames con texto
+  descriptivo (ej. "Hair blowing0024") caían todos a orden 0 —
+  addByPrefixSorted() con extractTrailingFrameNumber — CERRADO.
+- Ronda 29: ShaderManager.instance (singleton) nunca limpiaba su
+  caché de shaders compilados entre mods con nombres de archivo
+  genéricos idénticos mezclando shaders — clearAll() en
+  LoadingState — CERRADO.
+- Ronda 30: CERO soporte real de BPM change en gameplay (solo se
+  fijaba una vez al iniciar) + tracking de sección ignoraba
+  lengthInSteps (siempre asumía 16 pasos) — getSectionSteps(),
+  sectionStepBoundaries, getSectionFromStep(), aplicación real de
+  BPM change en sectionHit() y evento nativo "bpm change" — CERRADO.
+
+==================== RONDA 89 — UI premium de menús (fase 1) ====================
+HECHO (typecheck limpio; backups .bak89):
+- ui/UITheme.hx: tokens de color/duración/ease; UITheme.effects (2 completo / 1 reducido / 0 apagado).
+  Por defecto sigue ClientPrefs.lowQuality (lowQuality → reducido). effectsOverride permite forzarlo.
+- ui/LiveBackground.hx: fondo vivo (gradiente, nebulosa, grid FlxBackdrop, pool de partículas de polvo,
+  viñeta), pulse() al beat, tint() de color, parallax con ratón. Nivel 0 = solo gradiente estático.
+- ui/MenuFX.hx: rounded(), makePill(), ring(), flash().
+- FreeplayState: fondo vivo, pill de selección, entrada escalonada, selección +12px con lerp,
+  bop de icono con bassKick, tinte por color de canción, flash+anillo al elegir.
+- TitleState: fondo vivo, pill, título "respirando", flash/anillo al seleccionar.
+- StoryMenuState, OptionsState, CodexState: LiveBackground.
+- QuickOptionsSubState: entrada con muelle (y+alpha) de camOptions.
+- Psych custom states siguen teniendo precedencia (no se tocó el ruteo).
+PENDIENTE (diseño UI):
+- Opción visible en OptionsState para "Efectos de menú: Completo/Reducido/Apagado" (hoy solo lowQuality).
+- Game Over con capa UI; switches/sliders nuevos en Opciones; carrusel en Historia; transición "cortina de luz".
+INCERTIDUMBRES:
+- LiveBackground usa screenX/viewX de FlxG.mouse (deprecated warning, compila).
+- Rendimiento del pool de partículas en PCs lentas: bajar a Reducido si cae FPS en menús.
+
+================================================================
+RONDA 116 — Tienda de mods: estética + música (backup: backup_fuentes/r116_antes.tgz)
+================================================================
+HECHO (states/ModStoreState.hx):
+- Música: al entrar reproduce assets/music/shop.ogg (AudioManager.playMusic("music/shop"), loop, fadeIn 1.2s).
+  Si no existe: trace '[ModStoreState] music/shop.ogg no encontrado' y sigue la música actual.
+  Al salir (ESC): fadeOut de shop y se restaura music/menu con fadeIn. Guard 'leaving' contra doble ESC.
+- Filas: selección/hover suaves por frame (exp, independiente de FPS), barra de acento izquierda animada,
+  desplazamiento +8px seleccionada / +3px hover, nombre aclarado al seleccionar, entrada en cascada (35 ms/fila).
+- Botones: hover con interpolación de color, texto se desplaza 3px, destello al click.
+- Scroll thumb con movimiento suave; panel de detalles con fundido al cambiar de mod.
+- Fondo con deriva lenta + degradado oscuro; header en degradado con barrido de luz sobre la línea de acento;
+  sombras en los paneles de lista y detalles.
+PENDIENTE:
+- Usuario coloca assets/music/shop.ogg (no estaba al hacer la ronda). Paths cachea "no encontrado" por sesión:
+  si se agrega con el juego abierto, reiniciar.
+
+================================================================
+RONDA 117 — Opciones -> Mejoras (backup: backup_fuentes/r117_antes.tgz: Main, OptionsState, PlayState)
+================================================================
+HECHO:
+- NUEVO backend/Enhancements.hx (init en Main tras addChild(game); postUpdate cada 0.25 s).
+  * Saturación / Contraste / Brillo: FlxRuntimeShader en ShaderFilter sobre FlxG.game (todo el juego y menús).
+    Se agrega al final de FlxG.game.filters; si un mod reemplaza los filtros se re-agrega; valores neutros -> se quita.
+  * Modo Focus: camGame.color multiplicado (0..90% más oscuro) tras onCreatePost; HUD/notas intactos.
+  * Realce de Bajos / Claridad: OpenAL EFX, ecualizador en envío auxiliar (low 180 Hz, high 5 kHz) enganchado a
+    FlxG.sound.music + FlxG.sound.list (source3i AUXILIARY_SEND_FILTER; removeSend al volver a 0).
+    Sin EFX (no OpenAL Soft) -> se desactiva con trace, sin error.
+- OptionsState: pestaña "Mejoras" (entre Audio y Sistema) con 6 valores en % + "Restablecer Mejoras".
+  Guardado en gameplaySettings: enhBass, enhClarity, enhSaturation, enhContrast, enhBrightness, enhFocus.
+- BUG CORREGIDO OptionsState.adjustOption: NUMBER con decimals:0 y step 0.05 (Vol. Master/Hitsound/Música Menú)
+  redondeaba a 0 o 1 -> quedaban trabados en 100%. Ahora redondea al paso.
+INCERTIDUMBRES / A PROBAR:
+- EFX: confirmar en Windows que se escucha el realce (el envío suma señal ecualizada; con bajos al 100% vigilar saturación).
+- Sonidos cortos (hitsounds) pueden sonar 0.25 s sin EQ hasta el siguiente tick (irrelevante).
+- ShaderFilter en FlxG.game: una pasada extra a pantalla completa solo si algún valor visual ≠ 100%.
+- Mods que usan camGame.color para tintes pisan el Modo Focus en esa canción (no se fuerza).
+
+================================================================
+RONDA 118 — FIGHT-BACK muerte al iniciar + salir sin guardar (backup: backup_fuentes/r118_antes.tgz)
+================================================================
+Usuario: reinicio desde pausa/game over OK (r115). Chaotic remake OK.
+CAUSA FIGHT-BACK: chart sin eventos -> _collectUsedEvents() = [] -> ModScriptManager.loadEventScripts cargaba TODOS
+  los custom_events del mod (~780 .lua en Pibby), incluido "defeat script.lua" (onUpdate: songMisses >= 1 -> health 0,
+  y noteTweens de strums en onSongStart). También explica el peso gráfico y el "mal funcionamiento de chart".
+HECHO:
+- ModScriptManager.loadEventScripts / loadNoteTypeScripts: lista vacía -> no carga ninguno (Psych). null = todos (sin cambio).
+- PlayState._collectUsedEvents: agrega eventos de nivel superior SONG.events (formato Psych 0.7+/1.0).
+- PlayState.exitToMenu(): salir desde pausa o game over -> sin guardar puntaje/estadísticas/logros, sin onEndSong, sin
+  ResultsState; vuelve a Freeplay (o StoryMenuState en historia, limpiando playlist/campaignResults).
+- PauseSubState.quit y GameOverSubState._quit usan exitToMenu (game over antes iba a TitleState).
+A PROBAR: FIGHT-BACK inicia sin morir; canciones con eventos siguen cargando sus scripts de evento.
+
+--------------------------------------------------------------
+FUENTES DE REFERENCIA (carpeta conectada D:\Games\ar2 -> $HOME/mnt/ar2)
+- CodenameEngine-1.1.0-rc2/CodenameEngine-1.1.0-rc2/source (396 .hx): referencia Codename para auditorías.
+- FNF-PsychEngine-0.7.3/source y FNF-PsychEngine-1.0.4/PsychEngine/source: referencia Psych.
+- "Pibby Colletion" de ar2: IGNORAR (ya está en PGM28/mods).
+PENDIENTES: decisión usuario sobre .astc (Mindless Reborn V-Slice mobile: 42 texturas ASTC; decodificador propio vs versión PC);
+  sugerir nombre nuevo para el engine cuando el usuario lo pida.
+
+================================================================
+RONDA 119 — Texturas .astc (ports móviles V-Slice) (backup: backup_fuentes/r119_antes.tgz: Paths, PlayState)
+================================================================
+Caso: Mindless Reborn V-Slice port (bin/windows/bin/mods/Mindless reborn V-slice-port): 42 texturas .astc
+(bloques 6x6, 8x8, 12x12; personajes hasta 4953x4967), solo 7 png.
+HECHO:
+- NUEVO backend/AstcDecoder.hx: decodificador ASTC LDR 2D en software (block modes, ISE trits/quints con grupos
+  incompletos en 0, particiones 2-4 con hash de la spec, CEM LDR 0/1/4/5/6/8/9/10/12/13, dual plane, infill, void-extent;
+  HDR -> magenta). Salida RGBA8 = (C16*255+32768)>>16.
+  VERIFICADO bit a bit contra ARM astcenc 5.x (-dl) y texture2ddecoder en 9 texturas del mod (incluye Numbers 4096x4096
+  12x12): 0 píxeles distintos.
+- Paths.getImagePath: extensión ".astc" (después de png/jpg/gif). Paths.image: .astc -> AstcDecoder.loadBitmap.
+- PlayState: chequeos de skin de notas / imagen existente aceptan .astc.
+RENDIMIENTO: en --interp 4096x4096 = 16 s; en hxcpp se estima ~0.5-1 s por textura grande (medir en Windows con el
+  trace '[AstcDecoder] WxH decodificado en N ms').
+PENDIENTE: si la carga es lenta -> caché en disco del RGBA (carpeta del engine, NO en el mod) o decodificar en hilo
+  durante LoadingState. Auditoría de los 28 .hxc V-Slice del mod.
+NOMBRE: el usuario eligió "Chimera Engine" (morado plano, minimalista). Logo pendiente/entregado en esta sesión.
+
+================================================================
+RONDA 120 — Identidad Chimera Engine (backup: backup_fuentes/r120_antes.tgz: SplashState, Project.xml)
+================================================================
+- Logos en art/chimera/ (morado plano #7B2CF0, transparente; versiones *_morado = sin bordes blancos, aprobadas).
+- SplashState: logo assets/images/chimeraLogo.png (1100x901) con fundido + escala backOut, subtítulo/créditos
+  escritos, ENTER/ESPACIO/click saltan. Se quitó el texto "PGM28 ENGINE".
+- Project.xml: <icon path="art/chimera/chimera_icono_morado.png" /> (el .ico se genera al compilar; si Windows
+  muestra el icono viejo: lime build windows -clean o borrar export/.../obj).
+PENDIENTE (preguntar): renombrar título de ventana/meta ("PGM28 Engine") y exe (app file="PGM28Engine").
+
+================================================================
+RONDA 121 — Textos "PGM28" -> "Chimera Engine" (backup: backup_fuentes/r121_antes.tgz)
+================================================================
+- Main.engineName = "Chimera Engine" (TitleState, AboutState, Init, LoadingState, HScript 'engineName', CrashHandler).
+- Project.xml: <meta title> y <window title> = "Chimera Engine". Crash reports, Discord largeImageText, alsoft.ini,
+  ModsMenu "Hecho para Chimera Engine", User-Agent GameBanana "ChimeraEngine/1.0", traces visibles.
+SIN CAMBIAR A PROPÓSITO (romperían datos o compatibilidad):
+- CoolUtil.getSavePath 'PGM28Engine' y FlxSave "pgm28_*" (se perderían puntajes/opciones).
+- <app file="PGM28Engine"> y package="pgm28.engine" (nombre del exe y ruta de guardado de openfl en AppData).
+- Paquetes de código pgm28.*, id de motor "pgm28" (Mods.getDetectedEngine), claves de caché, campo de metadatos
+  de mods "pgm28EngineVersion", carpeta pgm28_downloads.
+PENDIENTE: imágenes con el texto PGM28 (si existen) no revisadas.
+
+================================================================
+RONDA 122 — RENOMBRADO COMPLETO A CHIMERA ENGINE (usuario: "cambia todo"; puntajes previos eran de botplay)
+Backups: backup_fuentes/r122_antes_renombrado.tgz (source + Project.xml) y r122_despues_renombrado.tgz
+================================================================
+- Carpeta source/pgm28 -> source/chimera; paquetes pgm28.* -> chimera.* (140 .hx, 142 archivos tocados con Main/import).
+- Textos/comentarios "PGM28" -> "Chimera"; "PGM28Engine" -> "ChimeraEngine".
+- Project.xml: <app file="ChimeraEngine">, package="chimera.engine" (nuevo exe ChimeraEngine.exe; el viejo
+  PGM28Engine.exe queda en la carpeta de export hasta borrarlo a mano).
+- Guardado: CoolUtil.getSavePath 'ChimeraEngine'; FlxSave chimera_settings/_scores/_mods/_achievements;
+  initSaveData por defecto "chimeramods". => opciones, puntajes, controles y lista de mods activos EMPIEZAN DE CERO.
+- Id de motor base "pgm28" -> "chimera" (Mods.getDetectedEngine / PlayState.modEngine). Formato chart "chimera_legacy".
+- Metadatos de mods: chimeraEngineVersion; se sigue leyendo pgm28EngineVersion (compat).
+- Cache keys chimera_ui_*, carpeta de descargas chimera_downloads/.
+- Typecheck OK (solo los 3 errores previos, ahora en chimera/scripts/LuaRuntime y chimera/ui/PsychUIInputText).
+- NO renombrado: carpeta _notas_pgm28 y este archivo (documentación). El usuario renombrará la carpeta raíz del proyecto.
+NOTA para próximas sesiones: rutas de código ahora source/chimera/...; typecheck cloud usa include('chimera.states.ModsMenuState').
+
+--------------------------------------------------------------
+2026-09-28 — CARPETA DE DOCUMENTACIÓN: _notas (antes _notas_pgm28). Raíz del proyecto: Desktop\Chimera Engine.
+- Documentación, auditorías, referencias y backups viven en _notas/ (backups: _notas/backup_fuentes/rNNN_antes.tgz).
+- Este archivo sigue siendo _notas/faltantes_pgm28engine.txt (nombre conservado; así lo citan las instrucciones del proyecto).
+
+RONDA 123 — SplashState: sonido 'mit' se reproduce al aparecer el logo (create), no al salir. Backup: backup_fuentes/r123_SplashState_antes.hx

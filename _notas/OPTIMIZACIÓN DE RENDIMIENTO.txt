@@ -1,0 +1,416 @@
+==============================================================
+PGM28 ENGINE — OPTIMIZACIÓN DE RENDIMIENTO
+==============================================================
+Síntoma reportado: micro-congelamientos en algunas canciones,
+60-90 FPS con CPU al 17% y GPU al 9%.
+Caso extremo confirmado: rejVIP (370 BPM, ~10k notas, ~400
+eventos, shaders combinados + countdown + mirror + camera
+bopping) — 1.5 FPS sostenidos + freeze total al cargar.
+DATO CLAVE: ese mod corre fluido en Psych Engine. El problema
+NO es el mod, es que PGM28 procesa el chart de forma
+fundamentalmente distinta a Psych. La optimización debe
+igualar el comportamiento del engine, no parchear el mod.
+Contexto: CPU/GPU bajos = cuello de botella por ESPERA, no por
+cómputo.
+Uso: subir a base de conocimiento del Project. No asumir que los
+fixes ya están aplicados — verificar contra código real.
+==============================================================
+
+--------------------------------------------------------------
+1. DIAGNÓSTICO — POR QUÉ CPU/GPU BAJOS CON FPS BAJOS
+--------------------------------------------------------------
+CPU 17% + GPU 9% + FPS inestables = el motor pasa tiempo
+ESPERANDO algo, no calculando. Las esperas típicas son:
+
+  - GC (Garbage Collector) corriendo en pausas periódicas.
+  - I/O bloqueante (lectura de archivos en runtime).
+  - Compilación de shaders en runtime.
+  - Asignación/liberación de objetos en bucle de gameplay.
+  - Sincronización de audio con locks.
+  - Logs (trace()) excesivos bloqueando el hilo de render.
+  - Filtros de cámara recomputados cada frame.
+  - Recorrido O(n_total) del chart en cada frame en vez de
+    O(n_visible) como hace Psych.
+
+REGLA DE ORO DE ESTA SESIÓN:
+Si un mod corre en Psych y en PGM28 no, la causa NO es el mod.
+Es una diferencia de implementación del engine. La solución
+es replicar el enfoque de Psych, no inventar uno nuevo.
+
+Evidencia directa en logs recientes (engine debug.txt):
+  - 200+ líneas de trace() por canción (ModContext DEBUG,
+    HScriptManager DIAG, PlayState DIAG, addLuaSpriteNow DIAG).
+  - 100+ warnings de frame parsing al cargar personajes.
+  - 30+ errores Lua por canción en callbacks de mods.
+  - Cada uno de esos trace() sincroniza con stdout en CPP →
+    pausa perceptible en el frame que lo emite.
+
+--------------------------------------------------------------
+2. CAUSAS PROBABLES — ORDENADAS POR IMPACTO
+--------------------------------------------------------------
+
+CAUSA 1 — trace() excesivo en runtime [MUY ALTA]
+  Evidencia: 200+ líneas por canción, muchas por frame
+  (ModContext DEBUG, HScriptManager DIAG SHADER cada 3s,
+  addLuaSpriteNow DIAG por sprite, corrección de posición).
+  Impacto: trace() en CPP sincroniza stdout → bloquea el hilo
+  principal. Cada línea puede costar 1-5ms en debug builds.
+  Fix:
+    - Envolver todos los trace() de debug detrás de
+      #if debug o de un flag global Logger.DEBUG_ENABLED.
+    - Los [PlayState DIAG SHADER] que corren cada 3s: solo
+      activables con una tecla de debug específica.
+    - Los [ModContext DEBUG] getRelevantMods(): silenciar tras
+      la primera aparición por segundo (rate limit).
+    - Los [HScriptManager DIAG] addLuaSpriteNow: solo en
+      #if debug.
+    - Los "Corrección real segura de posición aplicada a X" se
+      emiten por cada sprite Lua del stage — pueden ser 30-50
+      por canción. Reducir a un resumen único al final del
+      loadStage o eliminarlos.
+  Verificación: compilar en release sin -debug y medir FPS.
+  Si sube >20 FPS sostenidos, era trace().
+
+CAUSA 2 — DIFERENCIA DE FONDO: PGM28 NO HACE LO QUE HACE PSYCH
+          AL PROCESAR EL CHART [CRÍTICA — es la causa de rejVIP]
+--------------------------------------------------------------
+Este es el punto central. Psych Engine procesa el chart de
+forma amortizada O(1) por frame. PGM28 aparentemente lo
+procesa O(n_total) por frame. Un chart de 10k notas y 400
+eventos corre igual en Psych que uno de 500 notas: no por
+magia, sino porque Psych NO recorre listas completas por
+frame.
+
+Cómo lo hace Psych (verificar contra código real antes de
+tocar nada):
+
+  (1) NOTAS — `PlayState.update()` en Psych:
+      ```
+      while (unspawnNotes[0] != null
+             && unspawnNotes[0].strumTime - Conductor.songPosition < 3500) {
+          var dunceNote:Note = unspawnNotes[0];
+          notes.add(dunceNote);
+          ...
+          unspawnNotes.shift();   // <-- clave
+      }
+      ```
+      El array `unspawnNotes` se VA VACIANDO a medida que las
+      notas spawnean. Al final de la canción tiene 0 elementos.
+      Cada frame solo mira `unspawnNotes[0]` — O(1) amortizado.
+
+  (2) EVENTOS — `PlayState.update()` en Psych:
+      ```
+      if (eventNotes.length > 1) {
+          while (eventNotes[0] != null
+                 && eventNotes[0].strumTime - Conductor.songPosition <= 500) {
+              // procesar evento
+              eventNotes.shift();   // <-- clave
+          }
+      }
+      ```
+      Igual: los eventos ya procesados se sacan del array.
+      EventSystem en Psych NO recorre desde 0 cada frame.
+
+  (3) NOTE TYPES CUSTOM — Psych resuelve el tipo UNA vez al
+      crear la Note (NoteType.applyBuiltIn o custom), no en
+      cada frame de update ni en cada hit.
+
+  (4) SUSTAINS — Psych los destruye cuando terminan o salen
+      del viewport, no los deja acumulados hasta el cleanup
+      general.
+
+  (5) SCRIPTS Lua onEvent — Psych mantiene la lista de
+      scripts que escuchan onEvent cacheada por estado, no
+      la re-construye cada vez que dispara un evento.
+
+Si PGM28 en cambio:
+  - recorre `unspawnNotes` completo cada frame buscando qué
+    spawnear (10k iteraciones/frame),
+  - recorre `eventNotes` completo cada frame buscando qué
+    disparar (400 iteraciones/frame),
+  - re-resuelve el tipo de nota en cada hit,
+  - deja sustains acumulados,
+  - re-arma la lista de scripts en cada evento,
+entonces el comportamiento es O(n_total) por frame y el FPS
+cae proporcional al tamaño del chart. Con 370 BPM × 8 minutos
+= ~10k notas → 1.5 FPS sostenidos. Coincide exactamente con
+el síntoma.
+
+Fix (igualar a Psych — no inventar):
+  a) `unspawnNotes`: usar `shift()` (o cursor monótono
+     equivalente) exactamente como Psych. Si por diseño PGM28
+     necesita conservar la lista completa (por ejemplo para
+     `ChartingState` o para rewind), entonces mantener un
+     `unspawnCursor` que avance monótonamente y NUNCA
+     empezar en 0. La condición debe ser `while
+     (unspawnNotes[cursor] != null && strumTime -
+     songPosition < 3500) cursor++`. Idéntico costo
+     amortizado a `shift()`.
+
+  b) `eventNotes` / EventSystem: mismo patrón. En Psych los
+     eventos se procesan y se sacan. En PGM28 si se necesita
+     conservarlos, usar `eventCursor` monótono idéntico al
+     de notas. Recorrer SIEMPRE desde el cursor, nunca desde
+     0.
+
+  c) Note types custom: cachear el tipo resuelto en la Note
+     al spawnear (`note.resolvedType`), igual que Psych. No
+     re-resolver en cada hit. Aplica a BoxingMatchPunch,
+     Wiik4Sword, VoiidBullet, VIPGLOVE, VIPSLASH,
+     WhiteSlash, REJECTED_NOTES, Warning Notes, GF Sing,
+     Alt Animation.
+
+  d) Sustains: destruir cuando terminan o salen del
+     viewport, no acumular hasta cleanup. Comparar con
+     Psych: `if (sustain.note.strumTime + sustain.note.sustainLength < songPosition && !sustain.wasGoodHit) { ... remove ... }`.
+
+  e) HScriptManager: cachear por estado la lista de scripts
+     con `onEvent`. Psych mantiene `luaArray` filtrado por
+     callback. Reusar ese enfoque.
+
+  f) Cachear shaders compilados: Psych ya usa
+     ShaderManager. Ver CAUSA 6.
+
+Verificación obligatoria: instrumentar F10 y medir tiempo
+por frame de:
+  spawnNotes (while de unspawnNotes),
+  updateNotes (sustains + notes en pantalla),
+  EventSystem.triggerEvent (while de eventNotes).
+Objetivo: cada uno < 1ms incluso con rejVIP cargado.
+Si alguno crece linealmente con el tamaño del chart → es
+CAUSA 2 y el fix es el cursor / shift.
+
+Por qué esto resuelve rejVIP: el chart tiene ~10k notas y
+~400 eventos. Con cursors monótonos, cada frame toca solo
+las 5-30 notas/eventos realmente en ventana, igual que
+Psych. El costo por frame pasa de O(10k + 400) a O(30) —
+la diferencia entre 1.5 FPS y 60+ FPS.
+
+CAUSA 3 — Garbage Collector + allocations por frame [ALTA]
+  Evidencia: CPU baja + FPS bajos = pausas esporádicas.
+  El GC de hxcpp corre cuando el heap supera cierto umbral.
+  Con charts grandes se asignan/liberan miles de objetos por
+  segundo — closures por iteración, `new FlxPoint`, arrays
+  temporales, strings de HUD.
+  Fix:
+    - Reducir asignaciones en update() (ver FASE 4).
+    - Gc.run(true) tras el parseo del chart (no solo tras el
+      load de assets). Evita que el primer beat cargue con
+      heap sucio.
+    - Pools ya existentes (popups, splashes): mantener.
+    - NO deshabilitar GC sin medir (ver CAUSA 8).
+
+CAUSA 4 — Sincronización de audio con resync [MEDIA-ALTA]
+  Evidencia: ronda 43 menciona checkAudioWatchdog y resync
+  cada ±20-25ms de drift. Cada resync implica time =
+  position en el FlxSound.
+  Impacto: dependiendo de la implementación de OpenAL, seek
+  puede causar un hitch de 5-15ms.
+  Fix:
+    - Verificar que el resync NO se haga en cada frame sino
+      con un timer de 1s+ (ya está así según ronda 43).
+    - Verificar que el resync se haga en un frame "vacío"
+      (después de spawnNotes/updateNotes, no en medio).
+    - Reducir tolerancia de drift de 20ms a 40ms para menos
+      resyncs. Trade-off: desincronización visual perceptible
+      en canciones rápidas.
+  Verificación: loggear cada resync con timestamp. Si hay
+  más de 1 por segundo, es sospechoso.
+
+CAUSA 5 — Carga de assets en runtime [MEDIA]
+  Evidencia: Paths.getSparrowAtlas, Paths.image,
+  Paths.sound son llamados desde scripts en onCreate/
+  onCreatePost. Aunque hay caché (CacheManager), la PRIMERA
+  carga de cada asset es bloqueante.
+  Fix:
+    - LoadingState ya precarga personajes y audio. Extender a:
+      * Todos los Lua sprites del stage: leer el script
+        estáticamente y detectar makeAnimatedLuaSprite
+        (tag, "imagen") → precachear cada imagen.
+      * Todos los sonidos referenciados por scripts:
+        playSound("x") / precacheSound("x") → precachear.
+      * Todos los shaders (CAUSA 6).
+    - Los mods que crean sprites MUY dinámicos (con nombres
+      generados por código) escapan esta precarga. Aceptable.
+  Verificación: loggear tiempo de cada Paths.image/sound en
+  runtime. Si alguno tarda >10ms, precachearlo.
+
+CAUSA 6 — Shaders compilados en runtime [MEDIA]
+  Evidencia: Boxing Match aplica 9 ShaderFilter en
+  onCreatePost. rejVIP usa 8+ shaders (mirrorZoom,
+  Cinematics, Count, Bring, like, Blur, Greyscale,
+  ChromAb, Bloom, Scanline). Los shaders se compilan la
+  primera vez que se usan → hitch perceptible.
+  Fix (Psych usa ShaderManager cacheado):
+    - ShaderManager ya cachea (ronda 29 clearAll limpia al
+      cambiar de mod).
+    - AÑADIR: precachear TODOS los shaders del mod activo en
+      LoadingState. Detectar archivos en
+      mods/<mod>/shaders/*.frag y compilarlos.
+    - AÑADIR: tras compilar todos, Gc.run(true).
+  Verificación: loggear tiempo de compilación de cada
+  shader. Si alguno tarda >50ms, precompilar.
+
+CAUSA 7 — Redibujado innecesario de la UI [MEDIA]
+  Evidencia: scores, contadores, timeTxt se reconstruyen con
+  strings cada frame en algunos mods.
+  Fix:
+    - PGM28 ya cachea scoreStrCache y timeStrCache. Bien.
+    - Exponer helper "updateScoreTextIfChanged(tag, value)"
+      que solo reconstruye si el string cambió.
+    - Los FlxText de PsychUIBox (panel meta del editor)
+      no deberían estar en PlayState.
+
+CAUSA 8 — FlxTween.globalManager.clear() en transiciones [BAJA]
+  Evidencia: PlayState.create() llama
+  FlxTween.globalManager.clear() al inicio. Correcto para
+  limpiar estado previo, pero si se llama múltiples veces
+  por create (reintento, re-init), es costoso.
+  Fix: verificar que se llame solo una vez por create.
+
+--------------------------------------------------------------
+3. PLAN DE ACCIÓN PRIORIZADO
+--------------------------------------------------------------
+
+FASE 1 — SIN CAMBIOS DE CÓDIGO, SOLO MEDIR [1 sesión]
+  a) Compilar en release (sin -debug): "lime build windows"
+     en vez de "lime test windows -debug".
+  b) Cargar rejVIP y anotar: FPS mínimos/máximos/promedio,
+     duración del freeze inicial, stutters por minuto.
+  c) Comparar contra el mismo mod corriendo en Psych para
+     confirmar que es diferencia del engine.
+
+FASE 2 — SILENCIAR LOGS [1 sesión, alto impacto]
+  a) Envolver todos los trace() de diagnóstico detrás de
+     #if debug o Logger.DEBUG_ENABLED.
+  b) Los traces que se repiten (ModContext DEBUG) pasar por
+     rate limit — máximo 1 por segundo.
+  c) Re-medir FPS con rejVIP.
+
+FASE 3 — PARIDAD CON PSYCH EN CHART PROCESSING [1-2 sesiones,
+           resuelve el 1.5 FPS de rejVIP]
+  Igualar el enfoque de Psych (ver CAUSA 2):
+  a) `unspawnNotes` — cursor monótono (o shift() como
+     Psych). Verificar que update() no recorra desde 0.
+  b) `eventNotes` / EventSystem — cursor monótono idéntico
+     al de Psych. Verificar que no recorra desde 0.
+  c) `note.resolvedType` cacheado al spawnear.
+  d) Sustains destroy al salir del viewport.
+  e) HScriptManager: cachear lista de scripts con onEvent
+     por estado (no rebuild por evento).
+  f) Re-medir FPS con rejVIP. Objetivo: > 60 FPS estables.
+
+FASE 4 — PRECARGA COMPLETA [2-3 sesiones]
+  a) Precaché de shaders del mod activo en LoadingState.
+  b) Precaché de sprites del stage Lua (parseo estático).
+  c) Precaché de sonidos referenciados por scripts.
+  d) Gc.run(true) al final del load, antes de playSong.
+  e) Re-medir FPS.
+
+FASE 4.5 — CHART LOAD (freeze inicial de rejVIP) [1-2 sesiones]
+  a) Parsear `events` y `notes` de forma separada.
+  b) Gc.run(true) entre parse y playSong.
+  c) Si el JSON > 5MB o > 10k notas: renderizar el primer
+     frame antes de terminar el parse de events.
+  d) Re-medir tiempo de carga de rejVIP.
+
+FASE 5 — REDUCIR ALLOCATIONS EN UPDATE [2-3 sesiones]
+  a) updateNotes() — eliminar closures, reusar arrays.
+  b) handleInput() — reusar arrays.
+  c) updateHUD() — solo reconstruir strings si cambiaron.
+  d) Re-medir FPS.
+
+FASE 6 — TUNING DE GC [1-2 sesiones, con cuidado]
+  a) Instrumentar Gc.memInfo(1) cada 5s y loggear.
+  b) Probar Gc.enable(false) durante gameplay, enable(true)
+     en pausa.
+  c) Si el heap crece > 500MB, revertir.
+  d) Re-medir FPS.
+
+FASE 7 — CONSOLIDAR FILTROS DE CÁMARA [1-2 sesiones]
+  a) Fusionar múltiples ShaderFilter en un solo multi-pass.
+  b) Re-medir FPS con rejVIP (usa 8+ shaders).
+
+--------------------------------------------------------------
+4. INSTRUMENTACIÓN RECOMENDADA
+--------------------------------------------------------------
+Añadir una clase PerformanceProfiler (o extender
+PerformanceManager) que:
+  - Se activa con tecla F10.
+  - Mide tiempo por sección de update():
+      spawnNotes, updateNotes, handleInput, handleHolds,
+      updateHUD, callSongEvent, updateScripts,
+      EventSystem.triggerEvent.
+  - Imprime promedio de últimos 60 frames por sección.
+  - Mide tiempo de GC: leer Gc.memInfo(1) al inicio del
+    frame y al final, imprimir delta.
+  - Mide tiempo de Paths.image/sound si se llaman en
+    runtime — con un flag global.
+  - Los datos se guardan en performance_log.txt al cerrar
+    PlayState.
+
+CRITERIO DE DECISIÓN CLAVE:
+Si `spawnNotes` o `EventSystem.triggerEvent` crecen
+linealmente con el tamaño del chart, el fix es el cursor
+monótono (FASE 3) — no importa cuánto optimices el resto.
+Sin esto, cualquier otro fix es cosmético.
+
+--------------------------------------------------------------
+5. NOTAS ESPECÍFICAS PARA EL CONTEXTO OSU
+--------------------------------------------------------------
+Canción tipo osu (bpm-2021): sin personajes, solo flechas +
+shaders + efectos de movimiento.
+  - Deshabilitar spawnCharacters (BUG-A de ronda 49).
+  - Deshabilitar la carga de personajes en LoadingState.
+  - Deshabilitar la carga de GF/stage si stage es "none".
+  - Si no hay voces (needsVoices=false), no crear
+    vocalsChannel.
+  - El mod probablemente aplica muchos shaders + tweens
+    simultáneos. Coordinar con FASE 7.
+  - Los sprites del stage Lua (65 sprites en Hello2021) cada
+    uno con tween → chequeo de performance en
+    updateNotes/updateHUD.
+  - Caso extremo rejVIP (370 BPM, ~10k notas, ~400 eventos,
+    shaders combinados + countdown + mirror + camera
+    bopping): 1.5 FPS con freeze total. Es el benchmark real
+    para FASE 3 + 4.5.
+
+--------------------------------------------------------------
+6. VERIFICACIÓN DE ÉXITO
+--------------------------------------------------------------
+Escenario objetivo:
+  - Canción con 0 mods: 240 FPS estables (o cap).
+  - Canción con mod simple: 240 FPS estables.
+  - Canción con mod complejo (Boxing Match): mínimo 120 FPS,
+    0 stutters > 100ms.
+  - Canción tipo osu: 240 FPS estables.
+  - Canción extrema (rejVIP, 370 BPM): mínimo 60 FPS
+    estables, sin freeze al cargar. Paridad funcional con
+    Psych (mismo mod corre con rendimiento comparable).
+
+Si después de FASE 2 y 3 no se logra:
+  - Confirmar con el profiler que `spawnNotes` y
+    `triggerEvent` son O(1) por frame. Si lo son y todavía
+    hay stutter, es FASE 4.5 (load) o FASE 6/7.
+  - Si el profiler muestra un pico en `updateNotes` proporcional
+    a la cantidad de sustains en pantalla, es cleanup (CAUSA 2d).
+
+--------------------------------------------------------------
+7. LO QUE NO HACER
+--------------------------------------------------------------
+- NO parchear el mod rejVIP ni su chart. La optimización es
+  del ENGINE, no del mod. El mod corre bien en Psych, debe
+  correr bien acá sin tocarlo.
+- No cambiar el motor de audio (grig.audio / linc_openal)
+  sin perfilado previo — el problema no está confirmado ahí.
+- No reducir la calidad de sprites/personajes "para ver si
+  mejora" — eso no arregla cuellos de botella de espera.
+- No deshabilitar GC sin entender el patrón de memoria del
+  gameplay — puede causar crash por OOM.
+- No optimizar sin medir. Cada cambio debe venir con un
+  número antes/después.
+- No inventar un sistema nuevo de procesamiento de chart si
+  el de Psych ya funciona: copiar el enfoque (shift/cursor
+  monótono + cacheo de tipo + destroy de sustains). Psych
+  tiene años de rodaje con charts pesados.
+==============================================================

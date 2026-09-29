@@ -1,0 +1,3 @@
+pibby collection: figth-back esta cancion es super pesada graficamente y con potencial de fallar, causar muerte sin aver comensado a jugar, mal funcionamiento de chart y problemas con shaders.
+todas las cacniones que use notas alt como en pibby collection, si hay una seccion en json de chart, que coloque seccion alt + seccion gf o seccion alt dad o bf, no generan las animaciones o no spawnean las flechas, hay que resvizar y solucionar.
+Chaotic hero de pibby collection: mirar scripts y mejorar la estetica caotica (para hacerle referencia al nombre)con shaders del mod y de mas cosas.

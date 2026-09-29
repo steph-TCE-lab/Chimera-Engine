@@ -1,0 +1,37 @@
+==============================================================
+PGM28 — MODS/CANCIONES EXACTOS PARA PROBAR (ronda 57)
+Todos están instalados en bin/windows/bin/mods. Orden = prioridad. Compilar release antes.
+Si algo falla: copiar la línea de consola o el crash en checklist_pruebas.txt (LOG DE FALLOS).
+==============================================================
+
+| # | Mod -> canción (dificultad) | Qué mirar | Rondas |
+|---|---|---|---|
+| 1 | 2SHAGGY X MATT -> baki (normal) | Sin ventanas de error de shader (ofl_FragColor). Bloom/blur/barrel/chroma/mosaic/sobel/mirror se ven cuando el script los activa. F10: anotar "draw (render CPU)" y "frame real" en reposo | 55s, 55y, 55w |
+| 2 | Wii-Funkim-bside -> Boxing-Match | F10 "scripts onUpdate" bajo; shaders animados (iTime); consola con "[PlayState DIAG SHADER] camGame.filters" | 55w, 46 |
+| 3 | rejVIP -> rejected-vip (botplay) | Aberración cromática en el burst. En 0:19 abrir F10 y mandar las 2 líneas nuevas (draw / frame real) + límite de FPS de opciones | 55x, 55t |
+| 4 | voidmatt -> Blastout | Consola SIN "attempt to call a nil value (global 'initShader')" | 55x |
+| 5 | rivalry -> Rivalry | 5thKey.lua invierte columnas: las notas de esas columnas deben ir en sentido contrario | 55z |
+| 6 | voidmatt -> King-Hit | Igual que 5 (5thKey.lua) | 55z |
+| 7 | PR -> Philly-nice-kirbs-mix (dificultad soft, luego hard) | healthdrain.lua usa difficultyName == 'soft' / 'Hard': el drenaje de vida debe actuar en ambas. Pausa muestra SOFT/HARD. Récord de soft separado del de normal | 56 |
+| 8 | 4tankmanerect -> stress-erect (dificultad erect) | Carga el chart -erect; pausa ERECT; récord propio; shaders de uftShaders sin errores | 56, 55s |
+| 9 | PR -> cualquier canción (ej. Pico-ERECT) | PR/scripts/Game Angle.lua: si sale en consola "tween: el objeto (<clase>) no tiene el campo angle", copiarla completa | 55v |
+| 10 | Girl's Night -> girls-night | Sin warning de characters/gf_sprinklezV2 ni rooftop/bg; stage igual que antes; sin tirón al aparecer personajes | 55u |
+| 11 | Girl's Night -> after-hours | Voces separadas (Voices-Player + Voices-Opponent), oponente NO duplicado | 55l |
+| 12 | Garcello Relit Psych Port -> headache | Igual que 11 | 55l |
+| 13 | Mid Fight Masses Repented -> modo HISTORIA, week con casanova-pico | Diálogo 1 sola vez, portraits animados, al cerrar arranca el countdown | 55i |
+| 14 | encounter v2 test PGm28 -> Randoxm-Encounter-V2 | Chart viejo con duetos: 4 columnas, cada nota en su lado; eventos en t=0 se disparan | 55h, 35 |
+| 15 | Tutorial-P-MIX -> Tutorial-Pico-Mix | Una sola GF en su lugar, baila en la dirección correcta | 55g |
+| 16 | Hello2021 -> BPM-2021 | Cambios de BPM: notas y cámara siguen el ritmo | 30, 54n |
+| 17 | Memoria: rejVIP -> 2SHAGGY baki -> PR Pico-ERECT seguidas | F10 "heap MB usado/reservado" no debe crecer canción a canción; HUD/iconos sin negro/magenta. Probar con GPU Cache on y off | 55d |
+| 19 | Garcello Relit Psych Port -> MODO HISTORIA (headache, nerves, release, fading) | Se juegan las 4 canciones (antes se salteaba release: headache -> nerves -> fading); al volver al menú, puntaje de la week > 0 | 57 |
+| 18 | Editor: TitleState tecla DELETE -> ChartingState, abrir Mid Fight Masses zavodila | 8 columnas (jugador/oponente separadas); F7 panel de análisis | 55q |
+
+NO HAY MOD INSTALADO PARA PROBAR (conseguir uno si se quiere cubrir):
+- V-Slice (data/songs/<s>/<s>-chart.json + metadata) -> ronda 55o.
+- Codename (data/stages/<s>.xml) -> ronda 55p.
+- Scripts .hx con "import objects.Note;" -> ronda 55j.
+- Scripts con onEventPushed -> ronda 55v (la parte de precarga).
+
+NO RECOMENDADOS POR AHORA (formato no soportado a propósito):
+- 1 - Fanchart Collection, 4 - Dustin, 5 - HeckinLeBork, 8 - Vs. Tabi, 9 - Bad Time: modcharts Leather/Kade (data/modcharts) no corren.
+- voidmatt en general: usa API Kade de actores (tweenActorProperty etc.) -> efectos de modchart faltan (se juega, pero incompleto).

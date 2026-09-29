@@ -1,0 +1,70 @@
+==============================================================
+PGM28 — AUDITORÍA DE MODS INSTALADOS vs ENGINE (ronda 58, solo lectura, sin cambios de código)
+Alcance: 31 carpetas en bin/windows/bin/mods, 1605 .json, 1529 .lua/.hx, 283 shaders.
+Método: script de escaneo (charts: eventos y note types; characters/stages: claves JSON; scripts: callbacks
+definidos; shaders: construcciones GLSL) contra el fuente de PGM28 (EventSystem, NoteType, Character, Stage,
+ShaderManager.preprocessShaderCode, nombres de callback en todo source/pgm28).
+==============================================================
+
+1) EVENTOS DE CHART SIN MANEJADOR
+Descontados: eventos nativos de PGM28, custom_events del mod y mods runsGlobally (ninguno instalado lo usa).
+| Mod | Evento (usos) | ¿Hay script en el mod que lo nombre? | Diagnóstico |
+| 2SHAGGY X MATT | Screen Tilt (70), CamSwing (1), badapple_fadeout (1) | no | CONTENIDO FALTANTE en el mod: ningún mod instalado trae esos .lua. En Psych tampoco harían nada |
+| 1VOIID CHRONICLES | Screen Tilt (3), Image Flash (2), CameraControl (2), Flash Camera (1) | no | idem |
+| Hello2021 | noteShimmy (162), NoteBump (62) | no | idem; NoteBump.lua existe en 1VOIID/2SHAGGY (otro mod) -> no se carga cruzado (correcto, igual que Psych) |
+| fanchartlar2 | Set Camera Zoom (17), Camera Bopping (8), Angy Effect (+Change Color) (3) | no | idem; Camera Bopping existe en 1VOIID/2SHAGGY |
+| Wii-Funkim-bside | count_slide_rej (4) | no | idem |
+| rejVIP | FINISHHIM (4) | no | idem |
+| voidmatt | notemod (44), Change Characterv (13, typo del chart) | no | idem; engine Voiid |
+| 1VOIID / fanchartlar2 / rejVIP | CamAngle, mirrorBeat, triggershader (836), Trail | sí (scripts de canción con onEvent) | OK |
+CONCLUSIÓN: ningún faltante es del engine. Posible mejora opcional (NO Psych): aviso único en consola "evento sin manejador: X" para diagnóstico.
+
+2) NOTE TYPES
+| Note type | Usos | PGM28 | Psych 0.7 | Estado |
+| GF Sing / No Animation / Hurt Note / Alt Animation / Hey! | miles (1VOIID, 2SHAGGY, Wii, vs-triki, PR, rejVIP...) | nativos (NoteType.applyBuiltIn / PlayState) | nativos | OK |
+| "default" | 19274 (voidmatt) | desconocido -> nota normal | igual | OK. Costo menor: sanitizeScriptId + toLowerCase por nota al crearla (micro-optimización posible: caché por string) |
+| "alt" | 1 (Mid Fight Masses) | tratado como GF Sing (alias "gf note"/"gf"/"gf sing"/"alt" en NoteType) | NO nativo -> nota normal del personaje | DIVERGENCIA: esa nota la canta GF. Pendiente: quitar "alt" del alias (y revisar "gf"/"gf note") |
+| normal/are/you/ready/kill/drop | 13 (Bob and bosip) | strings en la 4ª posición de sectionNotes (formato viejo del mod) | igual | sin efecto, OK |
+
+3) CHARACTER JSON (369 archivos)
+Claves Psych (animations, image, position, healthicon, flip_x, no_antialiasing, healthbar_colors, camera_position, sing_duration,
+scale, vocals_file, _editor_isPlayer): todas leídas por Character.hx.
+Formato Leather (imagePath, spritesheetType, dancesLeftAndRight, positionOffset, cameraOffset, barColor...): 13 archivos en rejVIP
+characters/make/*/config.json (sobrantes, no referenciados) + packs Leather (Fanchart, Space breaker, Zardy, Dead Choir, Dustin,
+HeckinLeBork, DDTO, Hotline024, Tabi, Bad Time). PGM28 no los lee (0 referencias en Character.hx). Pendiente de la decisión Leather/Kade.
+
+4) STAGE JSON (110 archivos)
+directory, defaultZoom, boyfriend/girlfriend/opponent, isPixelStage, camera_speed, camera_boyfriend/opponent/girlfriend,
+hide_girlfriend, stageUI (1.0): soportados. "camera_opponent2" (5 stages: 2SHAGGY NKpurgatoryRING/RINGred/gal, 3EXTRA back,
+rejVIP gal, rivalry Rivalry) no es de Psych (fork Voiid/5ª tecla) -> ignorado, sin efecto en Psych tampoco.
+
+5) CALLBACKS DEFINIDOS POR SCRIPTS QUE PGM28 NUNCA LLAMA (excluye data/modcharts)
+| Callback | Mods | Diagnóstico |
+| sectionHit (Lua), onEventLoaded | voidmatt (Banger, Mat, Sporting, scripts/punch.lua) | API del engine Voiid (Kade-like). Psych tampoco los llama. Va con la capa Kade |
+| onStageCreation / onStageDestruction | Wii-Funkim-bside (1) | no son de Psych; sin acción |
+| onFlickerCompleted | rejVIP (1) | no existe en FunkinLua; sin acción |
+| onTimerComleted | fanchartlar2 (1) | typo del mod; tampoco corre en Psych |
+Resto de callbacks definidos (onCreate*, onUpdate*, onBeatHit, onStepHit, onSectionHit, onEvent, goodNoteHit..., onTweenCompleted,
+onTimerCompleted, onSoundFinished, onPause, onGameOver, onEndSong, onCountdownTick, etc.): todos llamados por PGM28.
+
+6) SHADERS (283 .frag/.vert)
+| Construcción | Archivos | Manejo PGM28 | Estado |
+| texture2D(bitmap,...) directo | 239 | válido en OpenFL | OK |
+| Shadertoy (mainImage, iChannel, fragColor, out vec4, texture()) | 63-77 | preprocessShaderCode: mainImage->main, iChannel0->bitmap, header; la mayoría trae sus #define | OK (verificado weird.frag) |
+| ofl_* (OpenFL 9.3+/Psych 1.0) | 25 (Wii-Funkim-bside y otros) | ronda 55s los traduce | OK, pendiente de compilar |
+| for con límite no constante (GLSL ES lo prohíbe) | 17 (BarrelBlurEffect de 1VOIID/2SHAGGY/3EXTRA...) | GL de escritorio lo acepta | RIESGO solo en drivers estrictos; no tocar |
+| sin #pragma header | 2 (Hello2021 vcr*) | se agrega automáticamente | OK |
+Riesgo menor: el filtro de bloques "#ifdef GL_ES ... #endif" corta en el primer #endif (un #if anidado dentro del bloque dejaría código suelto). Sin casos detectados.
+
+7) SISTEMAS DE OTROS ENGINES QUE AYUDARÍAN (por impacto en los mods instalados)
+| Sistema | Engine | Mods que lo usan | Impacto | Riesgo/costo |
+| Capa de actores Kade/Voiid (tweenActorProperty 199, getActorX/Y, setActor*, getRenderedNote* ~20, sectionHit, onEventLoaded) | Kade / fork Voiid | voidmatt (14 canciones) | ALTO para voidmatt (hoy se juega sin modchart) | Grande; necesita fuente del engine Voiid o Kade 1.x |
+| Modcharts Leather (data/modcharts/*.lua) + character config Leather | Leather Engine | Fanchart Collection (179), Space breaker, Dustin, HeckinLeBork, Tabi, Bad Time, Zardy, Dead Choir, DDTO, Hotline024 | ALTO en cantidad (10 packs) pero son packs de assets sin canciones Psych | Muy grande; fuera de la prioridad Psych>V-Slice>Codename |
+| Aviso de evento/note type sin manejador (1 vez por nombre) | propio | todos | Diagnóstico para el usuario | Bajo |
+| Caché de noteType -> id/builtin | propio | voidmatt (19k notas "default") | Carga de charts un poco más rápida | Bajo |
+
+8) PENDIENTES NUEVOS (NO implementar hasta compilar las rondas 55s-57)
+- NoteType: "alt" (y revisar "gf", "gf note") no son nativos de Psych -> deberían ser nota normal.
+- Aviso único de eventos sin manejador (diagnóstico).
+- Caché noteType (micro).
+- Decisión usuario: capa Kade/Voiid (voidmatt) y Leather (10 packs).

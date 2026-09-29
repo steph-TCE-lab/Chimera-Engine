@@ -1,0 +1,212 @@
+==============================================================
+ESTADO DE IMPLEMENTACIÓN (actualizado por Claude, ronda 49, 2026-09-26)
+==============================================================
+IMPLEMENTADO (Fase 1, parte 1) — states/editors/ChartingState.hx:
+- FIX PREVIO NECESARIO: el grid dibujaba y colocaba notas SIEMPRE desde
+  t=0 sin importar la sección actual (en la sección N las notas nuevas
+  quedaban con tiempos de la sección 0; notas reales de secciones >= 3 no
+  se veían). Ahora el grid empieza en el inicio de la sección actual
+  (sectionStartStep/sectionStartMs, respeta lengthInSteps de cada sección).
+  El playhead avanza de sección siguiendo al audio.
+- Undo/redo: Ctrl+Z / Ctrl+Y (también Ctrl+Shift+Z). Snapshot completo
+  (JSON de secciones+eventos+mania+bpm+speed) antes de cada acción
+  destructiva, pila de 200. Cubre: colocar/borrar nota, sustain (una
+  entrada por arrastre), eventos (crear/borrar/editar), mustHitSection,
+  nueva sección, mania +/-, edición de campos (bpm, speed, note type...).
+  Cargar un chart vacía el historial.
+- Copiar/pegar sección: Ctrl+C / Ctrl+V (tiempos relativos, sin duplicar
+  notas ya existentes en la misma columna/tiempo).
+- Duplicar sección: Ctrl+D (inserta después y corre las secciones y
+  eventos siguientes).
+- Mirror de sección: Ctrl+M (espeja columnas dentro de cada lado).
+- Vaciar sección: Ctrl+DEL.
+- Atajos Ctrl+S / Ctrl+O / Ctrl+L (se mantienen G/O/L). Inicio/Fin: primera
+  / última sección. Con CTRL presionado las teclas sueltas (A/D/M/E...) no
+  se disparan.
+PENDIENTE DE FASE 1: selección múltiple rectangular, auto-guardado con
+versionado, paleta visual de note types, minimap.
+LIMITACIÓN: undo por snapshot completo (no diferencial); con charts
+enormes (>10k notas) cada snapshot pesa más, pero 200 entradas de texto
+son manejables.
+==============================================================
+
+==============================================================
+PGM28 ENGINE — PROPUESTA: CHARTINGSTATE 2.0
+==============================================================
+Estado: PROPUESTA (implementación parcial: ver bloque "ESTADO DE
+IMPLEMENTACIÓN" arriba). No asumir features de este archivo como
+existentes. Verificar ChartingState.hx real antes de tocar código.
+Autor: m28KING (diseño conceptual). Sesión 2026-09-26.
+Objetivo: convertir ChartingState en el editor de charts más
+avanzado de la escena FNF (referente vs Psych 1.0, Codename,
+V-Slice oficial).
+==============================================================
+
+--------------------------------------------------------------
+0. ESTADO ACTUAL (ya implementado en ChartingState.hx)
+--------------------------------------------------------------
+- Grid mouse completo (colocar, arrastrar sustain, click derecho).
+- Rueda del mouse para zoom vertical del editor.
+- Multikey dinámico vía MultikeyLayoutData.get(mania).spacingMult.
+- Panel meta con PsychUIBox real (Canción, Sección).
+- Columna de eventos dedicada con marcas + etiquetas.
+- EditorQuickPanel con preview de metadata al cargar.
+- Playhead sincronizado con audio del Inst (ahora sigue la sección).
+- Subdivisiones visuales al hacer zoom.
+- Editor de texto para nombre/BPM/speed/note types/eventos.
+- Snap Q/E (1 a 64). Navegación A/D, Inicio/Fin. mustHitSection M.
+- Soporte psych_v1 al cargar (convertAbsoluteSidesToRelative).
+- charts_export/ + load panel con todos los charts.
+- [ronda 49] Grid con offset real por sección.
+- [ronda 49] Undo/redo, copiar/pegar/duplicar/espejar/vaciar sección.
+
+--------------------------------------------------------------
+1. DIAGNÓSTICO — LO QUE FALTA PARA SER REFERENTE
+--------------------------------------------------------------
+- [HECHO r49] Undo/redo.
+- [PARCIAL r49] Copiar/pegar (de sección; falta selección múltiple).
+- Sin preview de gameplay en vivo (split-screen).
+- Sin waveform visual del audio.
+- Sin Chart Intelligence (análisis del chart).
+- Sin minimap de timeline.
+- Sin paleta visual de note types.
+- Sin pattern library.
+- Sin multi-dificultad sincronizada.
+- Sin playtest instantáneo desde el editor.
+- Sin auto-guardado con versionado.
+- Sin ghost notes del rival.
+
+--------------------------------------------------------------
+2. COMPARATIVA CON LA COMPETENCIA
+--------------------------------------------------------------
+Feature          | Psych 1.0 | Codename | V-Slice of. | CS 2.0 (prop.)
+-----------------|-----------|----------|-------------|---------------
+Grid mouse       | Parcial   | Sí       | Sí          | Sí
+Waveform         | Sí        | No       | Sí          | Sí + markers
+Preview live     | No        | No       | No          | SÍ (único)
+Chart Intel.     | No        | No       | No          | SÍ (único)
+Multi-diff sync  | No        | No       | Parcial     | Sí (overlay)
+Pattern library  | No        | No       | No          | SÍ (único)
+Undo/redo        | Limitado  | No       | Sí          | Sí (200) [HECHO]
+Playtest instant | Sí        | No       | Sí          | Sí
+Minimap          | No        | No       | Sí          | Sí
+
+--------------------------------------------------------------
+3. TRES PILARES DIFERENCIADORES
+--------------------------------------------------------------
+PILAR 1 — "WYSIWYP": preview de gameplay en vivo (split-screen).
+  Reutilizar PlayState en modo headless sincronizado con el playhead;
+  flag chartDirty reconstruye unspawnNotes al editar.
+PILAR 2 — "Chart Intelligence": análisis automático con issues
+  accionables (secciones vacías para el jugador, notas imposibles
+  < 50ms, BPM changes huérfanos, sustains que cruzan BPM changes, note
+  types desconocidos, eventos duplicados, patrones repetidos). Cada
+  issue {time, section, severity, message, jumpTo}; panel con filtros,
+  click-to-jump, export .txt.
+PILAR 3 — "Time as a Canvas": waveform real, beat markers, secciones
+  coloreadas por tipo, eventos como barras con duración, zoom fluido.
+  Waveform cacheada en charts_export/.cache/<song>.waveform.
+
+--------------------------------------------------------------
+4. LAYOUT PROPUESTO
+--------------------------------------------------------------
+Timeline central 60% · Preview live 25% · Paneles laterales 15%.
+BARRA SUPERIOR: nombre · BPM · Speed · Mania · estado guardado
+PANEL IZQ: meta + sección + herramientas + snap
+CENTRO: waveform + beat markers + grid multikey + playhead + eventos
+PANEL DER: preview live + Chart Intelligence + minimap
+BARRA INFERIOR: atajos contextuales + mensajes + FPS editor
+
+--------------------------------------------------------------
+5. MODOS DEL EDITOR
+--------------------------------------------------------------
+1 Edición de notas (default): paleta note types, selección
+  rectangular, Ctrl+C/V, Ctrl+D, Ctrl+M [Ctrl+C/V/D/M HECHOS r49 a
+  nivel sección].
+2 Edición de eventos: barras con duración, multi sub-eventos, dropdown.
+3 Playtest instantáneo: F5 desde playhead, F6 completo, ESC vuelve.
+4 Análisis (Chart Intelligence): lista, click-to-jump, filtros, export
+  charts_export/<song>_report.txt.
+5 Multi-dificultad (opcional): overlay easy/normal/hard, sync edit.
+
+--------------------------------------------------------------
+6. FEATURES ÚNICAS
+--------------------------------------------------------------
+6.1 Split-screen preview live. 6.2 Waveform + beat markers.
+6.3 Chart Intelligence. 6.4 Paleta de note types con preview
+(escaneo custom_notetypes/). 6.5 Pattern library
+(charts_export/patterns/<nombre>.json, Ctrl+P). 6.6 Minimap.
+6.7 Ghost notes del rival (alpha 0.2). 6.8 Auto-guardado con
+versionado (charts_export/.autosave/). 6.9 Import/Export de secciones.
+6.10 Undo/redo [HECHO r49: snapshot completo, pila 200].
+
+--------------------------------------------------------------
+7. ATAJOS Y ERGONOMÍA
+--------------------------------------------------------------
+Acción              | Actual (r49)   | Propuesto
+--------------------|----------------|----------
+Navegar sección     | A/D            | A/D
+Snap                | Q/E            | Q/E
+mustHitSection      | M              | M
+Note type de nota   | T              | T
+Guardar             | G / Ctrl+S     | Ctrl+S
+Abrir               | O / Ctrl+O     | Ctrl+O
+Cargar audio        | L / Ctrl+L     | Ctrl+L
+Play/pause          | Espacio        | Espacio
+Playtest sección    | —              | F5
+Playtest completo   | —              | F6
+Undo                | Ctrl+Z         | Ctrl+Z
+Redo                | Ctrl+Y         | Ctrl+Y
+Copiar selección    | Ctrl+C (secc.) | Ctrl+C
+Pegar               | Ctrl+V (secc.) | Ctrl+V
+Duplicar sección    | Ctrl+D         | Ctrl+D
+Mirror sección      | Ctrl+M         | Ctrl+M
+Vaciar sección      | Ctrl+DEL       | —
+Eliminar selección  | DEL            | DEL
+Ir inicio/fin       | Inicio/Fin     | Home/End
+Sig/ant nota        | —              | Tab/Shift+Tab
+Zoom tiempo         | Rueda          | Rueda
+Pan horizontal      | —              | Shift+Rueda
+Zoom horizontal     | —              | Ctrl+Rueda
+Selección rectang.  | —              | Click+arrastrar
+Toggle análisis     | —              | F7
+Toggle preview      | —              | F8
+
+--------------------------------------------------------------
+8. ARQUITECTURA DE DATOS
+--------------------------------------------------------------
+EditorState { curSection, curStep, snapDivision, editorRowH,
+  editorColW, selectedNotes, clipboard [HECHO: clipboardNotes],
+  undoStack/redoStack [HECHO], issues, previewEnabled, analysisEnabled,
+  patternLibrary }
+Chart data: SwagSong (no cambiar). Metadata del editor:
+charts_export/.meta/<song>.json. Cache preview: PlayState headless.
+
+--------------------------------------------------------------
+9. ROADMAP
+--------------------------------------------------------------
+FASE 1: [HECHO] undo/redo · [HECHO] copiar/pegar/duplicar/mirror de
+  sección · selección múltiple · auto-guardado · paleta note types ·
+  minimap.
+FASE 2: preview live · waveform · Chart Intelligence · ghost notes ·
+  playtest F5/F6.
+FASE 3: pattern library · multi-dificultad · import/export secciones ·
+  análisis exportable.
+FASE 4: EditorTheme · tutorial · documentación · tests de regresión.
+
+--------------------------------------------------------------
+10. RIESGOS: preview live (CPU/RAM -> lowQuality/toggle), waveform
+(cache + background), falsos positivos (severidad/silenciar), undo con
+charts grandes (snapshot diferencial futuro), multi-diff (opcional).
+
+--------------------------------------------------------------
+11. ORDEN: 1 undo/redo+copiar/pegar [HECHO] · 2 waveform · 3 Chart
+Intelligence · 4 preview live · 5 resto.
+NO HACER: portar el editor de Psych tal cual; features sin caso de uso.
+MANTENER: softcoding, EditorTheme, MultikeyLayoutData.
+
+--------------------------------------------------------------
+12. NOTAS PARA EL AUDITOR: leer ChartingState.hx real antes de tocar;
+no introducir features sin pedido explícito; al implementar, marcar
+aquí [HECHO].
+==============================================================

@@ -1,0 +1,88 @@
+CLAUDE CODE — DATOS Y COMANDOS (Chimera Engine)
+=================================================
+
+ABRIR
+-----
+PowerShell:
+  cd "C:\Users\m28KING\Desktop\Chimera Engine"
+  claude
+Si "claude" no se reconoce:
+  & "$env:USERPROFILE\.local\bin\claude.exe"
+Arreglar PATH (una vez, luego abrir PowerShell nueva):
+  [Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path","User") + ";$env:USERPROFILE\.local\bin", "User")
+Atajo: en el Explorador, dentro de la carpeta del engine, escribir "powershell" en la barra de direccion.
+
+Salir: /exit   (o Ctrl+C dos veces)
+Retomar la ultima sesion: claude --continue   (o /resume dentro)
+
+CLAUDE.md
+---------
+Esta en la raiz del engine. Claude lo lee solo al iniciar: reglas, versiones, mapa de archivos, pendientes.
+Mantenerlo al dia: "Actualiza la seccion 'Siguiente tarea' de CLAUDE.md con lo pendiente."
+Ver/editar memoria: /memory
+
+COMANDOS DENTRO DE CLAUDE CODE
+------------------------------
+/usage        consumo y limites (revisar seguido)
+/model        cambiar modelo. Sonnet = barato (tareas normales). Opus = caro (bugs dificiles)
+/clear        conversacion nueva (usar entre rondas: ahorra mucho)
+/compact      resumir conversacion larga sin perderla
+/resume       volver a una conversacion anterior
+/memory       ver/editar CLAUDE.md
+/permissions  permitir comandos sin que pregunte
+/config       ajustes
+/help         ayuda
+/exit         salir
+
+TECLAS
+------
+Shift+Tab     cambiar modo: normal / auto (aprueba solo lo seguro) / plan (propone antes de editar)
+Esc           detener lo que esta haciendo
+Esc Esc       volver a un mensaje anterior y corregirlo
+@archivo      adjuntar archivo o carpeta al mensaje (Tab autocompleta)
+!comando      ejecutar un comando de terminal directo (ej: !dir)
+Ctrl+C        cancelar / salir
+
+QUE PEDIR (plantillas)
+----------------------
+Empezar ronda:
+  Lee CLAUDE.md y haz la siguiente tarea.
+Despues de probar:
+  Probe. Mira _notas/TESTED.txt y el ultimo archivo en bin/windows/bin/crash/
+Crash concreto:
+  Crash al <accion> en <mod/cancion>. Log: @bin/windows/bin/crash/<archivo>.txt
+  Causa probable (~linea) y fix seguro.
+Error de compilacion (pegar el error):
+  Error al compilar: <pegar>. Arreglalo sin cambiar el estilo.
+Mod que no funciona:
+  Revisa el mod mods/<carpeta>, cancion <nombre>. Problema: <describir>. No modifiques el mod.
+Auditoria de compatibilidad:
+  Audita <funcion/API> vs Psych. Tabla | Funcion | Chimera | Psych | Accion |
+Buscar algo:
+  Donde se maneja <cosa> en source/?
+Rendimiento:
+  Revisa por que hay tirones en <cancion>. Log F10: @<archivo>
+Revertir:
+  Restaura el backup _notas/backup_fuentes/rNNN_antes.tgz
+Cerrar ronda:
+  Registra la ronda en _notas/faltantes_DGG.txt y actualiza CLAUDE.md con lo pendiente.
+
+AHORRAR SALDO
+-------------
+- Sonnet por defecto (/model). Opus solo si Sonnet no lo resuelve.
+- /clear al terminar cada ronda. El contexto vive en CLAUDE.md y faltantes_DGG.txt.
+- Una tarea por mensaje, concreta. Decir el archivo si ya se sabe.
+- Adjuntar logs con @ en vez de pegar textos enormes.
+- Modo plan (Shift+Tab) en cambios grandes: evita rehacer trabajo.
+- Revisar /usage.
+
+FLUJO DE TRABAJO
+----------------
+1. claude  ->  "Lee CLAUDE.md y haz la siguiente tarea."
+2. Claude hace backup, edita, registra en faltantes_DGG.txt.
+3. /exit (o otra ventana)  ->  lime test windows
+4. Probar, anotar en TESTED.txt.
+5. claude --continue  ->  "Probe, mira TESTED.txt y crash/"
+6. Al cerrar ronda: /clear.
+
+Docs: https://code.claude.com/docs/en/setup.md

@@ -1,0 +1,24 @@
+{
+    "keyboard": [
+        [["SPACE", "UP"]],
+        [["A", "LEFT"], ["D", "RIGHT"]],
+        [["A", "LEFT"], ["SPACE", "UP"], ["D", "RIGHT"]],
+        [["A", "LEFT"], ["S", "DOWN"], ["W", "UP"], ["D", "RIGHT"]],
+        [["D", ""], ["F", ""], ["J", ""], ["K", ""], ["L", ""]],
+        [["S", ""], ["D", ""], ["F", ""], ["J", "LEFT"], ["K", "DOWN"], ["L", "RIGHT"]],
+        [["S", ""], ["D", ""], ["F", ""], ["SPACE", ""], ["J", "LEFT"], ["K", "DOWN"], ["L", "RIGHT"]],
+        [["A", ""], ["S", ""], ["D", ""], ["F", ""], ["H", ""], ["J", ""], ["K", ""], ["L", ""]],
+        [["A", ""], ["S", ""], ["D", ""], ["F", ""], ["SPACE", ""], ["H", ""], ["J", ""], ["K", ""], ["L", ""]]
+    ],
+    "gamepad": [
+        [["A", ""]],
+        [["DPAD_LEFT", ""], ["DPAD_RIGHT", ""]],
+        [["DPAD_LEFT", ""], ["DPAD_UP", ""], ["DPAD_RIGHT", ""]],
+        [["DPAD_LEFT", ""], ["DPAD_DOWN", ""], ["DPAD_UP", ""], ["DPAD_RIGHT", ""]],
+        [["A", ""], ["B", ""], ["X", ""], ["Y", ""], ["LEFT_SHOULDER", ""]],
+        [["DPAD_LEFT", ""], ["DPAD_UP", ""], ["DPAD_RIGHT", ""], ["X", ""], ["A", ""], ["B", ""]],
+        [["DPAD_LEFT", ""], ["DPAD_UP", ""], ["DPAD_RIGHT", ""], ["RIGHT_SHOULDER", ""], ["X", ""], ["A", ""], ["B", ""]],
+        [["DPAD_LEFT", ""], ["DPAD_DOWN", ""], ["DPAD_UP", ""], ["DPAD_RIGHT", ""], ["X", ""], ["A", ""], ["Y", ""], ["B", ""]],
+        [["DPAD_LEFT", ""], ["DPAD_DOWN", ""], ["DPAD_UP", ""], ["DPAD_RIGHT", ""], ["RIGHT_SHOULDER", ""], ["X", ""], ["A", ""], ["Y", ""], ["B", ""]]
+    ]
+}

@@ -1,0 +1,39 @@
+INFORMACIÓN COMPLETA SOBRE WII FUNKIN' B SIDES
+
+"Wii Funkin' B Sides" es un mod de Friday Night Funkin' (FNF) que funciona sobre motores de código abierto creados por la comunidad, no como un juego nativo de Wii. Aquí tienes el desglose técnico completo:
+
+--------------------------------------------------
+MOTOR GRÁFICO
+--------------------------------------------------
+El mod funciona sobre motores comunitarios de FNF, principalmente dos:
+
+- Kade Engine: Es la base de la versión más conocida de "Wii Funkin'". Se caracteriza por mejorar el sistema de inputs (detección de teclas), haciéndolo más preciso y con menos retraso, algo crucial para los niveles de alta dificultad de este mod.
+
+- Psych Engine: Otra versión del mod (como "Wiik 4") está construida sobre este motor. Es una alternativa popular que ofrece una arquitectura más flexible para scripts y eventos personalizados.
+
+Ambos motores, a su vez, se ejecutan sobre el framework original de FNF, que es OpenFL (basado en Haxe), lo que permite compilar el juego para múltiples plataformas.
+
+--------------------------------------------------
+SHADERS (SOMBREADORES)
+--------------------------------------------------
+No se han encontrado detalles sobre shaders personalizados escritos específicamente para "Wii Funkin' B Sides". La información disponible indica que los shaders que utiliza son los estándar y dinámicos que ya incorporan los motores Kade y Psych.
+
+- Funcionalidad: Estos motores permiten cargar shaders en tiempo de ejecución para modificar la apariencia de sprites, cámaras o la interfaz, utilizando GLSL (OpenGL Shading Language).
+
+- Efectos visuales: El mod se beneficia de las capacidades de renderizado de los motores para aplicar efectos como shading en los sprites, aunque no se especifica que use un shader único y complejo.
+
+--------------------------------------------------
+SISTEMA Y PLATAFORMAS
+--------------------------------------------------
+Aunque el nombre del mod hace referencia a la consola Wii, no es un juego que se ejecute de forma nativa en el hardware de Nintendo Wii. Se distribuye como una aplicación independiente para PC.
+
+- Sistemas operativos oficiales: Las versiones principales de "Wii Funkin' B Sides" están diseñadas para Windows, macOS y Linux.
+
+- Requisitos: Al ser un mod de FNF, sus requisitos son bastante accesibles. Existen ports web del mod que permiten jugarlo directamente en el navegador, lo que lo hace compatible con ordenadores de bajos recursos, Chromebooks e incluso algunos dispositivos móviles.
+
+- Sobre la Wii original: Para ejecutar contenido de FNF en una Wii real, sería necesario un entorno homebrew. Existe un framework llamado wiilove que permite crear juegos 2D para Wii usando Lua, pero no hay constancia de que este mod en particular haya sido porteado a dicho sistema.
+
+--------------------------------------------------
+RESUMEN
+--------------------------------------------------
+En resumen, "Wii Funkin' B Sides" es un mod de PC para FNF que utiliza motores como Kade o Psych, se apoya en los shaders estándar de dichos motores (basados en GLSL) y está diseñado para funcionar en Windows, macOS y Linux, con ports web disponibles.

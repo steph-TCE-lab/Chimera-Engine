@@ -1,0 +1,255 @@
+{
+	"version": "1.0.0",
+	"noteDirections": ["Left","Down","Up","Right","Space","AltLeft","AltDown","AltUp","AltRight"],
+	"noteColorsRGB": ["0xFFC34B9A","0xFF00FFFF","0xFF12FB06","0xFFF9393F","0xFFcccccc","0xFFf4f400","0xFF823cff","0xFFe40000","0xFF0033ff"],
+	"noteAnimations": [
+		{ "prefix": "noteLeft0" },
+		{ "prefix": "noteDown0" },
+		{ "prefix": "noteUp0" },
+		{ "prefix": "noteRight0" },
+		{ "prefix": "noteSpace0" },
+		{ "prefix": "noteAltLeft0" },
+		{ "prefix": "noteAltDown0" },
+		{ "prefix": "noteAltUp0" },
+		{ "prefix": "noteAltRight0" }
+	],
+	"strumStaticAnimations": [
+		{ "prefix": "staticLeft0" },
+		{ "prefix": "staticDown0" },
+		{ "prefix": "staticUp0" },
+		{ "prefix": "staticRight0" },
+		{ "prefix": "staticSpace0" },
+		{ "prefix": "staticLeft0" },
+		{ "prefix": "staticDown0" },
+		{ "prefix": "staticUp0" },
+		{ "prefix": "staticRight0" }
+	],
+	"strumPressAnimations": [
+		{ "prefix": "pressLeft0" },
+		{ "prefix": "pressDown0" },
+		{ "prefix": "pressUp0" },
+		{ "prefix": "pressRight0" },
+		{ "prefix": "pressSpace0" },
+		{ "prefix": "pressAltLeft0" },
+		{ "prefix": "pressAltDown0" },
+		{ "prefix": "pressAltUp0" },
+		{ "prefix": "pressAltRight0" }
+	],
+	"strumConfirmAnimations": [
+		{ "prefix": "confirmLeft0" },
+		{ "prefix": "confirmDown0" },
+		{ "prefix": "confirmUp0" },
+		{ "prefix": "confirmRight0" },
+		{ "prefix": "confirmSpace0" },
+		{ "prefix": "confirmAltLeft0" },
+		{ "prefix": "confirmAltDown0" },
+		{ "prefix": "confirmAltUp0" },
+		{ "prefix": "confirmAltRight0" }
+	],
+	"strumConfirmHoldAnimations": [
+		{ "prefix": "confirmLeft0" },
+		{ "prefix": "confirmDown0" },
+		{ "prefix": "confirmUp0" },
+		{ "prefix": "confirmRight0" },
+		{ "prefix": "confirmSpace0" },
+		{ "prefix": "confirmAltLeft0" },
+		{ "prefix": "confirmAltDown0" },
+		{ "prefix": "confirmAltUp0" },
+		{ "prefix": "confirmAltRight0" }
+	],
+	"keyCountData": [
+		{
+			"noteDirectionIndexes": [4],
+			"singDirectionIndexes": [2],
+			"noteScale": 1,
+			"noteSpacing": 1,
+			"noteXOffset": 30,
+			"strumlineOffsets": [21,28],
+			"holdNoteOffsets": [0,0],
+			"holdCoverOffsets": [0,0],
+			"splashOffsets": [0,0]
+		},
+		{
+			"noteDirectionIndexes": [0,3],
+			"singDirectionIndexes": [0,3],
+			"noteScale": 1,
+			"noteSpacing": 1,
+			"noteXOffset": 30,
+			"strumlineOffsets": [23,29],
+			"holdNoteOffsets": [0,0],
+			"holdCoverOffsets": [0,0],
+			"splashOffsets": [0,0]
+		},
+		{
+			"noteDirectionIndexes": [0,4,3],
+			"singDirectionIndexes": [0,2,3],
+			"noteScale": 1,
+			"noteSpacing": 1,
+			"noteXOffset": 20,
+			"strumlineOffsets": [22,27],
+			"holdNoteOffsets": [0,0],
+			"holdCoverOffsets": [0,0],
+			"splashOffsets": [0,0]
+		},
+		{
+			"noteDirectionIndexes": [0,1,2,3],
+			"singDirectionIndexes": [0,1,2,3],
+			"noteScale": 1,
+			"noteSpacing": 1,
+			"noteXOffset": 0,
+			"strumlineOffsets": [22,29],
+			"holdNoteOffsets": [3,0],
+			"holdCoverOffsets": [-2,3],
+			"splashOffsets": [0,0]
+		},
+		{
+			"noteDirectionIndexes": [0,1,4,2,3],
+			"singDirectionIndexes": [0,1,2,2,3],
+			"noteScale": 0.95,
+			"noteSpacing": 0.9,
+			"noteXOffset": 0,
+			"strumlineOffsets": [26,28],
+			"holdNoteOffsets": [2,0],
+			"holdCoverOffsets": [0,5],
+			"splashOffsets": [0,0]
+		},
+		{
+			"noteDirectionIndexes": [0,2,3,5,1,8],
+			"singDirectionIndexes": [0,2,3,0,1,3],
+			"noteScale": 0.85,
+			"noteSpacing": 0.75,
+			"noteXOffset": -10,
+			"strumlineOffsets": [31,29],
+			"holdNoteOffsets": [1,4],
+			"holdCoverOffsets": [0,20],
+			"splashOffsets": [-15,-32]
+		},
+		{
+			"noteDirectionIndexes": [0,2,3,4,5,1,8],
+			"singDirectionIndexes": [0,2,3,2,0,1,3],
+			"noteScale": 0.8,
+			"noteSpacing": 0.7,
+			"noteXOffset": -20,
+			"strumlineOffsets": [33,28],
+			"holdNoteOffsets": [2,7],
+			"holdCoverOffsets": [0,28],
+			"splashOffsets": [-16,-45]
+		},
+		{
+			"noteDirectionIndexes": [0,1,2,3,5,6,7,8],
+			"singDirectionIndexes": [0,1,2,3,0,1,2,3],
+			"noteScale": 0.75,
+			"noteSpacing": 0.65,
+			"noteXOffset": -30,
+			"strumlineOffsets": [37,29],
+			"holdNoteOffsets": [2,8],
+			"holdCoverOffsets": [2,40],
+			"splashOffsets": [-20,-48]
+		},
+		{
+			"noteDirectionIndexes": [0,1,2,3,4,5,6,7,8],
+			"singDirectionIndexes": [0,1,2,3,2,0,1,2,3],
+			"noteScale": 0.65,
+			"noteSpacing": 0.56,
+			"noteXOffset": -30,
+			"strumlineOffsets": [43,28],
+			"holdNoteOffsets": [2,17],
+			"holdCoverOffsets": [5,56],
+			"splashOffsets": [-29,-85]
+		}
+	],
+	"splashData": [
+		[
+			{"prefix":"note impact 1 purple0"},
+			{"prefix":"note impact 2 purple0"}
+		],
+		[
+			{"prefix":"note impact 1  blue0"},
+			{"prefix":"note impact 2 blue0"}
+		],
+		[
+			{"prefix":"note impact 1 green0"},
+			{"prefix":"note impact 2 green0"}
+		],
+		[
+			{"prefix":"note impact 1 red0"},
+			{"prefix":"note impact 2 red0"}
+		],
+		[
+			{"prefix":"note impact 1 white0"},
+			{"prefix":"note impact 2 white0"}
+		],
+		[
+			{"prefix":"note impact 1 yellow0"},
+			{"prefix":"note impact 2 yellow0"}
+		],
+		[
+			{"prefix":"note impact 1 violet0"},
+			{"prefix":"note impact 2 violet0"}
+		],
+		[
+			{"prefix":"note impact 1 darkred0"},
+			{"prefix":"note impact 2 darkred0"}
+		],
+		[
+			{"prefix":"note impact 1 darkblue0"},
+			{"prefix":"note impact 2 darkblue0"}
+		]
+	],
+	"holdCoverData": [
+		{
+			"assetPath": "shared:holdCoverPurple",
+			"start": {"prefix":"holdCoverStartPurple"},
+			"hold": {"prefix":"holdCoverPurple"},
+			"end": {"prefix":"holdCoverEndPurple"}
+		},
+		{
+			"assetPath": "shared:holdCoverBlue",
+			"start": {"prefix":"holdCoverStartBlue"},
+			"hold": {"prefix":"holdCoverBlue"},
+			"end": {"prefix":"holdCoverEndBlue"}
+		},
+		{
+			"assetPath": "shared:holdCoverGreen",
+			"start": {"prefix":"holdCoverStartGreen"},
+			"hold": {"prefix":"holdCoverGreen"},
+			"end": {"prefix":"holdCoverEndGreen"}
+		},
+		{
+			"assetPath": "shared:holdCoverRed",
+			"start": {"prefix":"holdCoverStartRed"},
+			"hold": {"prefix":"holdCoverRed"},
+			"end": {"prefix":"holdCoverEndRed"}
+		},
+		{
+			"assetPath": "shared:holdCoverWhite",
+			"start": {"prefix":"holdCoverStartWhite"},
+			"hold": {"prefix":"holdCoverWhite"},
+			"end": {"prefix":"holdCoverEndWhite"}
+		},
+		{
+			"assetPath": "shared:holdCoverYellow",
+			"start": {"prefix":"holdCoverStartYellow"},
+			"hold": {"prefix":"holdCoverYellow"},
+			"end": {"prefix":"holdCoverEndYellow"}
+		},
+		{
+			"assetPath": "shared:holdCoverViolet",
+			"start": {"prefix":"holdCoverStartViolet"},
+			"hold": {"prefix":"holdCoverViolet"},
+			"end": {"prefix":"holdCoverEndViolet"}
+		},
+		{
+			"assetPath": "shared:holdCoverDarkred",
+			"start": {"prefix":"holdCoverStartDarkred"},
+			"hold": {"prefix":"holdCoverDarkred"},
+			"end": {"prefix":"holdCoverEndDarkred"}
+		},
+		{
+			"assetPath": "shared:holdCoverDarkblue",
+			"start": {"prefix":"holdCoverStartDarkblue"},
+			"hold": {"prefix":"holdCoverDarkblue"},
+			"end": {"prefix":"holdCoverEndDarkblue"}
+		}
+	]
+}

@@ -1,0 +1,65 @@
+==============================================================
+PGM28 — MODS NUEVOS (INTERNET) RECOMENDADOS PARA TESTEAR (ronda 58b, investigación 2026-09-26)
+Datos tomados de la API v11 de GameBanana (apiv11/Mod/<id>/ProfilePage). Solo mod folders (no ejecutables).
+Instalar en bin/windows/bin/mods/<carpeta>. .rar -> extraer a mano (la tienda de PGM28 solo abre .zip).
+Probar DESPUÉS de compilar/probar las rondas 55s-57+56b (regla vigente).
+==============================================================
+
+| Prioridad | Mod (GameBanana id) | Engine | Archivo | Qué cubre que HOY no tenemos instalado | Rondas que valida |
+| 1 | (Almost) Accurate WeekEnd 1 Psych Port + BF Mixes (528413) | Psych 0.7.3 y 1.0.x (2 zips) | weekend1_psych_port.zip 84 MB (0.7.3) / weekend1_psych10_fix 52 MB (1.0.x) | Week oficial con cutscenes, logros custom, menú de opciones custom, canciones desbloqueables en freeplay. Probar AMBAS versiones = comparación 0.7.3 vs 1.0 | 55i/55n (menús/states custom), 57 (historia), videos, achievements (no implementado -> ver qué falla) |
+| 2 | Playtime [2026] V-Slice (663842) | V-Slice (base game mod folder) | playtime_2026_065d7.zip 34.9 MB | Primer mod V-Slice real: chart + metadata separados | 55o (conversor V-Slice, niveles) |
+| 3 | FNF Tricky in Psych Engine port (618240) | Psych | tricky_03_big.zip 337 MB (v0.3) | Note types custom, story mode, normal/hard, menú de personaje | note types, 57 (historia), 56 (dificultades) |
+| 4 | Vs. Nonsense Duology Psych Port (616313) | Psych 1.0.4 (pide P-Slice 3.2.1+) | nonsensica_week_psych_engine_816de.zip 57.5 MB (versión chica) | Lua con mecánicas, eventos de cinemática, sistema de accuracy propio. OJO: depende de P-Slice -> sirve para ver qué API de P-Slice falta | API 1.0.4, eventos |
+| 5 | FNF CFMOT Psych 1.0.4 Port (655557) | Psych 1.0.4 | cfmot_104_mf.zip 212 MB | Mod completo 1.0.4 con mecánicas (el autor avisa que algunos menús no son compatibles con 1.0) | API 1.0.4, HScript Iris |
+| 6 | Shaders Pack V-slice for PsychEngine (604869) | Psych 0.7.3 / 1.0+ / P-Slice | shaders_vanilla_pack_update_events_7c966.zip 1.6 MB | Shaders del juego oficial (drop shadow, etc.) + eventos custom de shaders. Liviano | 55s/55x/55y (shaders), eventos custom |
+| 7 | Playtime (2026) Codename Fan-Chart (675049) | Codename 1.0.1 | playtime_2026_final_.rar 26.4 MB (extraer a mano) | Primer mod Codename real | 55p (stage XML, scripts Codename) |
+| 8 | VS Tord Psych 0.7.3 Mod Folder (537315) | Psych 0.7.3 | tord_mod_folder_073_port_1a1ea.zip 23.6 MB | Mod chico 0.7.3 con story mode y secuencias animadas: prueba rápida de regresión | general |
+
+ESTADO 2026-09-27: INSTALADOS por el usuario -> #1 WeekEnd 1, #2 Playtime 2026 (V-Slice), #5 cfmot, #7 Playtime (2026) (Codename), #8 Tord. Pendientes de instalar: #3 Tricky, #4 Nonsense, #6 Shaders Pack.
+
+DESCARTADOS:
+- Friday Night Funkin Shaders Psych Engine (694107): es un EJECUTABLE (Psych 0.6.3 compilado), no mod folder.
+- FNF: POLISHED (616515): V-Slice pero reemplaza personajes base (necesita assets del juego base 0.8.4), 229 MB; poco valor extra frente a Playtime.
+- FNF Charts For Codename Engine (564701): demo de 4.6 MB con licencia restrictiva; solo si Playtime Codename no alcanza.
+
+QUÉ REPORTAR AL PROBAR: consola (errores Lua/HScript, "no resuelto", "sin manejador"), crash/*.txt, F10 si baja el FPS.
+
+Fuentes:
+https://gamebanana.com/mods/528413  https://gamebanana.com/mods/663842  https://gamebanana.com/mods/618240
+https://gamebanana.com/mods/616313  https://gamebanana.com/mods/655557  https://gamebanana.com/mods/604869
+https://gamebanana.com/mods/675049  https://gamebanana.com/mods/537315  https://gamebanana.com/mods/694107
+https://gamebanana.com/mods/616515  https://gamebanana.com/mods/564701
+
+==============================================================
+AMPLIACIÓN 2026-09-27 (pedido usuario) — PARES A/B V-SLICE / CODENAME / PSYCH (ronda 63, sin descargar)
+Datos de la API v11 de GameBanana (apiv11/Mod/<id>/ProfilePage). La API de búsqueda está bloqueada por el proxy: los mods
+se encontraron con búsqueda web. Criterio: MISMO mod en 2 engines = se compara el comportamiento contra el original.
+==============================================================
+NOTA: "Tutorial-P-MIX" y "4tankmanerect" (instalados) son canciones de V-Slice PORTADAS a Psych (formato Psych: characters/,
+stages/, weeks/): validan contenido V-Slice, no el conversor. Tutorial-P-MIX = GameBanana 545081, que TAMBIÉN trae la versión
+V-Slice nativa -> el par A/B de menor costo.
+
+| Prioridad | Mod (id) | Engine | Archivo | Par A/B / qué valida |
+| 1 | Tutorial (Pico Mix) [V-Slice & Psych] (545081) | V-Slice 0.8.3 + Psych | tutorial_pico_mix.zip 6.3 MB (V-Slice) / ..._psych_engine_edition.rar 7.2 MB (ya instalado) | Mismo contenido en los 2 formatos: conversor de chart/metadata, variación, audio (bug de id de canción de ronda 61), FocusCamera/ZoomCamera. Instalar en carpeta aparte (ej. "tutorial-pmix-vslice") |
+| 2 | Playtime [2026] V-Slice (663842) | V-Slice | playtime_2026_065d7.zip 33.2 MB | Ya anotado (prioridad 2 de ronda 58b). Par con #3 |
+| 3 | Playtime (2026) Codename Fan-Chart (675049) | Codename 1.0.1 | playtime_2026_final_.rar 26.4 MB | Ya anotado. MISMA canción que #2 -> compara V-Slice vs Codename |
+| 4 | Titular (V6, erect + pico mix) (649049) | V-Slice | henry-stickmin-titular_e3460.zip 34.4 MB | Variaciones erect/pico con metadata-<var> + sprites custom: bug de variación de ronda 61 (Inst-erect), personajes V-Slice |
+| 5 | TRIFFLE - Codename Engine Port (557822) | Codename | triffle.zip 24 MB | Mod completo Codename (menú, stages, varias canciones) |
+| 6 | Soft V1 (Codename Engine Port) (620605) | Codename | soft_v1_cne__f5bfb.zip 38.5 MB (v0.1.1) | Port a Codename de un mod conocido de Psych: comparar con el original |
+| 7 | Nyaw Codename Engine Port (640336) | Codename | nyaw_cne_port_77894.zip 46.4 MB | Codename, scripts de menú |
+| 8 | Stranger Danger Codename Engine Port (577181) | Codename | stranger_danger.zip 37.9 MB | Codename con cutscene (videos) |
+
+DESCARTADOS / CON RESERVA:
+- Wii funkin' Codename Engine Port (566953): par ideal con Wii-Funkim-bside (instalado, Psych), pero el zip de GameBanana (0.19 MB)
+  solo redirige a MediaFire -> descarga manual del usuario, fuera de GameBanana.
+- High (Pico MIX) V-Slice Port (662770, 63 MB): pide P-Slice + assets del juego base.
+- FNF!Mania Codename (517207, 159.5 MB): grande; el autor avisa que el Game Over no funciona ni en Codename.
+- Pico Retake (545667): solo un personaje, marcado obsoleto.
+- VS. Kapi V-Slice Port (654379): retenido por GameBanana (copyright).
+RIESGO GENERAL V-SLICE: muchos mods V-Slice usan personajes/stages del juego base (pico-playable, mainStage, etc.) que PGM28
+no trae en formato V-Slice -> un fallo de personaje puede ser un asset base faltante, no un bug del conversor. Anotar cuál.
+
+Fuentes: https://gamebanana.com/mods/545081 https://gamebanana.com/mods/649049 https://gamebanana.com/mods/557822
+https://gamebanana.com/mods/620605 https://gamebanana.com/mods/640336 https://gamebanana.com/mods/577181
+https://gamebanana.com/mods/566953 https://gamebanana.com/mods/662770 https://gamebanana.com/mods/517207
+https://gamebanana.com/mods/545667 https://gamebanana.com/mods/654379

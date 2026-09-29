@@ -1,0 +1,263 @@
+Windows PowerShell
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+PS C:\Users\m28KING\Desktop\Chimera Engine> lime test windows
+C:/HaxeToolkit/haxe/lib/flxanimate/4,0,0/flxanimate/FlxAnimate.hx:657: characters 5-60 : Warning : (WDeprecated) subtractPoint is deprecated, use subtract(point), instead
+C:/HaxeToolkit/haxe/lib/flxanimate/4,0,0/flxanimate/FlxAnimate.hx:672: characters 6-29 : Warning : (WDeprecated) addPoint is deprecated, use add(point), instead
+C:/HaxeToolkit/haxe/lib/flxanimate/4,0,0/flxanimate/FlxAnimate.hx:738: characters 3-37 : Warning : (WDeprecated) copyFromFlash is deprecated, use copyFrom, instead
+source/chimera/scripts/PsychShims.hx:73: characters 35-59 : Warning : (WDeprecated) finishCallback is deprecated, use onFinish.add
+source/chimera/scripts/PsychShims.hx:73: characters 69-93 : Warning : (WDeprecated) finishCallback is deprecated, use onFinish.add
+Creating C:/Users/m28KING/Desktop/Chimera Engine/bin/windows/obj/obj/msvc1964-nc/__pch/haxe/hxcpp.pch...
+hxcpp.cpp
+
+Compiling group: haxe
+cl.exe -Iinclude -IC:/HaxeToolkit/haxe/lib/hxdiscord_rpc/1,3,0/project/discord-rpc/include -IC:/HaxeToolkit/haxe/lib/hxCodec/3,0,2/project/vlc/include -I C:/HaxeToolkit/haxe/lib/linc_luajit/0,0,7/linc/ -nologo /WX- /fp:precise -DHX_WINDOWS -GR -O2(optim-std) -Zi(debug) -FdC:\Users\m28KING\Desktop\Chimera Engine\bin\windows\obj\obj/msvc1964-nc/vc.pdb(debug) -Od(debug) -O2(release) -Os(optim-size) -FS -Oy- -c -EHs -GS- -IC:/HaxeToolkit/haxe/lib/hxcpp/4,3,2/include -DHXCPP_M64 -DHXCPP_VISIT_ALLOCS(haxe) -DHXCPP_CHECK_POINTER(haxe) -DHXCPP_STACK_TRACE(haxe) -DHX_SMART_STRINGS(haxe) -DHXCPP_API_LEVEL=430(haxe) -D_CRT_SECURE_NO_DEPRECATE -D_ALLOW_MSC_VER_MISMATCH -D_ALLOW_ITERATOR_DEBUG_LEVEL_MISMATCH -DHX_WIN_MAIN(main) -wd4996 ... tags=[haxe,static]
+ - src/lime/utils/AssetCache.cpp  [haxe,release]
+ - src/chimera/states/PlayState.cpp
+ - src/__boot__.cpp
+ - src/chimera/backend/EventSystem.cpp
+ - src/chimera/codename/VCModchart.cpp
+ - src/chimera/scripts/HScriptManager.cpp
+ - src/chimera/scripts/CustomInterp.cpp
+ - src/chimera/scripts/PsychWeekData.cpp
+ - src/chimera/substates/CustomSubstate.cpp
+ - src/chimera/codename/CnScriptPack.cpp
+ - src/chimera/backend/modchart/ModManager.cpp
+ - src/chimera/states/ResultsState.cpp
+ - src/chimera/codename/CnPlayState.cpp
+ - src/chimera/scripts/PsychHudGroupProxy.cpp
+ - src/chimera/objects/StrumNote.cpp
+ - src/chimera/substates/GameOverSubState.cpp
+ - src/chimera/states/StoryMenuState.cpp
+ - src/chimera/backend/Paths.cpp
+ - src/chimera/backend/EffectGuard.cpp
+ - src/chimera/substates/PauseSubState.cpp
+ - src/chimera/codename/CnFreeplayHost.cpp
+ - src/chimera/backend/StageData.cpp
+ - src/chimera/codename/CnNoteGroup.cpp
+ - src/chimera/backend/ParticleManager.cpp
+ - src/chimera/codename/CnGame.cpp
+ - src/chimera/scripts/FixRHC.cpp
+ - src/chimera/states/OptionsState.cpp
+ - src/chimera/states/LoadingState.cpp
+ - src/chimera/states/FreeplayState.cpp
+ - src/chimera/scripts/HScript.cpp
+ - src/chimera/scripts/SwordEchoNoteType.cpp
+ - src/chimera/scripts/PsychDifficulty.cpp
+ - src/chimera/scripts/PunchEchoNoteType.cpp
+ - src/chimera/backend/NoteType.cpp
+ - src/chimera/codename/CnOptions.cpp
+Link: ApplicationMain.exe
+   Creando biblioteca ApplicationMain.lib y objeto ApplicationMain.exp
+source/chimera/backend/AudioManager.hx:34: [AudioManager] Inicializado con control de volumen.
+source/chimera/backend/Mods.hx:326: [Mods] "Voiid Chronicles": 8 librer├¡as content/ (Codename)
+source/chimera/backend/WeekData.hx:259: [WeekData] Codename: 8 canciones de "Voiid Chronicles/content/V1 Content" (mod Voiid Chronicles)
+source/chimera/backend/WeekData.hx:259: [WeekData] Codename: 4 canciones de "Voiid Chronicles/content/FG Content" (mod Voiid Chronicles)
+source/chimera/backend/WeekData.hx:259: [WeekData] Codename: 8 canciones de "Voiid Chronicles/content/V2 Content" (mod Voiid Chronicles)
+source/chimera/backend/WeekData.hx:259: [WeekData] Codename: 11 canciones de "Voiid Chronicles/content/Collabs" (mod Voiid Chronicles)
+source/chimera/backend/WeekData.hx:259: [WeekData] Codename: 12 canciones de "Voiid Chronicles/content/V2.5 Content" (mod Voiid Chronicles)
+source/chimera/backend/WeekData.hx:259: [WeekData] Codename: 9 canciones de "Voiid Chronicles/content/V3 Content" (mod Voiid Chronicles)
+source/chimera/backend/WeekData.hx:259: [WeekData] Codename: 30 canciones de "Voiid Chronicles/content/Extras" (mod Voiid Chronicles)
+source/chimera/backend/WeekData.hx:259: [WeekData] Codename: 15 canciones de "Voiid Chronicles/content/VIP Remixes" (mod Voiid Chronicles)
+source/chimera/backend/WeekData.hx:259: [WeekData] Codename: 8 canciones de "Voiid Chronicles/content/V1 Content" (mod Voiid Chronicles)
+source/chimera/backend/WeekData.hx:259: [WeekData] Codename: 4 canciones de "Voiid Chronicles/content/FG Content" (mod Voiid Chronicles)
+source/chimera/backend/WeekData.hx:259: [WeekData] Codename: 8 canciones de "Voiid Chronicles/content/V2 Content" (mod Voiid Chronicles)
+source/chimera/backend/WeekData.hx:259: [WeekData] Codename: 11 canciones de "Voiid Chronicles/content/Collabs" (mod Voiid Chronicles)
+source/chimera/backend/WeekData.hx:259: [WeekData] Codename: 12 canciones de "Voiid Chronicles/content/V2.5 Content" (mod Voiid Chronicles)
+source/chimera/backend/WeekData.hx:259: [WeekData] Codename: 9 canciones de "Voiid Chronicles/content/V3 Content" (mod Voiid Chronicles)
+source/chimera/backend/WeekData.hx:259: [WeekData] Codename: 30 canciones de "Voiid Chronicles/content/Extras" (mod Voiid Chronicles)
+source/chimera/backend/WeekData.hx:259: [WeekData] Codename: 15 canciones de "Voiid Chronicles/content/VIP Remixes" (mod Voiid Chronicles)
+source/chimera/backend/Song.hx:595: [Song] "boxing-match": mixedRatio=40% pero overallMax<=7 -> 4K relativo (como Psych). Si el chart es realmente de columnas compartidas, declarar "sharedColumnFormat": true en el JSON.
+source/chimera/backend/ModContext.hx:33: [ModContext] Mod activo fijado a: Wii-Funkim-bside
+source/chimera/states/LoadingState.hx:738: [LoadingState] events.json cargado desde mods/Wii-Funkim-bside/data/boxing-match/events.json
+source/chimera/states/LoadingState.hx:643: [LoadingState] JSON le├¡do: 569 evento(s), 0 cambio(s) de BPM
+source/chimera/scripts/HScriptManager.hx:656: [HScriptManager] Script cargado: song_boxing_match_shaders <- mods/Wii-Funkim-bside/data/boxing-match/Shaders.lua (callOnCreate=false, estado real actual: chimera.states.LoadingState)
+source/chimera/states/LoadingState.hx:870: [LoadingState] Script cargado: song_boxing_match_shaders  (mods/Wii-Funkim-bside/data/boxing-match/Shaders.lua)
+source/chimera/states/LoadingState.hx:881: [LoadingState] 1 script(s) de canci├│n cargados.
+source/chimera/scripts/HScriptManager.hx:656: [HScriptManager] Script cargado: stage_boxingring <- mods/Wii-Funkim-bside/stages/boxingring.lua (callOnCreate=false, estado real actual: chimera.states.LoadingState)
+source/chimera/scripts/HScriptManager.hx:656: [HScriptManager] Script cargado: mod_camzooming <- mods/Wii-Funkim-bside/scripts/camzooming.lua (callOnCreate=false, estado real actual: chimera.states.LoadingState)
+source/chimera/scripts/HScriptManager.hx:656: [HScriptManager] Script cargado: mod_count <- mods/Wii-Funkim-bside/scripts/Count.hx (callOnCreate=false, estado real actual: chimera.states.LoadingState)
+source/chimera/scripts/HScriptManager.hx:656: [HScriptManager] Script cargado: mod_hud <- mods/Wii-Funkim-bside/scripts/HUD.lua (callOnCreate=false, estado real actual: chimera.states.LoadingState)
+source/chimera/scripts/HScriptManager.hx:656: [HScriptManager] Script cargado: mod_icons <- mods/Wii-Funkim-bside/scripts/Icons.lua (callOnCreate=false, estado real actual: chimera.states.LoadingState)
+source/chimera/scripts/HScriptManager.hx:656: [HScriptManager] Script cargado: mod_judgements <- mods/Wii-Funkim-bside/scripts/Judgements.lua (callOnCreate=false, estado real actual: chimera.states.LoadingState)
+source/chimera/scripts/HScriptManager.hx:656: [HScriptManager] Script cargado: mod_punchstufflol <- mods/Wii-Funkim-bside/scripts/punchstufflol.hx (callOnCreate=false, estado real actual: chimera.states.LoadingState)
+source/chimera/scripts/HScriptManager.hx:656: [HScriptManager] Script cargado: mod_stage_change_manager <- mods/Wii-Funkim-bside/scripts/Stage Change Manager.lua (callOnCreate=false, estado real actual: chimera.states.LoadingState)
+source/chimera/backend/Paths.hx:350: [Paths] Imagen no encontrada (usando gr├ífico invisible): "empty"
+source/chimera/states/LoadingState.hx:1379: [LoadingState] Im├ígenes de eventos precargadas: 1
+source/chimera/states/LoadingState.hx:1516: [LoadingState] Pipeline completo. Scripts activos: 9
+source/chimera/states/PlayState.hx:739: [PlayState] Motor de mod detectado: psych -> c├ímara/ratings Psych
+source/chimera/scripts/HScriptManager.hx:656: [HScriptManager] Script cargado: stage_boxingring <- mods/Wii-Funkim-bside/stages/boxingring.lua (callOnCreate=false, estado real actual: chimera.states.PlayState)
+source/chimera/states/PlayState.hx:1180: [PlayState] spawnCharacters() inicio
+source/chimera/states/PlayState.hx:1191: [PlayState] versiones -> gf:GirlfriendBSNIGHT dad:MattWiik2 bf:BOYFRIENDBMIINIGHT
+source/chimera/states/PlayState.hx:1199: [PlayState] gf creada en (1130,310) visible=true alpha=1
+source/chimera/states/PlayState.hx:1205: [PlayState] dad creado en (890,520) visible=true alpha=1
+source/chimera/states/PlayState.hx:1231: [PlayState] boyfriend creado en (1680,760) visible=true alpha=1
+source/chimera/states/PlayState.hx:1272: [PlayState] spawnCharacters() fin v2 ÔÇö camGame.zoom=0.5 scroll=(650,361) gfGroup.cameras=[(active: true | visible: true | alive: true | exists: true)] FlxG.cameras.list.length=5
+source/chimera/scripts/HScriptManager.hx:656: [HScriptManager] Script cargado: notetype_white_punch <- mods/Wii-Funkim-bside/custom_notetypes/White Punch.lua (callOnCreate=false, estado real actual: chimera.states.PlayState)
+source/chimera/states/LoadingState.hx:1132: [LoadingState] NoteType cargado ON-DEMAND real: notetype_white_punch <- mods/Wii-Funkim-bside/custom_notetypes/White Punch.lua
+source/chimera/scripts/HScriptManager.hx:3569: [HScript:__lua_shared__] doTweenX: no se encontr├│ el objeto "micdupscore.scale" (repeticiones silenciadas)
+source/chimera/scripts/HScriptManager.hx:3569: [HScript:__lua_shared__] doTweenY: no se encontr├│ el objeto "micdupscore.scale" (repeticiones silenciadas)
+source/chimera/scripts/HScriptManager.hx:3569: [HScript:__lua_shared__] doTweenX: no se encontr├│ el objeto "micdupacc.scale" (repeticiones silenciadas)
+source/chimera/scripts/HScriptManager.hx:3569: [HScript:__lua_shared__] doTweenY: no se encontr├│ el objeto "micdupacc.scale" (repeticiones silenciadas)
+source/chimera/scripts/HScriptManager.hx:3569: [HScript:__lua_shared__] doTweenX: no se encontr├│ el objeto "micdupmiss.scale" (repeticiones silenciadas)
+source/chimera/scripts/HScriptManager.hx:3569: [HScript:__lua_shared__] doTweenY: no se encontr├│ el objeto "micdupmiss.scale" (repeticiones silenciadas)
+source/chimera/backend/ModScriptManager.hx:81: [ModScriptManager] Sin scripts de canci├│n para "Boxing-Match"
+source/chimera/scripts/HScriptManager.hx:656: [HScriptManager] Script cargado: event_better_cinematics <- mods/Wii-Funkim-bside/custom_events/Better Cinematics.lua (callOnCreate=true, estado real actual: chimera.states.PlayState)
+source/chimera/backend/ModScriptManager.hx:165: [ModScriptManager] Event script cargado: event_better_cinematics (Better Cinematics)
+source/chimera/scripts/HScriptManager.hx:656: [HScriptManager] Script cargado: event_camera_zoom <- mods/Wii-Funkim-bside/custom_events/Camera Zoom.lua (callOnCreate=true, estado real actual: chimera.states.PlayState)
+source/chimera/backend/ModScriptManager.hx:165: [ModScriptManager] Event script cargado: event_camera_zoom (Camera Zoom)
+source/chimera/scripts/HScriptManager.hx:656: [HScriptManager] Script cargado: event_mirrorangle <- mods/Wii-Funkim-bside/custom_events/mirrorAngle.lua (callOnCreate=true, estado real actual: chimera.states.PlayState)
+source/chimera/backend/ModScriptManager.hx:165: [ModScriptManager] Event script cargado: event_mirrorangle (mirrorAngle)
+source/chimera/scripts/HScriptManager.hx:656: [HScriptManager] Script cargado: event_mirrorbeat <- mods/Wii-Funkim-bside/custom_events/mirrorBeat.lua (callOnCreate=true, estado real actual: chimera.states.PlayState)
+source/chimera/backend/ModScriptManager.hx:165: [ModScriptManager] Event script cargado: event_mirrorbeat (mirrorBeat)
+source/chimera/scripts/HScriptManager.hx:656: [HScriptManager] Script cargado: event_mirrorzoom <- mods/Wii-Funkim-bside/custom_events/mirrorZoom.lua (callOnCreate=true, estado real actual: chimera.states.PlayState)
+source/chimera/backend/ModScriptManager.hx:165: [ModScriptManager] Event script cargado: event_mirrorzoom (mirrorZoom)
+source/chimera/scripts/HScriptManager.hx:656: [HScriptManager] Script cargado: event_newfse <- mods/Wii-Funkim-bside/custom_events/newFSE.lua (callOnCreate=true, estado real actual: chimera.states.PlayState)
+source/chimera/backend/ModScriptManager.hx:165: [ModScriptManager] Event script cargado: event_newfse (newFSE)
+source/chimera/scripts/HScriptManager.hx:656: [HScriptManager] Script cargado: event_split_screen <- mods/Wii-Funkim-bside/custom_events/Split Screen.hx (callOnCreate=true, estado real actual: chimera.states.PlayState)
+source/chimera/backend/ModScriptManager.hx:165: [ModScriptManager] Event script cargado: event_split_screen (Split Screen)
+source/chimera/states/PlayState.hx:2149: [PlayState] texturas en GPU antes del countdown: 135 (~456 MB) en 40 ms
+source/chimera/states/PlayState.hx:2464: [PlayState] audio precargado: 2 archivo(s) en 2352 ms
+source/chimera/states/PlayState.hx:2149: [PlayState] texturas en GPU antes del countdown: 9 (~0 MB) en 0 ms
+source/chimera/backend/Paths.hx:350: [Paths] Imagen no encontrada (usando gr├ífico invisible): "empty" modDir="Wii-Funkim-bside"
+source/chimera/scripts/LuaRuntime.hx:271: [LuaRuntime:event_better_cinematics] Error llamando onEvent: 92: attempt to compare nil with number
+source/chimera/scripts/LuaRuntime.hx:271: [LuaRuntime:event_better_cinematics] Error llamando onEvent: 92: attempt to compare nil with number
+source/chimera/backend/EffectReport.hx:30: [EffectReport] DIAGN├ôSTICO de c├ímaras:
+    camGame: visible=true alpha=1 zoom=1 filtros=9
+       - shader greyScale: strength=[0], hasTransform=sin asignar, hasColorTransform=sin asignar, colorMultiplier=sin asignar, alpha=sin asignar, colorOffset=sin asignar
+       - shader ChromAbEffect: strength=[0], hasTransform=sin asignar, hasColorTransform=sin asignar, colorMultiplier=sin asignar, alpha=sin asignar, colorOffset=sin asignar
+       - shader bloom: brightness=[0], strength=[1], effect=[0], contrast=[1], hasTransform=sin asignar, hasColorTransform=sin asignar, colorMultiplier=sin asignar, colorOffset=sin asignar, alpha=sin asignar
+       - shader MosaicEffect: strength=[0], hasTransform=sin asignar, hasColorTransform=sin asignar, colorMultiplier=sin asignar, alpha=sin asignar, colorOffset=sin asignar
+       - shader ColorOverrideEffect: red=[1], hasTransform=sin asignar, green=[1], hasColorTransform=sin asignar, colorMultiplier=sin asignar, colorOffset=sin asignar, blue=[1], alpha=sin asignar
+       - shader mirrorRepeat: hasTransform=sin asignar, angle=[0], zoom=[1], hasColorTransform=sin asignar, colorMultiplier=sin asignar, iTime=sin asignar, colorOffset=sin asignar, x=[0], y=[0], alpha=sin asignar
+       - shader BarrelBlurEffect: doChroma=[true], hasTransform=sin asignar, angle=[0], zoom=[1], hasColorTransform=sin asignar, colorMultiplier=sin asignar, iTime=[3.034], barrel=[0], colorOffset=sin asignar, x=[0], y=[0], alpha=sin asignar
+       - shader SobelEffect: strength=[0], hasTransform=sin asignar, intensity=[0], hasColorTransform=sin asignar, colorMultiplier=sin asignar, alpha=sin asignar, colorOffset=sin asignar
+       - shader BlurEffect: strength=sin asignar, hasTransform=sin asignar, hasColorTransform=sin asignar, colorMultiplier=sin asignar, vertical=[true], colorOffset=sin asignar, strengthY=[0], alpha=sin asignar
+    camHUD: visible=true alpha=1 zoom=1 filtros=6
+       - shader greyScale: strength=[0], hasTransform=sin asignar, hasColorTransform=sin asignar, colorMultiplier=sin asignar, alpha=sin asignar, colorOffset=sin asignar
+       - shader ChromAbEffect: strength=[0], hasTransform=sin asignar, hasColorTransform=sin asignar, colorMultiplier=sin asignar, alpha=sin asignar, colorOffset=sin asignar
+       - shader bloom: brightness=[0], strength=[1], effect=[0], contrast=[1], hasTransform=sin asignar, hasColorTransform=sin asignar, colorMultiplier=sin asignar, colorOffset=sin asignar, alpha=sin asignar
+       - shader MosaicEffect: strength=[0], hasTransform=sin asignar, hasColorTransform=sin asignar, colorMultiplier=sin asignar, alpha=sin asignar, colorOffset=sin asignar
+       - shader ColorOverrideEffect: red=[1], hasTransform=sin asignar, green=[1], hasColorTransform=sin asignar, colorMultiplier=sin asignar, colorOffset=sin asignar, blue=[1], alpha=sin asignar
+       - shader BlurEffect: strength=sin asignar, hasTransform=sin asignar, hasColorTransform=sin asignar, colorMultiplier=sin asignar, vertical=[true], colorOffset=sin asignar, strengthY=[0], alpha=sin asignar
+    camOther: visible=true alpha=1 zoom=1 filtros=1
+       - shader S: hasTransform=sin asignar, hasColorTransform=sin asignar, colorMultiplier=sin asignar, alpha=sin asignar, colorOffset=sin asignar
+    FlxG.cameras (orden de dibujo, 5):
+       [0] camGame pos=(0,0) 1280x720 zoom=1 visible=true alpha=1 bg=0xFF000000 filtros=9 flashSprite: enJuego=true visible=true alpha=1 x=672 filtrosDibujados=9
+       [1] camHUD pos=(0,0) 1280x720 zoom=1 visible=true alpha=1 bg=0x00000000 filtros=6 flashSprite: enJuego=true visible=true alpha=1 x=640 filtrosDibujados=6
+       [2] camOther pos=(0,0) 1280x720 zoom=1 visible=true alpha=1 bg=0x00000000 filtros=1 flashSprite: enJuego=true visible=true alpha=1 x=640 filtrosDibujados=1
+       [3] chimera.objects.SwagCamera pos=(0,0) 1280x720 zoom=1 visible=true alpha=1 bg=0x00000000 filtros=0 flashSprite: enJuego=true visible=true alpha=1 x=640 filtrosDibujados=0
+       [4] chimera.objects.SwagCamera pos=(0,0) 1280x720 zoom=1 visible=true alpha=1 bg=0x00000000 filtros=0 flashSprite: enJuego=true visible=true alpha=1 x=640 filtrosDibujados=0
+    sprite Lua "bg1" tapa la pantalla: c├ímara=camGame alpha=1 color=0xFFFFFFFF pos=(-750,-450) tama├▒o=3000x1500
+    sprite Lua "bg2" tapa la pantalla: c├ímara=camGame alpha=1 color=0xFFFFFFFF pos=(-700,-400) tama├▒o=3000x1500
+    sprite Lua "bg3" tapa la pantalla: c├ímara=camGame alpha=1 color=0xFFFFFFFF pos=(0,0) tama├▒o=3000x1500
+source/chimera/states/PlayState.hx:3757: [PlayState] F9: SIN filtros en camGame
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F9: SIN filtros en camGame
+source/chimera/states/PlayState.hx:3757: [PlayState] F9: SIN filtros en camHUD
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F9: SIN filtros en camHUD
+source/chimera/states/PlayState.hx:3757: [PlayState] F9: SIN filtros en camOther
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F9: SIN filtros en camOther
+source/chimera/states/PlayState.hx:3757: [PlayState] F9: SIN filtros en NINGUNA c├ímara
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F9: SIN filtros en NINGUNA c├ímara
+source/chimera/states/PlayState.hx:3757: [PlayState] F9: todo encendido
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F9: todo encendido
+source/chimera/states/PlayState.hx:3757: [PlayState] F9: SIN filtros en camGame
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F9: SIN filtros en camGame
+source/chimera/states/PlayState.hx:3757: [PlayState] F9: SIN filtros en camHUD
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F9: SIN filtros en camHUD
+source/chimera/backend/EffectReport.hx:30: [EffectReport] DIAGN├ôSTICO de c├ímaras:
+    camGame: visible=true alpha=1 zoom=0.5 filtros=10
+       - shader greyScale: strength=[0], hasTransform=sin asignar, hasColorTransform=sin asignar, colorMultiplier=sin asignar, alpha=sin asignar, colorOffset=sin asignar
+       - shader ChromAbEffect: strength=[0], hasTransform=sin asignar, hasColorTransform=sin asignar, colorMultiplier=sin asignar, alpha=sin asignar, colorOffset=sin asignar
+       - shader bloom: brightness=[0], strength=[0], effect=[0], contrast=[1], hasTransform=sin asignar, hasColorTransform=sin asignar, colorMultiplier=sin asignar, colorOffset=sin asignar, alpha=sin asignar
+       - shader MosaicEffect: strength=[0], hasTransform=sin asignar, hasColorTransform=sin asignar, colorMultiplier=sin asignar, alpha=sin asignar, colorOffset=sin asignar
+       - shader ColorOverrideEffect: red=[1], hasTransform=sin asignar, green=[1], hasColorTransform=sin asignar, colorMultiplier=sin asignar, colorOffset=sin asignar, blue=[1], alpha=sin asignar
+       - shader mirrorRepeat: hasTransform=sin asignar, angle=[0], zoom=[1], hasColorTransform=sin asignar, colorMultiplier=sin asignar, iTime=sin asignar, colorOffset=sin asignar, x=[0], y=[0], alpha=sin asignar
+       - shader BarrelBlurEffect: doChroma=[true], hasTransform=sin asignar, angle=[0], zoom=[1], hasColorTransform=sin asignar, colorMultiplier=sin asignar, iTime=[11.751], barrel=[0], colorOffset=sin asignar, x=[0], y=[0], alpha=sin asignar
+       - shader SobelEffect: strength=[0], hasTransform=sin asignar, intensity=[0], hasColorTransform=sin asignar, colorMultiplier=sin asignar, alpha=sin asignar, colorOffset=sin asignar
+       - shader BlurEffect: strength=sin asignar, hasTransform=sin asignar, hasColorTransform=sin asignar, colorMultiplier=sin asignar, vertical=[true], colorOffset=sin asignar, strengthY=[0], alpha=sin asignar
+       - shader S: hasTransform=sin asignar, hasColorTransform=sin asignar, colorMultiplier=sin asignar, alpha=sin asignar, colorOffset=sin asignar
+    camHUD: visible=true alpha=1 zoom=1 filtros=7
+       - shader greyScale: strength=[0], hasTransform=sin asignar, hasColorTransform=sin asignar, colorMultiplier=sin asignar, alpha=sin asignar, colorOffset=sin asignar
+       - shader ChromAbEffect: strength=[0], hasTransform=sin asignar, hasColorTransform=sin asignar, colorMultiplier=sin asignar, alpha=sin asignar, colorOffset=sin asignar
+       - shader bloom: brightness=[0], strength=[0], effect=[0], contrast=[1], hasTransform=sin asignar, hasColorTransform=sin asignar, colorMultiplier=sin asignar, colorOffset=sin asignar, alpha=sin asignar
+       - shader MosaicEffect: strength=[0], hasTransform=sin asignar, hasColorTransform=sin asignar, colorMultiplier=sin asignar, alpha=sin asignar, colorOffset=sin asignar
+       - shader ColorOverrideEffect: red=[1], hasTransform=sin asignar, green=[1], hasColorTransform=sin asignar, colorMultiplier=sin asignar, colorOffset=sin asignar, blue=[1], alpha=sin asignar
+       - shader BlurEffect: strength=sin asignar, hasTransform=sin asignar, hasColorTransform=sin asignar, colorMultiplier=sin asignar, vertical=[true], colorOffset=sin asignar, strengthY=[0], alpha=sin asignar
+       - shader S: hasTransform=sin asignar, hasColorTransform=sin asignar, colorMultiplier=sin asignar, alpha=sin asignar, colorOffset=sin asignar
+    camOther: visible=true alpha=1 zoom=1 filtros=1
+       - shader S: hasTransform=sin asignar, hasColorTransform=sin asignar, colorMultiplier=sin asignar, alpha=sin asignar, colorOffset=sin asignar
+    FlxG.cameras (orden de dibujo, 5):
+       [0] camGame pos=(0,0) 1280x720 zoom=0.5 visible=true alpha=1 bg=0xFF000000 filtros=10 flashSprite: enJuego=true visible=true alpha=1 x=672 filtrosDibujados=10
+       [1] camHUD pos=(0,0) 1280x720 zoom=1 visible=true alpha=1 bg=0x00000000 filtros=7 flashSprite: enJuego=true visible=true alpha=1 x=640 filtrosDibujados=0
+       [2] camOther pos=(0,0) 1280x720 zoom=1 visible=true alpha=1 bg=0x00000000 filtros=1 flashSprite: enJuego=true visible=true alpha=1 x=640 filtrosDibujados=1
+       [3] chimera.objects.SwagCamera pos=(0,0) 1280x720 zoom=1 visible=true alpha=1 bg=0x00000000 filtros=0 flashSprite: enJuego=true visible=true alpha=1 x=640 filtrosDibujados=0
+       [4] chimera.objects.SwagCamera pos=(0,0) 1280x720 zoom=1 visible=true alpha=1 bg=0x00000000 filtros=0 flashSprite: enJuego=true visible=true alpha=1 x=640 filtrosDibujados=0
+    sprite Lua "bg1" tapa la pantalla: c├ímara=camGame alpha=1 color=0xFFFFFFFF pos=(-750,-450) tama├▒o=3000x1500
+    sprite Lua "bg2" tapa la pantalla: c├ímara=camGame alpha=1 color=0xFFFFFFFF pos=(-700,-400) tama├▒o=3000x1500
+    sprite Lua "bg3" tapa la pantalla: c├ímara=camGame alpha=1 color=0xFFFFFFFF pos=(0,0) tama├▒o=3000x1500
+source/chimera/scripts/LuaRuntime.hx:271: [LuaRuntime:mod_hud] Error llamando goodNoteHit: 138: attempt to perform arithmetic on global 'Nps' (a nil value)
+source/chimera/scripts/LuaRuntime.hx:271: [LuaRuntime:mod_hud] Error llamando goodNoteHit: 138: attempt to perform arithmetic on global 'Nps' (a nil value)
+source/chimera/states/PlayState.hx:3777: [PlayState] F8: filtro omitido en camGame = 0 (greyScale) de 10
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F8: omitido filtro 0 de camGame (greyScale), total 10.
+source/chimera/states/PlayState.hx:3777: [PlayState] F8: filtro omitido en camGame = 1 (ChromAbEffect) de 10
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F8: omitido filtro 1 de camGame (ChromAbEffect), total 10.
+source/chimera/states/PlayState.hx:3777: [PlayState] F8: filtro omitido en camGame = 2 (bloom) de 10
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F8: omitido filtro 2 de camGame (bloom), total 10.
+source/chimera/scripts/LuaRuntime.hx:271: [LuaRuntime:mod_hud] Error llamando goodNoteHit: 138: attempt to perform arithmetic on global 'Nps' (a nil value)
+source/chimera/scripts/LuaRuntime.hx:274: [LuaRuntime:mod_hud] goodNoteHit se repite ÔÇö silenciando futuras apariciones de este error.
+source/chimera/states/PlayState.hx:3777: [PlayState] F8: filtro omitido en camGame = 3 (MosaicEffect) de 10
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F8: omitido filtro 3 de camGame (MosaicEffect), total 10.
+source/chimera/states/PlayState.hx:3777: [PlayState] F8: filtro omitido en camGame = 4 (ColorOverrideEffect) de 10
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F8: omitido filtro 4 de camGame (ColorOverrideEffect), total 10.
+source/chimera/states/PlayState.hx:3777: [PlayState] F8: filtro omitido en camGame = 5 (mirrorRepeat) de 10
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F8: omitido filtro 5 de camGame (mirrorRepeat), total 10.
+source/chimera/states/PlayState.hx:3777: [PlayState] F8: filtro omitido en camGame = 6 (BarrelBlurEffect) de 10
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F8: omitido filtro 6 de camGame (BarrelBlurEffect), total 10.
+source/chimera/states/PlayState.hx:3777: [PlayState] F8: filtro omitido en camGame = 7 (SobelEffect) de 10
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F8: omitido filtro 7 de camGame (SobelEffect), total 10.
+source/chimera/states/PlayState.hx:3777: [PlayState] F8: filtro omitido en camGame = 8 (BlurEffect) de 10
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F8: omitido filtro 8 de camGame (BlurEffect), total 10.
+source/chimera/states/PlayState.hx:3757: [PlayState] F9: SIN filtros en camOther
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F9: SIN filtros en camOther
+source/chimera/states/PlayState.hx:3757: [PlayState] F9: SIN filtros en NINGUNA c├ímara
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F9: SIN filtros en NINGUNA c├ímara
+source/chimera/states/PlayState.hx:3757: [PlayState] F9: todo encendido
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F9: todo encendido
+source/chimera/states/PlayState.hx:3757: [PlayState] F9: SIN filtros en camGame
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F9: SIN filtros en camGame
+source/chimera/states/PlayState.hx:3777: [PlayState] F8: filtro omitido en camGame = 9 (S) de 10
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F8: omitido filtro 9 de camGame (S), total 10.
+source/chimera/states/PlayState.hx:3757: [PlayState] F9: SIN filtros en camHUD
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F9: SIN filtros en camHUD
+source/chimera/states/PlayState.hx:3757: [PlayState] F9: SIN filtros en camOther
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F9: SIN filtros en camOther
+source/chimera/states/PlayState.hx:3777: [PlayState] F8: filtro omitido en camGame = -1 (ninguno) de 10
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F8: omitido filtro -1 de camGame (ninguno), total 10.
+source/chimera/states/PlayState.hx:3757: [PlayState] F9: SIN filtros en NINGUNA c├ímara
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F9: SIN filtros en NINGUNA c├ímara
+source/chimera/states/PlayState.hx:3757: [PlayState] F9: todo encendido
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F9: todo encendido
+source/chimera/states/PlayState.hx:3777: [PlayState] F8: filtro omitido en camGame = 0 (greyScale) de 10
+source/chimera/states/PlayState.hx:3757: [PlayState] F9: SIN filtros en camGame
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F9: SIN filtros en camGame
+source/chimera/states/PlayState.hx:3777: [PlayState] F8: filtro omitido en camGame = 1 (ChromAbEffect) de 10
+source/chimera/states/PlayState.hx:3757: [PlayState] F9: SIN filtros en camHUD
+source/chimera/backend/EffectReport.hx:30: [EffectReport] F9: SIN filtros en camHUD
+source/chimera/states/PlayState.hx:3777: [PlayState] F8: filtro omitido en camGame = 2 (bloom) de 10
+source/chimera/backend/PerfProfiler.hx:96: [PerfProfiler] activado
+source/chimera/backend/CrashHandler.hx:138: Crash report saved to: crash_reports/crash_2026-9-28_21-33-25.txt
+[Chimera Engine - Crash Report]
+
+Engine: Chimera Engine v1.0.0
+
+Error: Null Object Reference
+
+Call Stack:
+
+Called from flixel.FlxSprite.draw (flixel/FlxSprite.hx line 0)
+Called from chimera.states.PlayState._drawProfiled (chimera/states/PlayState.hx line 0)
+Called from chimera.states.PlayState.draw (chimera/states/PlayState.hx line 0)
+Called from flixel.FlxGame.draw (flixel/FlxGame.hx line 0)
+Called from flixel.FlxGame.onEnterFrame (flixel/FlxGame.hx line 0)
+PS C:\Users\m28KING\Desktop\Chimera Engine>

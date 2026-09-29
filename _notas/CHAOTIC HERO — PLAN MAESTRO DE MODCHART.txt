@@ -1,0 +1,540 @@
+================================================================================
+  CHAOTIC HERO — ART BIBLE / DISEÑO DE ESTÉTICA
+  Dirección visual completa — no código, solo arte
+================================================================================
+
+
+================================================================================
+  0. PITCH — LA IDEA EN UNA FRASE
+================================================================================
+
+  "Un episodio de un cartoon de los 2000 que el jugador está viendo en una
+   TV CRT a las 3 AM, mientras la señal se corrompe lentamente y algo del
+   otro lado intenta reescribir el capítulo en tiempo real."
+
+  El mod no es "glitch porque sí". Es un VHS perdido que se está
+  deteriorando frente a nosotros, y Finn es el personaje que ya no es él.
+
+
+================================================================================
+  1. CONCEPTO CENTRAL — LA REGLA DE ORO
+================================================================================
+
+  Hay TRES capas de realidad, y todo el mod vive en el conflicto entre ellas:
+
+  ┌─────────────────────────────────────────────────────────────────────────┐
+  │  CAPA A — "El Cartoon"        la imagen limpia, colorida, feliz         │
+  │  CAPA B — "La Señal"          la TV, el CRT, el VHS, el ruido           │
+  │  CAPA C — "La Cosa"           la corrupción, el error, lo que no debería│
+  └─────────────────────────────────────────────────────────────────────────┘
+
+  *   Intro   → predomina A. La señal (B) apenas parpadea.
+  *   Buildup → A y B conviven. La C empieza a asomarse entre frames.
+  *   Drop    → C secuestra la pantalla. A resiste como puede.
+  *   Outro   → B se queda. A y C se apagan. Solo queda estática.
+
+  Cada efecto visual debe pertenecer a UNA de estas capas. Si no sabés a
+  cuál pertenece, no lo pongas.
+
+
+================================================================================
+  2. PALETA CROMÁTICA — LOS SIETE COLORES SAGRADOS
+================================================================================
+
+  Son SIETE. No ocho. No cinco. Siete. Todo el mod usa estos y ninguno más.
+
+  ┌──────┬──────────┬──────────────────────────────────────────────────────┐
+  │ #01  │ #080012  │ Vacío. Negro con tinte violeta. NO negro puro.       │
+  │      │          │ Uso: fondos, viñeta, texto base, silencio.           │
+  ├──────┼──────────┼──────────────────────────────────────────────────────┤
+  │ #02  │ #1A0033  │ Profundidad. Púrpura nocturno.                       │
+  │      │          │ Uso: niebla de fondo, capas bajas, peso.             │
+  ├──────┼──────────┼──────────────────────────────────────────────────────┤
+  │ #03  │ #5500EE  │ Señal. El violeta principal de Pibby.                │
+  │      │          │ Uso: scanlines, grids, glitch base, viñeta neutra.   │
+  ├──────┼──────────┼──────────────────────────────────────────────────────┤
+  │ #04  │ #AA00FF  │ Corrupción. Magenta eléctrico.                       │
+  │      │          │ Uso: bassBar, accentos, picos de energía.            │
+  ├──────┼──────────┼──────────────────────────────────────────────────────┤
+  │ #05  │ #FF00AA  │ Herida. Magenta rosado.                              │
+  │      │          │ Uso: fallos, sword, textos de error, sangre digital. │
+  ├──────┼──────────┼──────────────────────────────────────────────────────┤
+  │ #06  │ #00FFEE  │ Verdad. Cian fantasmal.                              │
+  │      │          │ Uso: SÓLO en momentos de claridad (calma antes del    │
+  │      │          │      drop, último beat, señal limpia). Especial.     │
+  ├──────┼──────────┼──────────────────────────────────────────────────────┤
+  │ #07  │ #FF1133  │ El Otro Lado. Rojo error.                            │
+  │      │          │ Uso: RedVG, noteMiss, BlackOut, fin del mundo.       │
+  │      │          │ NUNCA decorativo. Siempre narrativo.                 │
+  └──────┴──────────┴──────────────────────────────────────────────────────┘
+
+  ── Distribución por pantalla (regla de composición)
+  *   60% #01 + #02  → vacío y profundidad
+  *   25% #03         → estructura (scanlines, grids, viñeta)
+  *   10% #04 + #05   → acentos vivos
+  *    4% #06         → verdad (puntual)
+  *    1% #07         → el otro lado (impacto)
+
+  Si en algún frame el rojo #07 cubre más del 10% de la pantalla, es porque
+  el mundo se está acabando. Debe significar algo.
+
+  ── Reglas de mezcla
+  *   Nunca magenta sobre cian. Choca y ensucia.
+  *   Nunca rojo sobre violeta en la misma zona. Solo uno domina.
+  *   El blanco puro NUNCA existe en pantalla excepto en flashes de 1 frame.
+  *   El negro puro tampoco. Siempre #080012.
+
+  ── Regla de temperatura
+  *   Capa A (Cartoon)  → cálida (dorados, rosados, naranjas apagados)
+  *   Capa B (Señal)    → neutra-violeta (#03)
+  *   Capa C (Corrupción)→ fría (#05, #06) o rojo (#07)
+
+  Cuando la corrupción avanza, la temperatura general BAJA. Cuando hay calma,
+  sube un poco. El ojo lo siente aunque no lo entienda.
+
+
+================================================================================
+  3. LENGUAJE DE MOVIMIENTO — CÓMO SE MUEVE TODO
+================================================================================
+
+  ── Tiempos (timing curves)
+  Toda animación sigue una de estas tres curvas. Nada más.
+
+  ┌────────────┬─────────────────────────────────────────────────────────┐
+  │ SNAP       │ 0.08s entrada, 0.12s salida. Golpes duros, glitch,      │
+  │            │ kick de cámara, flashes. Sensación: CORTE.              │
+  ├────────────┼─────────────────────────────────────────────────────────┤
+  │ BREATHE    │ 0.4s entrada, 1.2s salida. Transiciones suaves, viñeta, │
+  │            │ zoom lento, niebla. Sensación: RESPIRAR.                │
+  ├────────────┼─────────────────────────────────────────────────────────┤
+  │ STUTTER    │ 3–5 pasos discretos de 0.04s cada uno. Saltos,          │
+  │            │ teletransporte, corrupción. Sensación: ERROR.           │
+  └────────────┴─────────────────────────────────────────────────────────┘
+
+  Los efectos SNAP ocurren en beats fuertes (kick).
+  Los BREATHE ocurren entre secciones (compás 1 de sección nueva).
+  Los STUTTER ocurren en subdivisiones (half-beats, 16ths).
+
+  ── Direcciones
+  *   Glitch horizontal (scanlines, chroma) → SIEMPRE horizontal. Nunca
+      vertical. La TV barre de izquierda a derecha.
+  *   Fatiga vertical (bloques, partículas) → SIEMPRE vertical o diagonal.
+      Cae hacia abajo o sube como estática ascendente.
+  *   La cámara NUNCA gira más de 3° excepto en eventos dramáticos.
+  *   La cámara NUNCA hace zoom > 1.15 en gameplay normal. Romper esa regla
+      cuesta legibilidad.
+
+  ── "Peso" de cada capa
+  *   Capa A (Cartoon)  → se mueve fluida, sin lag, 60fps reales.
+  *   Capa B (Señal)    → se mueve con lag de 1–2 frames. "Tarda" en reaccionar.
+  *   Capa C (Corrupción)→ se mueve a saltos, ignora el timing, aparece donde
+      no debería. Es la única capa que puede "romper las reglas".
+
+
+================================================================================
+  4. COMPOSICIÓN — CÓMO SE REPARTE LA PANTALLA
+================================================================================
+
+  ── Zonas (grid mental de 5 columnas x 4 filas = 20 celdas)
+  ┌─────┬─────┬─────┬─────┬─────┐
+  │  A  │  A  │  B  │  A  │  A  │   Fila 1: franja de señal (scanlines)
+  ├─────┼─────┼─────┼─────┼─────┤
+  │  A  │  C  │  C  │  C  │  A  │   Fila 2: foco de personajes
+  ├─────┼─────┼─────┼─────┼─────┤
+  │  B  │  C  │  C  │  C  │  B  │   Fila 3: cintura visual
+  ├─────┼─────┼─────┼─────┼─────┤
+  │  A  │  B  │  B  │  B  │  A  │   Fila 4: base / strumline / HUD
+  └─────┴─────┴─────┴─────┴─────┘
+
+  A = zona libre (fondo, atmosphere, niebla)
+  B = zona activa (scanlines, grids, partículas grandes, textos)
+  C = zona sagrada (personajes, notas, foco del gameplay)
+
+  REGLA ABSOLUTA: La zona C (columnas 2–4, filas 2–3) nunca debe tener
+  ningún overlay de alpha > 0.15. Es la zona donde el jugador lee el chart.
+
+  ── Puntos de anclaje del ojo
+  1.  Strumline         → abajo-centro. El ojo vive acá.
+  2.  Finn corrupto     → derecha. Es la amenaza.
+  3.  BF                → izquierda. Es la resistencia.
+  4.  Bass bar          → línea horizontal baja. Es el pulso.
+  5.  Vignette          → marco. Es la presión.
+
+  Todo lo que agregues debe estar en tensión con esos 5 puntos. Si no está
+  en tensión, es ruido.
+
+  ── Simetría
+  *   Intro:    composición simétrica y limpia. Todo centrado.
+  *   Buildup:  pequeñas asimetrías (una scanline un poco más alta).
+  *   Drop:     asimetría total. Los elementos se van a los bordes.
+  *   Outro:    vuelve a la simetría, pero con peso. Cansado.
+
+  Esta progresión simetría → caos → simetría rota es el ARCO visual del mod.
+
+
+================================================================================
+  5. ARCO NARRATIVO-VISUAL — LA PELÍCULA EN 4 ACTOS
+================================================================================
+
+  ─────────────────────────────────────────────────────────────────────────
+  ACTO I — "El Episodio" (aprox. 0:00 – 0:25 / Intro + primer verse)
+  ─────────────────────────────────────────────────────────────────────────
+  Sensación:      "Estamos viendo un cartoon normal, un poco raro."
+  Capa dominante: A (Cartoon)
+  Paleta:         #01, #02, toques cálidos de A
+  Scanlines:      alpha 0.06, casi invisibles
+  Viñeta:         0.35, color #5500EE neutro
+  Cámara:         estática, algún respiro lento (BREATHE) cada 4 compases
+  Partículas:     ninguna
+  Textos glitch:  ninguno
+  Shader glitch:  0
+  Firma:          el mundo se ve BIEN, pero el ojo nota que algo está
+                  "un poco fuera de lugar" (una scanline, un pixel mal).
+
+  En este acto no pasa NADA visualmente. Es la calma. Es el cebo. El
+  jugador piensa "ok, mod tranquilo" y baja la guardia.
+
+  ─────────────────────────────────────────────────────────────────────────
+  ACTO II — "La Falla" (aprox. 0:25 – 1:15 / Buildup)
+  ─────────────────────────────────────────────────────────────────────────
+  Sensación:      "Algo está mal con la señal."
+  Capa dominante: A + B conviven
+  Paleta:         #02, #03, primeros toques de #04
+  Scanlines:      alpha sube gradualmente 0.06 → 0.15
+  Viñeta:         0.35 → 0.55, empieza a tirar a #AA00FF
+  Cámara:         micro-shakes (0.003) cada vez más frecuentes
+  Partículas:     1–2 por beat, pequeñas, fugaces
+  Textos glitch:  aparecen fragmentos. "SIGNAL_LOST", no más de 0.4 alpha
+  Shader glitch:  0 → 0.15 gradual
+  Firma:          los primeros fallos. Notas que se "caen" del chart.
+                  Corrupción que aparece en los bordes y se retira.
+
+  Acá empieza la tensión. La cámara respira más fuerte. El mundo se
+  sacude. Todavía es un mod "bonito".
+
+  ─────────────────────────────────────────────────────────────────────────
+  ACTO III — "La Cosa" (aprox. 1:15 – 2:30 / Drop principal)
+  ─────────────────────────────────────────────────────────────────────────
+  Sensación:      "El juego nos está mirando a nosotros."
+  Capa dominante: C (Corrupción) rompe todo
+  Paleta:         #03, #04, #05 explotan. #06 aparece en raros respiros.
+  Scanlines:      alpha 0.15 → 0.28, se mueven, se rompen, se cortan
+  Viñeta:         0.90, alterna #AA00FF ↔ #FF00AA cada 8 beats
+  Cámara:         kicks fuertes, 3° de ángulo, zoom hasta 1.12
+  Partículas:     3–5 por beat, todas al mismo tiempo, explotan como pixeles
+  Textos glitch:  fragmentados, aparecen y desaparecen en 2 frames
+  Shader glitch:  0.45 sostenido, picos a 0.9 en eventos del chart
+  Firma:          el FONDO cambia de color completo en eventos del chart.
+                  La pantalla "se reescribe". Finn se ve distinto cada vez
+                  que la cámara vuelve a él. Los picos de energía son
+                  visibles como un latido de color.
+
+  Este es el acto "de modchart". Todo sucede acá. Cada 4 beats hay un
+  pequeño momento firma (ver Parte 8). El jugador tiene que seguir
+  pudiendo jugar — la zona C queda protegida SIEMPRE.
+
+  ─────────────────────────────────────────────────────────────────────────
+  ACTO IV — "Después" (aprox. 2:30 – final / Outro)
+  ─────────────────────────────────────────────────────────────────────────
+  Sensación:      "Sobrevivimos. Pero algo se fue."
+  Capa dominante: B (Señal) sola
+  Paleta:         #01, #02, #03 apagado. Un último respiro de #06.
+  Scanlines:      alpha baja a 0.08
+  Viñeta:         0.40, color vuelve a #5500EE neutro
+  Cámara:         estática absoluta
+  Partículas:     ninguna
+  Textos glitch:  un último "SIGNAL_OK" que se borra solo
+  Shader glitch:  0.05, casi apagado
+  Firma:          todo vuelve a la calma. Pero la calma está más oscura
+                  que al principio. La simetría se recupera, pero la
+                  pantalla es 10% más oscura que en el Acto I. El mundo
+                  no es el mismo.
+
+  El final no es un triunfo. Es un silencio incómodo. Eso es Pibby.
+
+
+================================================================================
+  6. PERSONAJES — CÓMO SE VEN
+================================================================================
+
+  ── BOYFRIEND (Jugador)
+  *   Se mantiene LIMPIO durante todo el mod. Es el ancla visual.
+  *   Nunca recibe corrupción. Nunca se deforma.
+  *   Si en algún momento parece a punto de corromperse (Acto IV), es un
+      espejismo de 1 frame. Al siguiente vuelve a estar bien.
+  *   Sus colores son los normales de BF, sin filtros.
+  *   Cuando yerra una nota: tinte #FF1133 de 0.12s. Nada más.
+
+  ── FINN (Oponente — finn-black-attack)
+  *   Ya está corrupto cuando empieza la canción. No se corrompe durante.
+  *   Sin embargo, la corrupción "avanza" visualmente:
+      Acto I   → su silueta tiene 1–2 pixels mal (#05)
+      Acto II  → su paleta pierde saturación, aparece #03 en sombras
+      Acto III → su silueta se dobla. Chroma aberración de 3–4px a su
+                 alrededor. A veces se mueve 2px antes que la animación real.
+      Acto IV  → vuelve a estar quieto, pero más pálido. Casi transparente.
+  *   Durante eventos "Shader Glitch" o "Blammed Lights", su sprite
+      parpadea 1 frame a blanco (#FFFFFF puro). Es el único uso del blanco.
+  *   Su sombra es más grande de lo normal. Es su única pista de que "algo
+      más está ahí".
+
+  ── GF / FINN-ALT
+  *   Es el fantasma. Aparece desaturado, siempre 20% menos opaco que
+      cualquier otro personaje.
+  *   Cuando canta (gfSection), aparece con un pequeño delay de 2 frames.
+      Como si estuviera en otra frecuencia.
+  *   Nunca mira a cámara. Siempre mira al piso o a Finn.
+
+  ── General de personajes
+  *   Nunca aplicarles blur. Nunca aplicarles wave distorsion. Son los
+      únicos elementos "sólidos" del juego.
+  *   La corrupción que los toca es siempre externa: chroma alrededor,
+      pixeles que se desprenden, no deformación de sus cuerpos.
+
+
+================================================================================
+  7. SHADERS COMO PINCELES — QUÉ HACE CADA UNO Y CUÁNDO
+================================================================================
+
+  Los shaders no son efectos. Son PINCELES. Cada uno pinta una capa distinta
+  de la realidad.
+
+  ── ChromAbEffect (en game y hud)
+  Pincel: "La Señal está descentrada"
+  Intensidad: 0.0 → 0.008 máximo.
+  Ritmo:     sube con chaosLevel. Picos cortos (0.15s) en eventos.
+  Sensación: los colores R y B se separan 1–3 px. El ojo lo registra como
+             "algo está mal con la TV".
+  Uso:       presente durante todo el mod, intensidad variable.
+  NO usar:   con valores > 0.01, o la pantalla se ve doble.
+
+  ── glitchChromatic (en game)
+  Pincel: "La Señal se rompe"
+  Intensidad: 0.0 → 0.45 sostenido, picos 0.9.
+  Ritmo:     viene de chaosBurst. Solo en Acto II–IV.
+  Sensación: bloques horizontales de la imagen se desplazan. Timing
+             aleatorio. "Datamosh" de VHS.
+  Uso:       drop, eventos Shader Glitch, noteMiss.
+  NO usar:   fuera del drop. Es un efecto de shock, no de ambiente.
+
+  ── VignetteEffect (en game)
+  Pincel: "La presión del marco"
+  Intensidad: 0.35 → 0.90 según arco.
+  Color:     #5500EE → #AA00FF → #FF00AA según altMix.
+  Ritmo:     sube y baja lento (BREATHE), no por beat.
+  Sensación: las esquinas se oscurecen. El mundo se cierra alrededor del
+             jugador.
+  Uso:       siempre presente. Es el latido emocional del mod.
+  NO usar:   con strength > 1.0, come el HUD.
+
+  ── Orden de apilado (importante)
+  1.  Vignette (marco, fondo de todo)
+  2.  ChromAb (señal descentrada, casi imperceptible)
+  3.  glitchChromatic (rotura puntual, encima de todo)
+  4.  HUD (nunca afectado por glitchChromatic, solo por chromAb leve)
+
+  El HUD SIEMPRE se ve. El jugador necesita el score y la barra. Si tenés
+  que elegir entre un efecto y la legibilidad del HUD, elegí el HUD.
+
+
+================================================================================
+  8. MOMENTOS FIRMA — LOS "WOW BEATS"
+================================================================================
+
+  Estos son los momentos que la gente va a recordar. Ocurren cada ~30–60
+  segundos y deben ser MEMORABLES, no frecuentes.
+
+  ── FIRMA #1 — "El Primer Fallo" (primer noteMiss del jugador)
+  *   Pantalla se va a blanco 1 frame (#FFFFFF).
+  *   Inmediatamente todo rojo #FF1133 durante 0.15s.
+  *   ChromAb salta a 0.012 (máximo).
+  *   Vignette se cierra a 0.95 durante 0.2s.
+  *   Sensación: "la cagué y el mundo lo sabe".
+
+  ── FIRMA #2 — "El Cartoon Se Va" (minuto ~1:00, primer Shader Glitch)
+  *   Todo el fondo parpadea a #080012 (vacío) durante 0.4s.
+  *   Los personajes siguen ahí, pero el stage desaparece.
+  *   Vuelve con un kick de cámara fuerte.
+  *   Sensación: "por un segundo no había nada detrás".
+
+  ── FIRMA #3 — "El Drop Real" (primer compás del Acto III)
+  *   Frame congelado 2 frames (SNAP total).
+  *   Al volver, todo el fondo es #AA00FF puro con 0.3 alpha.
+  *   Se desvanece a los 0.8s.
+  *   Un bass bar aparece y pulsa al ritmo.
+  *   Sensación: "acá empieza el mod de verdad".
+
+  ── FIRMA #4 — "Finn Nos Mira" (evento scripted, ~2/3 de canción)
+  *   Cámara hace zoom lento (BREATHE) sobre Finn durante 2 compases.
+  *   Todo lo demás (scanlines, partículas, grids) se apaga.
+  *   Solo queda Finn y la viñeta #FF00AA.
+  *   Finn parpadea 1 frame a blanco. Vuelve.
+  *   Cámara vuelve a su lugar con un SNAP.
+  *   Sensación: "nos vio. Nosotros. El jugador."
+
+  ── FIRMA #5 — "El Otro Lado" (evento BlackOut / último RedVG)
+  *   Todo el juego se va a negro #080012 en 0.5s.
+  *   Solo queda un texto #FF00AA: "GR4C1AS P0R JUG4R".
+  *   2 segundos de silencio visual.
+  *   Vuelve todo a la vez con un kick brutal.
+  *   Sensación: "algo agradeció". Incómodo.
+
+  ── FIRMA #6 — "El Respiro" (justo antes del drop final)
+  *   Todo se apaga. Solo #00FFEE (cian verdad).
+  *   0.8s de calma visual absoluta.
+  *   Un solo acorde de la canción suena solo.
+  *   Sensación: "¿ganamos? ¿terminó?".
+  *   Y después vuelve el caos, más fuerte que antes.
+
+  ── FIRMA #7 — "Adiós" (último compás)
+  *   Todo se apaga a la vez, en 1.2s (BREATHE inverso).
+  *   Queda solo el fondo #080012.
+  *   Un texto #5500EE con 0.3 alpha: "SIGNAL_LOST".
+  *   Se desvanece a 0 en 3s.
+  *   Sensación: se terminó el episodio.
+
+  Regla de firmas: NUNCA dos firmas en menos de 20 segundos. La sorpresa
+  se agota si es constante. La calma las hace posibles.
+
+
+================================================================================
+  9. MOODBOARD / REFERENCIAS
+================================================================================
+
+  ── Visuales directas
+  *   Come and Learn with Pibby (el corto original de Adult Swim)
+  *   VHS tracking issues (imágenes de VHS con líneas de arrastre)
+  *   Datamoshing de Paper Rad / Takeshi Murata
+  *   El segmento "Duck Amuck" de Looney Tunes (meta-cartoon)
+  *   Halt and Catch Fire (estética CRT)
+  *   Serial Experiments Lain (psicodelia digital fría)
+  *   El video "Ghost" de Machine Girl
+  *   Fondos de "Learning with Pibby" (púrpura + cartoon saturado)
+
+  ── Sensaciones
+  *   Ver una cinta VHS que sabés que se va a romper en cualquier momento.
+  *   Un canal de cable que no debería existir a las 3 AM.
+  *   Un cartoon que en algún punto dejó de ser un cartoon.
+  *   Algo mirándote desde el otro lado del vidrio de la pantalla.
+
+  ── Anti-referencias (NO hacer esto)
+  *   No Geometry Dash. Nada de "wave" con colores saturados aleatorios.
+  *   No "glitch" puro de After Effects (shake + RGB split sin concepto).
+  *   No synthwave / outrun. No naranja + cian.
+  *   No vaporwave. No pastel rosa + turquesa.
+  *   No "FNF vanilla con bloom". Este mod es dark, no colorido.
+  *   No flashes epilépticos. El caos viene del movimiento, no de luz.
+
+  ── Emoción objetivo
+  El jugador debe sentir tres cosas, en este orden:
+  1.  "Esto está re bien hecho"           (Acto I)
+  2.  "Esto está empezando a incomodar"   (Acto II)
+  3.  "¿Por qué sigo jugando esto?"       (Acto III)
+  4.  "Necesito saber cómo termina"       (Acto IV)
+
+
+================================================================================
+  10. REGLAS DURAS — DO / DON'T
+================================================================================
+
+  ── DO (siempre)
+  *   Menos es más. Cada efecto justifica su existencia.
+  *   La zona C (personajes + notas) está SIEMPRE protegida.
+  *   Los picos son cortos. Nunca más de 0.5s.
+  *   El silencio visual precede al caos. Siempre.
+  *   El HUD se lee siempre, a cualquier intensidad.
+  *   Los efectos SNAP ocurren en beats fuertes. Los BREATHE entre secciones.
+  *   El blanco puro sólo en flashes de 1 frame.
+  *   El rojo #FF1133 sólo cuando algo significativo pasa.
+
+  ── DON'T (nunca)
+  *   No poner dos efectos compitiendo por la atención del ojo a la vez.
+  *   No girar la cámara más de 3° durante el gameplay.
+  *   No hacer zoom > 1.15 en gameplay activo.
+  *   No usar más de 4 colores por frame.
+  *   No saturar el HUD con glitch (el HUD es "verdad", no "señal").
+  *   No usar texto de error más de 0.6s seguidos.
+  *   No repetir el mismo efecto dos veces seguidas. El ojo se aburre.
+  *   No aplicar efectos a los personajes directamente (sólo alrededor).
+  *   No usar blanco ni negro puro como color base de nada.
+  *   No usar el rojo de forma decorativa. Es sagrado.
+
+  ── La regla del 8
+  Cada 8 beats, el ojo debe recibir UN cambio significativo. Si pasaron
+  8 beats sin cambio → el mod está aburrido. Si pasan 2 beats con cambios
+  fuertes → el mod está saturado. El ritmo del cambio es la estética.
+
+
+================================================================================
+  11. FIRMAS DE AUDIO-REACTIVIDAD
+================================================================================
+
+  El mod debe SENTIRSE como si estuviera escuchando la canción.
+
+  ── En el KICK (beat 1 y 3 de cada compás)
+  *   Micro-shake de cámara (imperceptible pero presente).
+  *   Bass bar pulsa a 1.3x de altura por 0.08s.
+  *   Un destello de #04 (magenta) en los bordes de la pantalla.
+
+  ── En el SNARE (beat 2 y 4)
+  *   Un barrido horizontal de scanlines (izq → der) en 0.15s.
+  *   ChromAb sube 0.002 por 0.1s.
+
+  ── En subdivisión 16th (notas rápidas)
+  *   Micro-partícula de 1px que cae.
+  *   Nada más. El 16th no merece efecto grande.
+
+  ── En notas largas (sustains > 0.5s)
+  *   La scanline más cercana al sustain se alarga verticalmente.
+  *   El sustain "respira" con la nota.
+
+  ── En misses
+  *   Un bloque magenta #FF00AA aparece en una posición aleatoria fuera
+    de la zona C durante 0.12s.
+  *   ChromAb sube a 0.010 por 0.15s.
+  *   Vignette se cierra 0.15 en 0.1s.
+
+  ── En eventos del chart (Blammed Lights, Shader Glitch)
+  *   Picos de intensidad. Son los "momentos firma" chicos.
+  *   Cada evento = 1 pico visual claro. No dos.
+
+
+================================================================================
+  12. CHECKLIST FINAL DE DIRECCIÓN
+================================================================================
+
+  Antes de dar por terminado un frame, preguntate:
+
+  [ ] ¿Este efecto pertenece a Capa A, B o C?
+  [ ] ¿Es visible en la zona C? Si sí, ¿por qué? ¿Es necesario?
+  [ ] ¿Respeta la paleta de 7 colores?
+  [ ] ¿El HUD se lee sin esfuerzo?
+  [ ] ¿Este es el momento correcto para este efecto? ¿Podría ser más tarde?
+  [ ] ¿Estoy repitiendo un efecto que ya pasó hace <8 beats?
+  [ ] ¿Si congelo este frame y lo pongo en un banner, se ve bien?
+  [ ] ¿Un jugador de primera vez va a poder jugar cómodo?
+  [ ] ¿La emoción que quiero transmitir coincide con el acto narrativo?
+  [ ] ¿Esto ya lo hizo otro mod? Si sí, ¿cómo lo estoy superando?
+
+  Si dudás en una sola, no lo pongas. La duda es el primer síntoma de ruido.
+
+
+================================================================================
+  13. FRASE DE CIERRE
+================================================================================
+
+  El mejor modchart no es el que tiene más efectos.
+  Es el que tiene MENOS efectos, pero cada uno aparece EXACTAMENTE
+  en el momento en que el cerebro del jugador lo está pidiendo.
+
+  La estética perfecta para Chaotic Hero no es "más glitch".
+  Es "el glitch correcto, en el frame correcto, por la razón correcta".
+
+  El jugador no debería decir "qué lindo modchart".
+  Debería decir "no sé qué acabo de jugar, pero necesito jugarlo de nuevo".
+
+  Eso es Pibby. Eso es Chaotic Hero.
+
+================================================================================
+  FIN DEL ART BIBLE
+================================================================================

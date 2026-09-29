@@ -1,0 +1,1048 @@
+==============================================================
+PGM28/CHIMERA ENGINE — PENDIENTES INMEDIATOS (agregar arriba del todo)
+==============================================================
+
+--------------------------------------------------------------
+TAREA 1 — VERIFICAR Y LIMPIAR ARCHIVOS OBSOLETOS Y RESIDUOS DEL RENAME
+--------------------------------------------------------------
+Contexto: ronda 122 renombró pgm28.* -> chimera.* (carpetas, paquetes,
+claves de save, ID de motor). Pueden quedar residuos que rompan mods
+viejos o ensucien el source.
+
+A) Búsqueda de residuos del rename en código fuente:
+   grep -rn "pgm28" source/ assets/ Project.xml scripts/ \
+     --include="*.hx" --include="*.lua" --include="*.xml" \
+     --include="*.frag" --include="*.json" --include="*.txt"
+   Filtrar falsos positivos conocidos:
+   - _notas_pgm28 (carpeta de documentación, se conserva a propósito)
+   - "pgm28EngineVersion" en Mods.hx (compat con packs.json viejos)
+   - "pgm28_legacy" (string de formato de chart, se conserva)
+   - "chimera_legacy" (nuevo formato, correcto)
+   - comentarios históricos ("en pgm28 era X")
+
+B) Búsqueda de residuos en mods instalados:
+   grep -rn "pgm28\." mods/*/scripts/ mods/*/custom_events/ \
+     mods/*/custom_notetypes/ mods/*/stages/ 2>/dev/null
+   Si aparece algo como getPropertyFromClass('pgm28.backend.X', ...)
+   o import pgm28.backend.Y, agregar alias en resolveClassSafe
+   (HScriptManager.hx):
+     if (StringTools.startsWith(className, "pgm28."))
+         className = "chimera." + className.substr(6);
+
+C) Archivos obsoletos a revisar (borrar o mover a _notas/):
+   - translateRunHaxeCodePatterns en HScriptManager.hx — marcado
+     OBSOLETO por comentario propio (reemplazado por execHaxeCode),
+     ~200 líneas de código muerto.
+   - stripRunHaxeCodeBlocks (mismo motivo, mismo archivo).
+   - Backups sueltos .bakNN dentro de source/ (la regla de ronda 95
+     dice: backups van a _notas/backup_fuentes/<ronda>.tgz, no .bak).
+   - Referencias a "PGM28Engine.exe" en docs/logs que ya no aplican
+     (ahora ChimeraEngine.exe).
+
+D) Verificar loaders específicos:
+   - Paths.getSavePath() -> "ChimeraEngine" (ya cambiado en r122,
+     confirmar que CoolUtil.hx no tenga copia legacy).
+   - FlxSave keys: chimera_settings / chimera_scores / chimera_mods /
+     chimera_achievements (confirmar que ninguna clase nueva use
+     pgm28_*).
+   - Mods.getDetectedEngine() -> devuelve "chimera" en vez de "pgm28"
+     (verificar que ningún mod compare == "pgm28").
+
+E) Reportar en este archivo: qué se encontró, qué se borró, qué se
+   conserva a propósito y por qué.
+
+--------------------------------------------------------------
+TAREA 2 — LÍMITE DE 125 SECCIONES 
+--------------------------------------------------------------
+Regla nueva: el archivo faltantes_pgm28engine.txt desde ahora, cada 50 
+secciones documentadas. Al superar ese límite:
+   - Mover las secciones más antiguas (las primeras) a
+     _notas/historial_pgm28engine_<año>.txt
+   - Dejar en el archivo principal (este)
+   - Actualizar el bloque "HISTORIAL RESUMIDO" para que apunte al
+     archivo nuevo
+   - Los pendientes activos NO se mueven: siempre quedan en el
+     principal, sin importar la antigüedad.
+
+Motivo: el archivo ya está muy grande y se hace lento de leer/parsear,
+tanto por humanos como por Claude en cada consulta. Partirlo mantiene
+el acceso rápido a lo relevante y conserva el histórico completo
+en el archivo de respaldo.
+
+--------------------------------------------------------------
+TAREA 3 — TERMINAR ANIMACIÓN DEL LOGO EN SPLASH SCREEN
+--------------------------------------------------------------
+Estado actual (ronda 123, SplashState.hx):
+- Logo aparece con fade + scale (backOut) desde 0.82 -> 1.0.
+- Sonido 'mit' se reproduce al aparecer el logo (create), no al salir.
+- Subtítulo + créditos + versión se escriben letra a letra DESPUÉS
+  de que termina la animación del logo (onComplete de la escala llama
+  a startTyping()).
+
+A terminar/pulir:
+- Definir con el usuario qué animación falta exactamente:
+  * ¿Transición de salida del logo (fade out + scale up/down)?
+  * ¿Efecto de brillo/glow pulsante sobre el logo?
+  * ¿Partículas alrededor del logo durante la animación?
+  * ¿Segunda capa del logo (una con blur/glow, la principal nítida)?
+  * ¿Movimiento del logo (flotación vertical suave / parallax con
+    el mouse)?
+- Una vez definido, implementar en SplashState.hx manteniendo:
+  * Skip con ENTER/ESPACIO/click sigue funcionando en cualquier
+    momento (ya está).
+  * Tiempo total del splash: no exceder ~4-5s antes de pasar a
+    TitleState (ya está en 1.6s de espera tras terminar de escribir).
+  * Compatibilidad con assets chimeraLogo.png ya cargado.
+
+Verificar además:
+- Que la animación no retrase el arranque total del juego si el
+  usuario no hace skip (el usuario puede querer esperar menos).
+- Que en modo lowQuality la animación se simplifique (opcional).
+
+--------------------------------------------------------------
+TAREA 4 - ver y completar la compativilidad completa de codename (mod = C:\Users\m28KING\Desktop\Chimera Engine\mods\Voiid Chronicles; que usa codename puro)
+--------------------------------------------------------------
+==============================================================
+RONDA 124 — tarea programada, MODO IMPLEMENTACIÓN (no hay bloque "REGLA VIGENTE"; el archivo fue reescrito por el usuario)
+TAREA 1 (residuos del rename + código obsoleto). Backup: _notas/backup_fuentes/r124_HScriptManager_antes.hx
+==============================================================
+HECHO:
+- HScriptManager.hx: borradas líneas 1699-2030 del original (código muerto, 0 llamadas en source/):
+  translateRunHaxeCodePatterns (+2 bloques de doc), stripRunHaxeCodeBlocks y findMatchingCallEnd
+  (solo la usaba stripRunHaxeCodeBlocks). Llaves/paréntesis del bloque borrado balanceados. 9301 -> 8969 líneas.
+  Quedan comentarios históricos que los nombran (líneas ~57, 938, 1206, 1893-94, FixRHC.hx:14): inofensivos.
+RESULTADO DE BÚSQUEDAS:
+- A) "pgm28" en source/: solo comentarios que citan faltantes_pgm28engine.txt (conservar) y compat
+  Mods.hx:61/559 pgm28EngineVersion (conservar a propósito). assets/*/shaders/S.frag: comentario "PGM28 r98" (inofensivo).
+  Sin strings "pgm28"/'pgm28' en código.
+- B) Mods instalados (bin/windows/bin/mods): sin referencias a pgm28.* en scripts -> no hace falta alias en resolveClassSafe.
+- C) Sin .bak dentro de source/. Queda Project.xml.bak66 en la raíz (fuera de source; mover a _notas/backup_fuentes si se desea).
+- D) CoolUtil.getSavePath() = 'ChimeraEngine' OK. Claves FlxSave: chimera_settings/_scores/_mods/_achievements OK.
+OBSERVACIÓN (no cambiado, decidir): ClientPrefs (chimera_settings) y Mods (chimera_mods) llaman SafeSave.bind SIN localPath
+  -> se guardan en la carpeta de <company> de Project.xml; Highscore/Achievements usan getSavePath() ('ChimeraEngine').
+  Dos carpetas de guardado distintas. Unificar rompería settings actuales (ya empezaron de cero en r122, costo bajo).
+A PROBAR: compilar (lime build windows). Error esperado: ninguno; si aparece "Unknown identifier" relacionado, restaurar backup.
+PENDIENTES: Tarea 2 (partir faltantes_pgm28engine.txt, 3265 líneas / 331 KB), Tarea 3 (splash: definir animación con usuario),
+  Tarea 4 (Codename / Voiid Chronicles).
+
+==============================================================
+RONDA 125 — tarea programada, MODO IMPLEMENTACIÓN (sin bloque "REGLA VIGENTE"). TAREA 2 (partir faltantes_pgm28engine.txt).
+Sin cambios en source/. Backup: _notas/backup_fuentes/r125_faltantes_pgm28engine_antes.txt (331 KB, 3265 líneas).
+==============================================================
+HECHO:
+- faltantes_pgm28engine.txt: conserva cabecera, bloque REGLA LEVANTADA, las 50 sesiones más recientes (r66..r115),
+  HISTORIAL RESUMIDO y rondas 89/116-123. 3265 -> ~1245 líneas, 331 KB -> 132 KB.
+- NUEVO _notas/historial_pgm28engine_2026.txt: sesiones r32..r66(parte "Correcciones log y consola"), texto íntegro.
+- En el principal, bloque "SECCIONES ANTIGUAS MOVIDAS" con los pendientes de código/diseño de las rondas movidas
+  (hN = línea en el historial). Las pruebas "PENDIENTE (usuario): recompilar" quedaron solo en el historial.
+- HISTORIAL RESUMIDO apunta al archivo nuevo.
+- Triage por grep: ya resueltos FPS counter, volumen persistente, lowPriority, stageUI.
+PENDIENTES ABIERTOS (del bloque trasladado, sin verificar): Paths.dumpExclusions ruta freakyMenu/breakfast; alias "alt"
+  en NoteType.applyBuiltIn; eventos ZoomCamera/SetCameraBop nativos; rebind de gamepad; colisión de ids de script mismo
+  formato; hot reload de gemelas; GameOver estilo Psych (addLuaSprite isDead); CS 2.0 playtest F5/F6; .rar/.7z tienda.
+REGLA aplicada: al superar 125 sesiones volver a mover las más antiguas (dejar 50) al historial del año.
+SIGUEN: compilar r124 (HScriptManager), Tarea 3 (splash: definir animación con usuario), Tarea 4 (Codename/Voiid Chronicles).
+
+==============================================================
+RONDA 126 — tarea programada, MODO IMPLEMENTACIÓN (sin bloque "REGLA VIGENTE"). TAREA 4 (Codename / Voiid Chronicles).
+Backup: _notas/backup_fuentes/r126_antes.tgz (CnScriptPack.hx, LoadingState.hx). Typecheck: función aislada con stubs
+  (haxe 4.3.3 --interp) contra el multikeyData.xml real: OK (12 grupos; 9K -> índice 8, singDirs [0,1,2,3,2,0,1,2,3]).
+==============================================================
+MÉTODO: análisis estático de identificadores sueltos en los .hx de juego de VC (songs/, content/*/songs, stages, characters,
+  events; sin data/states) contra CnGame + PlayState + variables definidas por los propios scripts del pack.
+BUG ENCONTRADO: LoadingState.skipFiles saltea multikey.hx y vcModcharts.hx (reemplazo nativo), pero OTROS scripts del pack
+  leen sus variables públicas -> "Unknown variable" (CustomInterp.resolve cae a EUnknownVariable):
+  | Script                         | Uso                                                        | Efecto antes                           |
+  | songs/vcNoteTypes.hx postUpdate| multikeySingDirs[getKeyCountIndex(..)] por nota especial   | error por frame, resto de postUpdate cortado |
+  | songs/vcUI.hx updateNoteSkin   | getKeyCountIndex, strumLineNoteScales, multikeyStrumAnims  | evento de cambio de skin de notas fallaba |
+  | V1 Burnout/scripts/burnout.hx  | if (modcharts) en stepHit                                   | error por step: sin note trail, sin shakes/secciones |
+  | V1 Sporting/scripts/Sporting.hx| showOnlyStrums = ...                                        | inofensivo (var local), queda compartida ahora |
+  | stages Rejected.hx/GodFDBG.hx, V2 v2echos.hx | colorswapShader                              | error en update del stage / ecos       |
+HECHO:
+- CnScriptPack.installSkippedShims() (nuevo, llamado en LoadingState.loadCodenameSongScripts tras skipFiles):
+  * Si el mod trae songs/vcModcharts.hx: publicVariables modcharts=true, opponentPlay=false, showOnlyStrums=false,
+    colorswapShader=null (el colorswap real lo aplica VCModchart; null = rama "sin shader" de los scripts).
+  * Si el mod trae data/scripts/multikey.hx: parsea data/multikeyData.xml (CnAssets.getText) igual que loadMultikeyData y
+    publica multikeyScales/Widths/Offsets/SingDirs/SplashIDs/StrumAnims/NoteAnims/XML, strumLineKeyCounts/NoteScales/
+    SwagWidths, maniaChanges, getCappedKeyCount(id), getKeyCountIndex(id) (keyCount = PlayState.instance.keyCount, único
+    en Chimera; tope = grupos del XML; actualiza strumLineNoteScales[id]/SwagWidths[id] en el lugar).
+  * Nunca pisa una variable ya publicada; otros mods Codename no se afectan (condición por archivo existente).
+A PROBAR (usuario): compilar. Freeplay -> Burnout (V1): log sin "Unknown variable modcharts"; note trail en steps 614-638.
+  Canción VC con notas especiales (noteTypesV2/V3): log sin error de getKeyCountIndex en postUpdate. Rejected (Extras).
+  Log esperado: "[CnScriptPack] shims de multikey.hx instalados (12 grupos de teclas)".
+INCERTIDUMBRE: v2echos asigna echo.sprite.shader = colorswapShader (null) -> ecos sin colorswap (antes: error). Exponer el
+  shader real requiere un wrapper con .hue sobre el FlxRuntimeShader de VCModchart (pendiente, bajo).
+PENDIENTES NUEVOS (Codename/VC, del mismo análisis):
+- vcUI.hx updateUI asigna introSprites/introSounds (campos de PlayState de Codename): en Chimera quedan como var del script,
+  el countdown no usa la skin UI de Voiid. Mapear a la cuenta regresiva del engine (CnGame + PlayState countdown).
+- data/global.hx y data/discord.hx no se cargan (ModsFolder/DiscordUtil/WindowUtils sin alias): OK a propósito
+  (content/ nativo desde r87); si algún día se cargan, agregar alias no-op.
+- Black screen al entrar a canciones VC desde el freeplay base (r112): sigue esperando log de consola.
+SIGUEN: compilar r124 + r126, Tarea 3 (splash: definir animación con usuario).
+
+==============================================================
+RONDA 127 — tarea programada, MODO IMPLEMENTACIÓN (sin bloque "REGLA VIGENTE"). TAREA 4 (Codename / Voiid Chronicles):
+countdown con introSprites/introSounds (pendiente de r126). Backup: _notas/backup_fuentes/r127_antes.tgz (CnGame.hx, PlayState.hx).
+==============================================================
+CAUSA: vcUI.hx updateUI() asigna introSprites/introSounds (campos de PlayState de Codename). En Chimera no existían en
+  CnGame ni PlayState -> CustomInterp.setVar los guardaba como var local del script; el countdown usaba ready/set/go base.
+HECHO:
+- CnGame.hx: public var introSprites = [null, "game/ready", "game/set", "game/go"] e introSounds = ["intro3","intro2",
+  "intro1","introGo"] (defaults de Codename). La asignación suelta del script cae en parentInstance (CnGame) vía setVar.
+- PlayState.hx: cnCountdownTick(step, soundName) nuevo; doCountdownTick lo prueba primero si CnGame.current != null.
+  introSprites[step] null = solo sonido (tick 0); imagen en camHUD, screenCenter, fade alpha 1 crochet cubeInOut
+  (PlayState.countdown de Codename). Si falta ALGUNA imagen no nula (_uiImageExists) -> return false -> countdown de Psych/
+  texto como antes. Sonido: introSounds[step] si existe sounds/<k>.ogg, si no el sonido base. onCountdownTick(step) igual.
+  Se relee en cada tick -> el evento "Change UI Skin" (updateUI) también cambia el countdown de un reinicio.
+- Assets base de Chimera NO tienen images/game/ready.png -> mods Codename que no traen game/ready siguen igual que antes.
+VERIFICADO EN DISCO: VC trae images/game/voiid/{ready,set,go}.png y sounds/voiid/intro3.ogg.
+A PROBAR (usuario): compilar. Canción de VC: countdown con imágenes/sonidos "voiid/". Canción Psych: countdown sin cambios.
+AMPLIADO (misma ronda): evento onCountdown / onPostCountdown de Codename (CountdownEvent) vía CnScriptPack.event con
+  CnEvent {swagCounter, scale, soundPath, spritePath, volume, antialiasing, sprite, sound, spriteTween}: cancel() evita
+  imagen y sonido; soundPath null/"" = sin sonido (Codename). Caso real: V1 "Light It Up" liu.hx cancela todo el countdown
+  (e.cancel() + soundPath = ""). CN_EVENT_CALLBACKS ya filtra la llamada Psych sin CnEvent -> sin doble llamada.
+A PROBAR extra: Light It Up (V1): countdown invisible y mudo.
+INCERTIDUMBRE: introLength (Codename) no soportado (4 ticks fijos). liu.hx onPostStartCountdown (songPosition = -1000)
+  no se llama en Chimera (grep sin resultados) -> el inicio de Light It Up dura el countdown normal. Sin haxe en la VM:
+  no hubo typecheck; revisar por compilación (Dynamic -> Float/String en ev.get).
+PENDIENTES NUEVOS: onPostStartCountdown de Codename (llamar tras beginCountdownSequence) + introLength (baja).
+SIGUEN: compilar r124 + r126 + r127, Tarea 3 (splash: definir animación con usuario).
+
+==============================================================
+RONDA 128 — tarea programada, MODO IMPLEMENTACIÓN (sin bloque "REGLA VIGENTE"). TAREA 4 (Codename / Voiid Chronicles):
+onPostStartCountdown (pendiente de r127). Backup: _notas/backup_fuentes/r128_antes.tgz (PlayState.hx, CnStatics.hx).
+  (r128_antes_CnStatics.tgz.dup = copia redundante solo de CnStatics; se puede borrar.)
+==============================================================
+CAUSA: liu.hx (V1 Light It Up) define onPostStartCountdown() { Conductor.songPosition = -1000; }.
+  1) Chimera nunca llamaba onPostStartCountdown.
+  2) CnConductor.songPosition era (get, never): la asignación desde script fallaba/no hacía nada.
+HECHO:
+- CnStatics.hx CnConductor: songPosition (get, set); set_songPosition escribe Conductor.songPosition.
+- PlayState.beginCountdownSequence (rama sin skipCountdown, tras crear playT): si CnGame.current y CnScriptPack.current
+  != null -> CnScriptPack.current.call("onPostStartCountdown") en try-catch. Si cambió songPosition y playT no terminó:
+  playT.reset(max(0, -songPosition/1000)) (Codename arranca la canción cuando songPosition pasa 0).
+  Mods Psych/V-Slice: sin cambios (condición CnGame.current). Timers de ticks 0-3 siguen igual (liu los cancela
+  con e.cancel() mientras songPosition < 6000).
+VERIFICADO: FlxTimer.reset(NewTime) y .finished existen en flixel 5.x. Sin haxe en la VM: sin typecheck.
+A PROBAR (usuario): compilar. Light It Up (V1): canción arranca ~1s tras el fade negro; log
+  "[PlayState] onPostStartCountdown movió songPosition a -1000; canción en 1s". Canción Psych: countdown sin cambios.
+INCERTIDUMBRE:
+- Pausa durante ese 1s: restartCountdownFromStep reprograma con el countdownStep (no con songPosition) -> reanuda con
+  la duración normal restante. Bajo impacto.
+- Ticks del countdown posteriores al inicio de la canción siguen disparándose (igual que Codename, que tampoco los corta).
+- CustomInterp.set con Class: si staticFieldsOf(CnConductor) no lista "songPosition", cae a classFallbacks ->
+  Conductor directo (también correcto).
+PENDIENTES: introLength de Codename (baja; liu lo tiene comentado).
+SIGUEN: compilar r124 + r126 + r127 + r128, Tarea 3 (splash: definir animación con usuario).
+
+==============================================================
+RONDA 129 — tarea programada, MODO IMPLEMENTACIÓN (sin bloque "REGLA VIGENTE"). Revisión por lectura r127/r128 +
+bug de Paths.dumpExclusions (pendiente h41). Backup: _notas/backup_fuentes/r129_antes.tgz (Paths.hx).
+==============================================================
+REVISIÓN r127/r128 (diff contra r127_antes.tgz / r128_antes.tgz), sin haxe en la VM:
+  | Punto                                  | Verificado                                                         | Resultado |
+  | cnCountdownTick (PlayState)            | _uiImageExists, countdownSprites, ModContext.activeModDir,         | OK        |
+  |                                        | Paths.image/sound/exists(?modDir), CnEvent(new/get/set/cancelled), |           |
+  |                                        | CnScriptPack.current.event, GameplayCallbacks.onCountdownTick,     |           |
+  |                                        | imports FlxTween/FlxEase/FlxSprite                                 |           |
+  | onPostStartCountdown (PlayState ~2181) | playT en scope de beginCountdownSequence, CnScriptPack.call(name)  | OK        |
+  | CnConductor.songPosition (get,set)     | Conductor.songPosition es var static simple                        | OK        |
+  Sin errores de compilación probables detectados.
+BUG CORREGIDO (h41): getSoundPath devuelve "assets/music/freakyMenu.ogg" (candidato 'assets/$fullPath') para la música
+  base, que NO estaba en dumpExclusions ("assets/shared/music/..." y "music/..." nunca coinciden) -> clearStoredMemory
+  hacía snd.close() del Sound de freakyMenu/breakfast aunque siguiera sonando (menú/pausa) y lo recargaba del disco.
+HECHO (Paths.hx):
+  - dumpExclusions += "assets/music/freakyMenu.ogg", "assets/music/breakfast.ogg".
+  - _isDumpExcluded(key) nuevo: lista + sufijo /music/freakyMenu.ogg | /music/breakfast.ogg (overrides en mods/, con
+    '\' normalizado). Reemplaza dumpExclusions.contains(key) en clearUnusedMemory (x2) y clearStoredMemory (x2).
+    excludeAsset() sin cambios.
+A PROBAR (usuario): compilar. Menú -> Freeplay -> canción -> salir: la música del menú no se corta/reinicia por la
+  limpieza; pausa con breakfast sin glitch al reanudar varias veces.
+TRIAGE (pendientes viejos ya resueltos, borrar de la lista): alias "alt" en NoteType (quitado r75, NoteType.hx:118);
+  ZoomCamera/SetCameraBop nativos (Song.hx:886/891 + EventSystem.hx:125, r62/r75).
+SIGUEN ABIERTOS (del bloque trasladado r125): rebind de gamepad; colisión de ids de script mismo formato; hot reload de
+  gemelas; GameOver estilo Psych (addLuaSprite isDead); CS 2.0 playtest F5/F6; .rar/.7z tienda; introLength Codename.
+SIGUEN: compilar r124 + r126 + r127 + r128 + r129, Tarea 3 (splash: definir animación con usuario).
+
+==============================================================
+RONDA 129 — tarea programada, MODO IMPLEMENTACIÓN (sin bloque "REGLA VIGENTE"). TAREA 4 (Codename / Voiid Chronicles):
+callbacks onStageChanged / onCharactersChanged. Backup: _notas/backup_fuentes/r129_antes.tgz (PlayState.hx).
+==============================================================
+MÉTODO: callbacks definidos en los .hx de VC vs. llamadas en source/. Faltaban (0 llamadas): onVocalsResync, onFocus,
+  onStagePreload, onCharactersPreload, postStateSwitch, onPlayStateUpdate, onStageChanged, onCharactersChanged.
+  - onStagePreload/onCharactersPreload: solo los llama characterAndStageChanges.hx/vc.hx (salteado, nativo r88) -> OK.
+  - postStateSwitch (global.hx) / onPlayStateUpdate (discord.hx): no se cargan a propósito (r126) -> OK.
+CAUSA: characterAndStageChanges.hx está en skipFiles (Change Stage/Characters nativos desde r88), pero era quien avisaba
+  scripts.call("onStageChanged"/"onCharactersChanged"). wiik3punching.hx (V2: Fisticuffs, King Hit, TKO — los 3 tienen
+  Change Stage/Characters) recalcula ahí defaultBFX/Y y defaultMattX/Y y punchingEnabled -> tras el cambio, el punch
+  devolvía a los personajes a la posición del stage/personaje viejo.
+HECHO (PlayState.hx):
+- changeStage(): tras vcModchart.onStageChanged, si CnGame.current y CnScriptPack.current -> call("onStageChanged", [name])
+  (solo cuando el stage cambió de verdad; changeStage sale antes si name == curStage).
+- triggerEvent(): en el bloque "Change Character", misma condición -> call("onCharactersChanged", [slID, value2]);
+  slID Codename: dad/opponent/"1" -> 0, gf/girlfriend/"2" -> 2, resto -> 1 (misma resolución Psych de handleChangeCharacter).
+  Mods Psych/V-Slice: sin cambios (condición CnGame.current). Sin haxe en la VM: sin typecheck (solo APIs ya usadas en r128).
+A PROBAR (usuario): compilar. Fisticuffs / TKO (V2): tras el Change Stage/Characters, el punch no teletransporta a BF/Matt.
+INCERTIDUMBRE / PENDIENTES NUEVOS:
+- vcUI.hx onCharactersChanged usa iconP2.setIcon(dad.getIcon()), dad.iconColor, healthBar.createFilledBar: no existen en
+  Chimera (HealthIcon solo changeIcon; Character sin getIcon/iconColor) -> ahora deja un trace de error por cambio
+  (atrapado en callCodenameRaw; icono/barra ya los actualiza changeCharacterInPlace). Arreglo: shims Codename
+  HealthIcon.setIcon(x)->changeIcon, Character.getIcon()->healthIcon, Character.iconColor (Null<Int> desde healthbar_colors),
+  healthBar.createFilledBar (media).
+- Change Characters multi-nombre ("a,b"): Song.hx solo toma el primero; value2 llega con un nombre (Codename pasa la lista).
+- onVocalsResync (songs/vc.hx: pitch con songSpeed != 1) y onFocus (video event.hx: pausa/reanuda video) sin llamar (baja).
+SIGUEN: compilar r124 + r126 + r127 + r128 + r129, Tarea 3 (splash: definir animación con usuario).
+
+==============================================================
+RONDA 129 — sesión con el usuario. COMPILACIÓN r124 + r126 + r127 + r128: OK (solo warnings WDeprecated, sin errores).
+Backup: _notas/backup_fuentes/r129_antes.tgz.
+==============================================================
+HECHO (limpieza de warnings propios; renombres 1:1, misma firma en flixel 5.7 FlxPointer / haxe 4):
+- HScriptManager.hx:6825/6831 getMouseX/Y: FlxG.mouse.getScreenPosition(cam) -> getViewPosition(cam).
+- ModStoreState.hx:610: FlxG.mouse.getScreenPosition(camHUD) -> getViewPosition(camHUD).
+- PsychUISlider.hx:88: FlxG.mouse.getPositionInCameraView(camera) -> getViewPosition(camera).
+- LiveBackground.hx:151: FlxG.mouse.screenX/screenY -> viewX/viewY.
+- ScriptStringTools.hx:29-30: StringTools.quoteUnixArg/quoteWinArg -> haxe.SysTools.quoteUnixArg/quoteWinArg.
+NO TOCADO: flxanimate 4.0.0 (FlxAnimate.hx 657/672/738: subtractPoint/addPoint/copyFromFlash) = librería de terceros.
+A PROBAR (usuario): recompilar (esperado: solo quedan los 3 warnings de flxanimate) y las pruebas en juego de r126-r128
+  (Burnout, notas especiales VC, Rejected, countdown voiid, Light It Up, canción Psych).
+
+==============================================================
+RONDA 130 — sesión con el usuario. TAREA 3 (splash): logo armado por partes. Backup: _notas/backup_fuentes/r130_antes.tgz.
+==============================================================
+HECHO:
+- assets/images/splash/logo_*.png (17 recortes de chimeraLogo.png por componentes conexos de alfa; recomposición
+  verificada contra el original, diferencia máx. 1/255): hornL, hornR, mane, face, c, h, i, m, e, ra (R y A se tocan),
+  pen, e2, n, g, i2, n2, e3.
+- SplashState.hx: PARTS (nombre + esquina en el PNG original), buildParts(sc, left, top) y animateParts(sc).
+  Orden: melena gira y crece (0.1s) -> cara pop (0.55s) -> cuernos desde los lados (0.8s) -> CHIMERA cae letra a letra
+  (1.0s, +0.07) -> pluma se dibuja de izq. a der. (1.45s) -> ENGINE sube (1.6s, +0.05) -> startTyping a 2.25s.
+  Falta de alguna parte (Paths.image null o getDefaultGraphic) -> logo entero con la animación anterior.
+  Skip (ENTER/ESPACIO/click) sin cambios.
+INCERTIDUMBRE: splash total ~6.5s sin skip (antes ~5.3s); si molesta, bajar la espera final 1.6 -> 1.0.
+CRASH AL INICIAR (reportado por el usuario, ronda 129): sin crash_reports/ en bin; revisado SplashState sin causa
+  visible. Pendiente log: ChimeraEngine.exe > log_arranque.txt 2>&1.
+A PROBAR (usuario): compilar (copia assets/images/splash a bin); ver el armado del logo; si sigue crasheando, mandar el log.
+
+==============================================================
+RONDA 131 — sesión con el usuario. CRASH AL INICIAR (WinDbg). Backup: _notas/backup_fuentes/r131_antes.tgz.
+==============================================================
+DUMP: Access violation c0000005 en hilo secundario (0:005) dentro de lime.ndll (OpenAL Soft embebido):
+  lime!hid_error+0x1fa7dc  mulps xmm0,[rcx]  (rcx = ...908, no alineado a 16) <- alIsFilter+0x6212 <- alIsExtensionPresent
+  <- alIsEffect <- BaseThreadInitThunk. Es el hilo mezclador de OpenAL (no código Haxe -> por eso no hay crash_reports/).
+CAUSA (CONFIRMADA por el usuario: tenía Realce de Bajos = 10%): único uso de EFX en el engine = Enhancements.hx (r117): ecualizador en slot auxiliar + AUXILIARY_SEND_FILTER
+  en cada FlxSound; con "Realce de Bajos"/"Claridad de Sonido" > 0 guardados se activa en el primer sonido (splash 'mit').
+  Los símbolos del stack son solo los exports más cercanos; el procesamiento exacto (EQ/biquad) no está confirmado.
+HECHO:
+- Enhancements.hx: bloques EFX bajo #if (cpp && lime_openal && CHIMERA_EFX) -> sin el define, updateAudio no hace nada.
+- OptionsState.hx: opciones "Realce de Bajos" y "Claridad de Sonido" ocultas salvo -D CHIMERA_EFX. Los valores guardados
+  quedan en gameplaySettings sin efecto.
+A PROBAR (usuario): compilar y arrancar. Si SIGUE crasheando con el mismo stack -> no era EFX: siguiente sospechoso
+  AudioManager (hxaudio/asio, enable_asio) o VolumeTray/EQ; mandar nuevo kb.
+PENDIENTE: si se quiere EQ de nuevo, hacerlo sin EFX (filtro en hxaudio) o con lime/OpenAL Soft actualizado.
+
+==============================================================
+RONDA 132 — sesión con el usuario. EQ propio con hxaudio: EVALUADO, NO VIABLE. Sin cambios en source/.
+==============================================================
+hxaudio 0.1.0 (corecathx): wrapper de grig.audio = motor de SALIDA propio (AudioEngine/AudioOutput a 48 kHz, OggPlayer
+  con stb_ogg_sound). No filtra el audio de OpenAL/FlxSound: usarlo para el EQ exige sacar TODO el audio (música, voces,
+  SFX de mods, videos) de FlxG.sound -> rompe playSound/playMusic de mods, sync con Conductor/watchdog y la regla
+  "no tocar el backend de audio". Descartado.
+ALTERNATIVA PROPUESTA (sin dependencias): EQ offline sobre PCM. lime 8.3.2 AudioBuffer.fromFile decodifica completo
+  (data:UInt8Array, bitsPerSample, channels, sampleRate) -> aplicar low-shelf/high-shelf biquad al cargar en
+  Paths (Sound.fromFile, línea ~491) antes de cachear. Costos: el cambio de valor aplica al recargar el audio;
+  ~50-150 ms extra por Inst largo; hay que invalidar caché de sonidos al cambiar el valor. ESPERA confirmación.
+
+==============================================================
+RONDA 133 — sesión con el usuario. EQ PROPIO (confirmado por el usuario, alternativa de r132).
+Backup: _notas/backup_fuentes/r133_antes.tgz (Enhancements.hx, OptionsState.hx, Paths.hx, CacheManager.hx).
+==============================================================
+HECHO:
+- NUEVO source/chimera/backend/AudioEQ.hx: loadSound(path) = AudioBuffer.fromFile + process + Sound.fromAudioBuffer
+  (si EQ apagado o falla: Sound.fromFile, igual que antes). process(): PCM 16 bits in-place, por canal, low-shelf 180 Hz
+  (0..+12 dB = Realce de Bajos 0..100%) + high-shelf 5 kHz (0..+9 dB = Claridad 0..100%), biquad RBJ S=1 en DF1,
+  pre-ganancia -(máx dB)/2 y limitador suave > 0.85. Coeficientes verificados con scipy.freqz (+11.9 dB a 50 Hz con 12 dB;
+  identidad con 0 dB).
+- Paths.sound (Sound.fromFile -> AudioEQ.loadSound) y CacheManager (precarga) usan el EQ.
+- Paths.invalidateSoundCache() (nuevo): vacía currentTrackedSounds sin cerrar (lo que suena sigue). Lo llaman
+  Enhancements.set (KEY_BASS/KEY_CLARITY) y resetAll.
+- OptionsState: "Realce de Bajos"/"Claridad de Sonido" visibles otra vez (desc: se aplica al cargar el siguiente audio).
+- El EQ con OpenAL EFX sigue apagado (#if CHIMERA_EFX); no activar ambos a la vez.
+INCERTIDUMBRE:
+- Sound.fromAudioBuffer (openfl): no verificado en el fuente (pedido acceso a C:\HaxeToolkit\haxe\lib\openfl, pendiente
+  de aprobación). Es API pública conocida de openfl 8/9; si no compila, usar Sound.fromFile y aplicar EQ sobre
+  @:privateAccess snd.__buffer.
+- CacheManager.soundCache no se invalida al cambiar el valor (precargas conservan el EQ viejo hasta limpiar caché).
+- Costo: ~2 biquads por muestra al cargar; Inst de 3 min estéreo ~16M muestras (estimado 100-250 ms extra).
+A PROBAR (usuario): compilar. Con Realce de Bajos 10% el juego arranca sin crash (splash 'mit' pasa por AudioEQ).
+  Subir bajos a 50%, entrar a una canción: graves más fuertes, sin distorsión. 0%/0% = audio idéntico al original.
+
+==============================================================
+RONDA 134 — sesión con el usuario. SPLASH: partículas + brillo. Backup: _notas/backup_fuentes/r134_antes.tgz.
+==============================================================
+HECHO (SplashState.hx):
+- Halo detrás del logo: textura radial generada (glowGraphic(256), BitmapData + setPixel32, caché FlxG.bitmap
+  "chimeraSplashGlow256"), color #7B2CF0, blend ADD, entra a 0.1s y pulsa (sin).
+- 46 partículas (18 con lowQuality): glowGraphic(32) teñidas (#7B2CF0/#B07CFF/blanco), blend ADD, suben con vaivén
+  senoidal, aparecen/se apagan en su vida (2.2-4.2s) y titilan; se reciclan (respawn). Empiezan a 0.3s.
+- Destello a 2.15s (logo armado): halo sube a 0.9 y vuelve a 0.35; 1/3 de las partículas renace como ráfaga desde
+  el logo (más grandes y rápidas).
+A PROBAR (usuario): compilar y ver splash. Ajustables: cantidad (46/18), velocidades 35-95 px/s, halo 0.35.
+
+VOIID CHRONICLES "3D" (reporte del usuario: canciones no funcionan por 3D) — AUDITORÍA, sin cambios:
+- VC no trae modelos 3D (sin .obj/.fbx/.dae/away3d/flx3d). El "3D" es la perspectiva de notas/strums de
+  data/scripts/modchartManager.hx (shaders/notePerspective.vert/.frag + perspectiveMatrix) = YA reemplazado por
+  VCModchart.hx nativo (getPerspectiveShader, ErrorHandledRuntimeShader con vertexID + perspectiveMatrix).
+- Otros .vert del mod: PerlinMirrorRepeatEffect.vert (CustomShader con vert: soportado por CodenameShader).
+- Sin log no se puede ubicar la falla. Pendiente del usuario: canción concreta + qué pasa (pantalla negra, crash,
+  notas invisibles) + log de consola (ChimeraEngine.exe > log_vc.txt 2>&1). Relacionado: pantalla negra r112.
+
+==============================================================
+RONDA 135 — sesión con el usuario. LOG VC (TESTED.txt, Krakatoa V3) + perfil F10. Backups: r135_antes.tgz
+  (CustomInterp.hx, CodenameShader.hx), r135b_antes.tgz (Mods.hx).
+==============================================================
+DEL LOG: la canción CARGA y CORRE (86 fps, frame 1.57 ms, VCModchart 4941 eventos / 17 modificadores / noteModchart=true).
+ERRORES:
+| Error | Script | Estado |
+| postCreate "Invalid field:strength" | vcNoteTypes.hx:72 (bleedShader = CustomShader("VignetteEffect")) | cortaba todo postCreate: sin vignette de drenaje, sin blur V/H en FlxG.game, sin cache glasscrack |
+| postUpdate "Invalid field:size" cada frame | vcNoteTypes.hx:189/201 | cortaba el resto de postUpdate cada frame |
+| postCreate "Null Function Pointer" | vcSongCredits.hx (createSongText de source/VCSongText.hx) | popup de créditos de la canción no aparece; causa exacta sin ubicar |
+| Motor detectado "vslice" | Mods.analyzeCompatibility | VC es Codename; un "import funkin.<otro>" sumaba vsliceHints |
+| NoteType sin script: GreedPunch, SwordGreen | LoadingState | sin comportamiento nativo |
+HECHO:
+- CustomInterp.set: uniform inexistente en FlxRuntimeShader -> CodenameShader.setMissing (guarda sin error, como
+  FunkinShader.hset de Codename); get lo devuelve. Trace ÚNICO por shader.uniform con largo del frag y campos de data
+  -> el próximo log dice por qué VignetteEffect no expone "strength" (el .frag SÍ lo declara: frag vacío/no leído,
+  shader equivocado o data sin parsear).
+- Mods.analyzeCompatibility: .hxc -> vslice; si no, codename cuando codenameHints >= vsliceHints. Avisos según el
+  motor final.
+TIRONES (F10): 6 de 27-89 ms en t=92-96s, casi todo "fuera" de update/draw, heap 248-249 MB estable -> probable GC de
+  hxcpp o carga de textura (VC tiene MattVoiidNEWER.png 12024x12432 y 48 de 8192). Pendiente: medir con
+  cpp.vm.Gc.memInfo en el HITCH y precargar texturas grandes en LoadingState.
+PENDIENTE USUARIO: qué "no funciona" en VC (visual): ¿notas 3D/perspectiva, shaders de cámara, popup de créditos?
+  Nuevo log tras compilar (buscar "[CodenameShader]").
+
+==============================================================
+RONDA 136 — sesión con el usuario. LOG VC 2 (TESTED.txt: Veteran + Krakatoa). CAUSA DEL "3D" ENCONTRADA.
+Backups: r136_antes.tgz (CodenameShader.hx, VCModchart.hx), r136b_antes.tgz (GraphicCacheSprite.hx),
+  r136c_antes.tgz (CustomInterp.hx).
+==============================================================
+DIAGNÓSTICO (trace de r135): "VignetteEffect": uniform "strength" no existe ... data=[...,red,size,strength,...].
+  El uniform SÍ está en ShaderData, pero setParam devolvía false -> Std.isOfType(p, ShaderParameter) es FALSE en este
+  build (probable @:generic de ShaderParameter<T>/ShaderInput<T> en hxcpp). Mismo chequeo en VCModchart.setUniform ->
+  NINGÚN uniform de los modificadores del modchart se asignaba (perspectiva/"3D" de notas sin efecto), ni los de
+  CustomShader de Codename (VignetteEffect, blur, rain, TextShader...).
+HECHO:
+- CodenameShader.paramKind(p): tipo por nombre de clase ("ShaderInput"/"ShaderParameter" contenido), acceso dinámico
+  a .value/.type/.input (Reflect.getProperty/setProperty), sin cast a la clase base. setParam/getParam reescritos.
+- VCModchart.setUniform -> CodenameShader.setParam.
+- GraphicCacheSprite.cache(Dynamic): acepta FlxGraphic (Paths.image de Chimera) -> arregla
+  "[ERROR] Could not find a image asset with ID 'FlxGraphic'" (vcNoteTypes graphicCache.cache(Paths.image("glasscrack"))).
+- CustomInterp.fcall: si sale "Null Function Pointer", trace único "[CustomInterp] Null Function Pointer: Clase.metodo()
+  no existe" y relanza -> ubica el error de vcSongCredits postCreate en el próximo log.
+- Motor detectado ya sale "codename" (r135 OK).
+REVISAR: otros usos de Std.isOfType(ShaderParameter/ShaderInput) en source -> ninguno más (grep).
+A PROBAR (usuario): compilar. Krakatoa/Veteran: notas con perspectiva/modificadores, viñeta roja al drenar vida, blur,
+  lluvia (Veteran). Log: SIN líneas "[CodenameShader] ... no existe" para uniforms declarados; buscar
+  "[CustomInterp] Null Function Pointer".
+PENDIENTES: NoteTypes sin script VoiidBullet, GreedPunch, SwordGreen (comportamiento nativo).
+
+==============================================================
+RONDA 137 — sesión con el usuario. VC Krakatoa: notas/modchart ya se ven; splashes fuera de los strums; créditos.
+Backup: r137_antes.tgz (VCModchart.hx, PlayState.hx, HScriptManager.hx).
+==============================================================
+LOG: "[CustomInterp] Null Function Pointer: Class<haxe.Json>.parse() no existe" -> vcSongCredits postCreate.
+  haxe.Json.parse/stringify son inline: sin campo en runtime (afectaba a TODO script que use Json.parse).
+HECHO:
+- NUEVO scripts/JsonShim.hx (@:keep, parse/stringify no inline). HScriptManager: global "Json" (Codename y preset
+  Psych) = JsonShim; resolveClassSafe("haxe.Json") -> JsonShim (import haxe.Json).
+- Splashes con modchart: el modchart mueve strums SOLO en el vertex shader -> splashes salían en la posición lógica.
+  PlayState.splashOwner (ObjectMap splash -> StrumNote, se llena en _spawnPsychSplash y spawnNoteSplashOn).
+  VCModchart.updateSplashShaders: cada splash visible recibe un shader de perspectiva de su lado/columna (pool
+  shaderPool), frameUV propio, screenX/Y = su centro, applyCommon + applyModifiers; al ocultarse se devuelve al pool.
+  destroy() limpia. (VC original: modchartManager.hx "fixes for splashes" splash.shader = strum.shader, comentado.)
+A PROBAR (usuario): Krakatoa: splashes sobre los strums movidos; cartel de nombre/créditos al empezar.
+PENDIENTE (confirmar con usuario): "todo corrupto / zoom sin retorno / imágenes mal posicionadas" — ahora que los
+  uniforms se aplican, Krakatoa activa MirrorRepeatWarpEffect(zoom 0.5), RaymarchDepthEffect, BloomEffect,
+  SparkEffect, Greyscale, ChromAb, Vignette en camGame/camHUD (modchart.xml líneas 20-51). Banda negra a la derecha
+  en captura 2 -> revisar tamaño de textura del filtro de cámara (openfl_TextureSize) vs ventana 1920x1080.
+
+==============================================================
+RONDA 138 — sesión con el usuario. Captura: imagen de cámara recortada en un recuadro (x~307-1010) con fondo negro,
+copias del personaje abajo ("trails del engine mal posicionados"). SIN CAMBIOS (falta dato).
+==============================================================
+HIPÓTESIS: no son trails de Chimera sino MirrorRepeatWarpEffect (Krakatoa: initShader "mirror", camera game, zoom 0.5):
+  el .frag muestrea mod(uv,1) asumiendo que openfl_TextureCoordv 0..1 = cámara completa. Si el filtro de cámara de
+  flixel stock usa otra área (bounds del contenido / escala de ventana 1920x1080 vs 1280x720), el espejo repite un
+  recorte y deja negro -> igual que la captura. El fork de flixel de Codename aplica los filtros al rect de la cámara.
+  TAMBIÉN posible: TESTED.txt no se actualizó (sigue el log de r136, 19:37) -> confirmar que r137 está compilado.
+PEDIDO AL USUARIO: canción + momento, probar en ventana 1280x720 (no maximizada), log nuevo; si hay Codename a mano,
+  captura del mismo momento para comparar.
+SI SE CONFIRMA: filtros de cámara con textura del tamaño exacto de la cámara (wrapper que renderiza camera.canvas a un
+  BitmapData width x height y aplica el shader), solo para shaders de modchart VC / CustomShader en camGame/camHUD.
+
+==============================================================
+RONDA 139 — sesión con el usuario. Log limpio (créditos OK, sin errores). Trails mal posicionados en VC.
+Backups: r139_antes.tgz (Character.hx, CharacterTrail.hx, FixRHC.hx), r139b_antes.tgz (PlayState.hx).
+==============================================================
+CAUSA: VC (vc.hx:203, characterAndStageChanges.hx:50) pone char.globalOffset -= (frameWidth*scale/2, frameHeight*scale)
+  (origen pie-centro). Chimera aplica globalOffset SOLO en Character.draw(); CharacterTrail, GhostNoteManager y FixRHC
+  copiaban char.x/y -> copias desplazadas medio ancho a la derecha y un alto hacia abajo (captura del usuario).
+HECHO:
+- Character.drawX()/drawY() = x/y + globalOffset. Usados en CharacterTrail.syncPiece, GhostNoteManager y
+  FixRHC.syncVisual.
+- PlayState.moveCamera / moveCameraToGirlfriend: + globalOffset (Codename Character.getCameraPosition lo suma; de
+  memoria, no verificado en fuente). Psych: globalOffset = 0 -> sin cambios.
+VERIFICADO: lógica de carga de VCModchart vs vcModcharts.hx original (Init/Events/defaults/tweens/startValue/DI_*):
+  equivalente. Efectos de cámara de Krakatoa (mirror, raymarch 3D, bloom, sparks, grey, chromAb, vignette) se aplican
+  como en el original; sin referencia visual no se puede afirmar que el recuadro/negro sea un error.
+A PROBAR: trails pegados al personaje; cámara centrada en los personajes de VC. Canción Psych: sin cambios.
+
+==============================================================
+RONDA 140 — sesión con el usuario. BUG: Pausa -> Opciones -> al salir iba a TitleState. Backup: r140_antes.tgz.
+==============================================================
+HECHO (como Psych OptionsState.onPlayState):
+- OptionsState: static onPlayState + playStateModDir. Al salir (back): si onPlayState y PlayState.SONG != null ->
+  LoadingState.isRestart = true, releaseSwitchLock(), loadAndSwitch(PlayState.SONG, modDir) (mismo camino que
+  PlayState.resetSong sin la instancia). Si no, TitleState como antes.
+- PauseSubState.openOptions: marca onPlayState = true y guarda ModContext.activeModDir antes del switch.
+INCERTIDUMBRE: la limpieza de scripts/shaders de la canción depende de PlayState.destroy() al pasar a Opciones
+  (resetSong hace unloadAll explícito). Si al volver aparecen scripts duplicados, agregar la misma limpieza en openOptions.
+A PROBAR: Pausa -> Opciones -> cambiar algo -> ESC: vuelve a cargar la canción desde el inicio con los ajustes nuevos.
+  Opciones desde el menú principal: sigue volviendo al título.
+
+==============================================================
+RONDA 141 — sesión con el usuario. Propuesta: trails/splashes en la posición VISUAL cuando un modchart mueve todo.
+Backup: r141_antes.tgz (CharacterTrail.hx).
+==============================================================
+ANÁLISIS: los modcharts de Codename/VC mueven por GPU, no cambian x/y:
+  - Shaders de cámara (mirror, raymarch...): transforman TODO lo que dibuja esa cámara, trails incluidos, si el trail
+    está en la misma cámara y en la posición real de dibujo (r139: drawX/drawY con globalOffset).
+  - Shaders por sprite (notas/strums: notePerspective): cada objeto necesita el MISMO shader -> r137 splashes.
+  Calcular la posición visual en CPU no es viable en general (código GLSL arbitrario del mod); compartir la
+  transformación es exacto y solo actúa cuando el objeto de origen tiene shader (= detección automática).
+HECHO: CharacterTrail.syncPiece y GhostNoteManager copian target.shader -> la copia recibe la misma transformación.
+A PROBAR: con build r137+r139+r141, trails y splashes alineados en Krakatoa; si algo sigue corrido, captura + segundo.
+
+==============================================================
+RONDA 142 — sesión con el usuario. Quitar trail/ghost por nota doble o 2 animaciones a la vez. Backup: r142_antes.tgz.
+==============================================================
+HECHO: PlayState ya no crea GhostNoteManager (ghostManager = null; usos protegidos en líneas ~1563, 3562, 4140, 5811).
+  Efecto extra: markGhostNotes ya no cambia noteType a "ghost"/"ghost_gf" ni pone noAnimation = true en la 2ª nota
+  de cada acorde (pisaba note types de mods y quitaba animaciones de canto).
+SE CONSERVA: CharacterTrail normal (timeBased, motion blur, movimientos) de bf/dad/gf.
+PENDIENTE (opcional): borrar la clase GhostNoteManager de CharacterTrail.hx si no se va a usar más.
+
+==============================================================
+RONDA 143 — sesión con el usuario. ZOOM SIN RETORNO (voidmatt/Banger, modcharts con doTweenZoom). Backup: r143_antes.tgz.
+==============================================================
+CAUSAS (PlayState.update / beatHit):
+  1) El retorno de camGame.zoom a defaultCamZoom solo corría con la opción "zoom por beat" (cachedCameraZoomOnBeat).
+  2) Con zoom < default se forzaba camGame.zoom = defaultCamZoom cada frame (peleaba con doTweenZoom 0.05/0.2).
+  3) Bass zoom sumaba el offset COMPLETO cada frame -> sin lerp de retorno crecía sin límite.
+HECHO:
+- Mods (psychCompatHud): Psych exacto: if (camZooming) camGame.zoom = lerp(defaultCamZoom, zoom, exp(-dt*3.125*decay)),
+  independiente de la opción; bop en beatHit como Psych (camGame +0.015*mult, camHUD +0.03*mult, tope 1.35, solo con
+  la opción activa). Contenido base: comportamiento Chimera sin cambios.
+- Bass zoom: aplica solo la diferencia con el frame anterior (_bassZoomApplied).
+NOTA voidmatt/Banger: script de engine Voiid/VS Matt (API Kade de actores; setupShaders no definido en el mod) -> capa
+  Kade de modchart sigue PENDIENTE (ronda 55x); el zoom ya no queda trabado.
+
+==============================================================
+RONDA 144 — sesión con el usuario. ESTÉTICA DE LoadingState. Backup: r144_antes.tgz (LoadingState.hx, SplashState.hx).
+==============================================================
+HECHO: fondo menuI oscurecido/teñido con zoom lento pingpong; halo violeta pulsante (SplashState.glowGraphic, ahora
+  public); 26 partículas (10 lowQuality) que suben con vaivén y titileo; subtítulo "mod · dificultad"; barra con marco,
+  relleno por scale.x animado (antes makeGraphic por tarea), brillo en la punta y porcentaje; logo pequeño flotando
+  abajo a la derecha. Todo en try-catch; sin assets nuevos.
+
+PENDIENTE (ronda 145): "mirror / duplicaciones de pantalla": falta caso concreto (mod, canción, segundo, captura) para
+  distinguir efecto legítimo (MirrorRepeat/raymarch) de error de mapeo UV del filtro de cámara.
+
+==============================================================
+RONDA 145 — sesión con el usuario. Krakatoa: splashes siguen sin moverse con las notas visuales. Backup: r145_antes.tgz.
+==============================================================
+REVISADO (sin causa encontrada por lectura): splashes de Chimera salen solo por _spawnPsychSplash / spawnNoteSplashOn
+  (registrados en splashOwner desde r137); NoteSplash no toca shader; vcModchart.update corre después de super.update;
+  notePerspective.vert transforma cualquier quad con screenX/Y -> el enfoque es válido.
+HECHO: hold splashes también se registran (holdSplashOn); trazas únicas de diagnóstico en VCModchart:
+  "[VCModchart] splashes registrados: sí" y "[VCModchart] splash con perspectiva del strum (lado, columna, clase)".
+A PROBAR: compilar, Krakatoa, pasar el log. Si NO aparecen las trazas -> los splashes que se ven no son de Chimera
+  (script del mod) o updateNoteShaders no corre; si aparecen y no se mueven -> revisar orden de dibujo/uniforms.
+
+==============================================================
+RONDA 146 — sesión con el usuario. CAUSA de splashes quietos en Krakatoa. Backup: r146_antes.tgz (VCModchart.hx).
+==============================================================
+LOG r145: "splashes registrados: sí" + "splash con perspectiva del strum (lado 1, columna 3, flixel.FlxSprite)" -> el
+  shader SÍ se asignaba (splash genérico de Chimera). Captura: 4 flechas visuales movidas + 4 splashes en la posición lógica.
+CAUSA: notePerspective.vert suma el desplazamiento del modchart (x/y) a openfl_Position en espacio LOCAL, antes de
+  openfl_Matrix -> se multiplica por la escala del sprite y se rota con su ángulo. Strum: escala ~0.7, ángulo 0. Splash
+  genérico: otra escala y ángulo -90/180/0/90 -> desplazamiento distinto/rotado.
+HECHO: variante de shader para splashes (makeSplashVert, regex sobre el bloque "pos.x += x; if (downscroll)...") con
+  uniforms splashK (= strum.scale.x), splashRot (cos/sin del ángulo del splash), splashScale (escala del splash):
+  o_local = S_splash^-1 * R(-ángulo) * (splashK * o). Pool propio (splashPool). Si el .vert no tiene el patrón -> trace
+  y fallback al shader del strum. Regex verificada con Python contra el notePerspective.vert real.
+LIMITE: modificadores de escala/ángulo/perspectiva (scaleX, angleZ, z) siguen relativos al centro de cada sprite (ok).
+A PROBAR: Krakatoa: splashes sobre las flechas visuales, también en giros y movimientos grandes.
+
+==============================================================
+RONDA 147 — sesión con el usuario. AUDITORÍA Mindless reborn V-slice-port (detalle: _notas/auditoria_mindless_reborn.txt).
+Backup: r147_antes.tgz (Song.hx, PlayState.hx, Note.hx).
+==============================================================
+DATOS OK: chart (2032 notas, 8 carriles), personajes (15 JSON sparrow, .astc+.xml), posiciones del stage, .astc.
+HECHO:
+- Song.convertVSliceChart: playData.noteStyle -> data/notestyles/<id>.json assets.note.assetPath -> arrowSkin ("piola" ->
+  NOTE_assets del mod). Note kinds: lee scripts/notes/*.hxc como TEXTO (noteKind = '...', noteStyleId = '...') ->
+  SONG.vsliceKindSkins {kind: textura} (n1->n1, n6->n6, n7->n7).
+- PlayState.generateSong: nota con noteType en vsliceKindSkins -> note.texture (y sus sustains).
+- Note.resetNote: nota del pool con textura propia vuelve al skin normal (antes arrastraba la textura custom).
+PENDIENTE GRANDE: el mod depende de 28 scripts .hxc (fondo del stage en lab.hxc, 3 eventos custom, note kinds con
+  efectos, HUD/cámara en módulos). Chimera no ejecuta .hxc -> sin fondo, sin zoom de eventos, sin cambios de personaje.
+  Propuesta de capa V-Slice en la auditoría (reusar ScriptedClass de Codename). Decidir con el usuario.
+A PROBAR: notas con skin "piola" y notas n1/n6/n7 con su textura; reiniciar la canción: notas normales sin textura rara.
+
+==============================================================
+RONDA 148 — sesión con el usuario. Splashes siguen quietos (build 20:47 con r146). CAUSA REAL encontrada.
+Backup: r148_antes.tgz (PlayState.hx, VCModchart.hx).
+==============================================================
+CAUSA: returnSplashSprite() hace kill() (alive = false) y getSplashSprite() lo reutilizaba poniendo exists = true pero
+  sin revive() -> alive seguía false. VCModchart.updateSplashShaders descartaba sprites con !alive -> solo la PRIMERA
+  vez que se usaba cada sprite del pool recibía el shader (por eso el log de r145 mostró la traza) y todos los splashes
+  siguientes salían en la posición lógica.
+HECHO: getSplashSprite() llama revive(); updateSplashShaders filtra por exists/visible/alpha (no alive).
+COSTO: sin cambio de rendimiento (mismo loop; shaders del pool reutilizados; splashes invisibles devuelven su shader).
+A PROBAR: Krakatoa: todos los splashes siguen a las flechas movidas.
+
+==============================================================
+RONDA 149 — sesión con el usuario. Splashes mal ubicados (varios modos). Backup: r149_antes.tgz (VCModchart.hx).
+==============================================================
+CAMBIO DE ENFOQUE: los splashes ya no usan shader. VCModchart.strumVisualDelta calcula por CPU dónde se VE el centro de
+  cada strum replicando notePerspective.vert: modificadores (código GLSL de initModifier ejecutado con hscript; en todo VC
+  son "v += n_value;" o if (strumID < 2.0) {...} else {...}), escala/rotación 3D alrededor de screenX/Y (rotation3d con
+  semántica column-major), x/y (signo según downscroll), matriz del sprite (frame.offset, origin, scale, angle), cámara ->
+  NDC del stage (scaleMode, offset, zoom) -> perspectiveMatrix * viewMatrix con z*0.0015 -> vuelta a coords de cámara.
+  El splash se corre la diferencia vía offset (los tweens no tocan offset; se restaura al ocultarse).
+  Verificado en Python: con z=0 la perspectiva es ~identidad (0.996). Solo se calcula para strums con splash visible.
+  Cubre jugador/oponente (lado por grupo), downscroll/upscroll (signo de y), middlescroll (splash solo en strums visibles).
+  Modificadores no evaluables -> trace único y se ignoran. No aplica escala de perspectiva al splash (solo posición).
+
+==============================================================
+RONDA 150 — sesión con el usuario. Stages Codename con atlas + animaciones de personajes Codename.
+Backups: r150_antes.tgz (Stage.hx, HScriptManager.hx), r150b_antes.tgz (Character.hx, PlayState.hx).
+==============================================================
+REFERENCIA: Codename 1.1.0-rc2 (ar2): Stage usa XMLUtil.createSpriteFromXML(node, folder, LOOP); loadSpriteFromXML.
+HECHO (Stage.hx, sprites XML de Codename):
+- Sprite con atlas (.xml/.txt) y SIN <anim> -> animación "idle" con TODOS los frames (loop si type = loop, default del
+  stage). Antes: la hoja completa como imagen estática (Volcano: FireBG, LavaFalls, LavaLake).
+- Atlas de Adobe Animate (images/<ruta>/Animation.json) -> FlxAnimate (HScriptManager._loadAnimateAtlasSys, ahora
+  público); anims por símbolo (addBySymbol; addBySymbolIndices por reflexión si existe).
+- <anim>: indices con rangos "0..5", x/y (offset por animación al reproducir), type (beat/loop/none), forced.
+- Sprite: type (default loop), beatInterval/interval (default 2), beatOffset -> Stage.beatHit reproduce anims "beat"
+  en ciclo (FunkinSprite.beatHit); graphicSize, blend, angle.
+- updateHitbox SOLO con updateHitbox="true" (Codename). Antes siempre -> stages que escalan sin ese atributo quedaban
+  corridos. (solid/box siguen igual.)
+HECHO (Character.hx, XML de Codename): holdTime default 4 (antes 6.1); interval -> cnBeatInterval y el bopper baila
+  solo en beats múltiplos (dad/bf).
+SHADERS DE CÁMARA (pregunta del usuario): Codename (fork de flixel, FlxCamera.addShader) agrega UN ShaderFilter por
+  shader, en orden, sin compactar (de memoria: el fork no está en ar2). Chimera hace lo mismo (VCModchart.
+  addCameraShader: push en orden). Krakatoa: 7 pasadas en camGame (mirror, raymarch, bloom2, sparks, grey, chromAb,
+  vignette) y 4 en camHUD; el orden del modchart.xml es parte de la estética y se respeta.
+PENDIENTE: personajes Codename con isPlayer distinto al lado: Codename dibuja espejado (scale.x negativo, offsets en
+  espacio local); Chimera usa flipX + cambio de anim L/R. Evaluar con un caso real. Personajes Codename con atlas de
+  Animate (Character no soporta FlxAnimate). "Push and Guns" no está instalado (no se encontró en mods/).
+A PROBAR: Krakatoa (splashes en todos los modos: up/down, middlescroll, oponente), Volcano con fuego/lava animados,
+  otros stages Codename (posiciones sin updateHitbox), personajes con interval.
+
+==============================================================
+RONDA 151 — sesión con el usuario. Error de compilación r150 + opción de calidad de rendimiento.
+Backup: r151_antes.tgz (OptionsState.hx, ClientPrefs.hx, PerformanceManager.hx). (Stage.hx: fix sobre r150.)
+==============================================================
+COMPILACIÓN: Stage.hx:580 "Cannot access private field fromString" (openfl 9.5 BlendMode.fromString privado) ->
+  mapeo propio de nombres (add, multiply, screen, overlay, lighten, darken, difference, subtract, invert, hardlight, normal).
+HECHO: Opciones -> Sistema -> "Calidad de Rendimiento": Automático (default, igual que antes) / Completa / Reducida /
+  Mínima, con aviso de que Reducida/Mínima recortan partículas, splashes y efectos y Completa fija puede dar tirones.
+  ClientPrefs.qualityMode ("auto"/"full"/"reduced"/"minimal", guardado). PerformanceManager.fixedLevel(): nivel fijo
+  -> update() no adapta; reset() respeta el modo. Al cambiar la opción se llama reset().
+A PROBAR: compilar; con "Completa" no debe aparecer el trace "Calidad adaptativa real: nivel ...".
+RONDA 152: OptionsState.layoutDetail(): panel de detalle con posiciones según altura real de título/descripción (texto encimado en 'Calidad de Rendimiento'); descripción acortada. Backup r152_antes.tgz.
+
+==============================================================
+RONDA 153 — sesión con el usuario. Skins de notas: salen normales y al tocar una cambian posición/escala.
+Backups: r153_antes.tgz (Note.hx), r153b_antes.tgz (HScriptManager.hx).
+==============================================================
+CAUSA 1: Note.reloadWithCustomTexture / reloadNoteSkin cambiaban frames sin updateHitbox (solo centerOffsets/Origin) ->
+  width/height del atlas anterior; la X (strum.x + strum.width/2 - note.width/2 + 32) y el tamaño salían mal hasta otro
+  cambio de animación. Psych Note.reloadNote hace updateHitbox y vuelve a la animación previa.
+HECHO: captureSkinState() + finishSkinReload(): conserva scale.x/scale.y (sustains incluidos), updateHitbox,
+  centerOffsets/Origin y reproduce la animación que tenía (static/confirm/holdPiece/holdEnd).
+CAUSA 2: setNoteSkin (Lua/HScript) recargaba solo unspawnNotes; las notas ya en pantalla quedaban con el skin viejo.
+HECHO: también recarga notes.members (tipo Normal).
+PENDIENTE: el usuario no indicó mod/canción; si sigue, pedir cuál (script que cambia skin/texture).
+
+==============================================================
+RONDA 154 — sesión con el usuario. Estética de Freeplay (conservar lo existente, redistribuir + efectos).
+Backup: r154_antes.tgz (FreeplayState.hx).
+==============================================================
+BUG ENCONTRADO: bassKickIntensity nunca se asignaba (solo decaía) -> el bop del ícono de la lista y liveBg.pulse no
+  funcionaban nunca. bpmText se creaba pero nunca se llenaba.
+HECHO:
+- Detección de golpes: energía del primer 1/8 del espectro (AudioAnalyzer) > promedio móvil * 1.3 y > 0.18, cooldown
+  0.16 s -> bassKickIntensity 0.6..1.
+- Tarjeta "sonando ahora" en el panel derecho: ícono grande (104 px) de la canción con entrada (escala/giro/fade), zoom
+  con retorno en cada golpe (damp hacia la base), flotación suave; halo ADD detrás que late con los golpes; título a la
+  derecha del ícono (wordWrap, 30 px) con pulso leve; estado "SONANDO AHORA" / "PREVIEW EN BREVE..." / "SIN PREVIEW".
+- Línea de acento del panel y halo toman el color de la canción (WeekData.getSongColor) con transición.
+- bpmText oculto (vacío). Resto de la UI sin cambios.
+A PROBAR: Freeplay: ícono grande salta con los graves y vuelve; íconos de la lista también rebotan; sin textos encimados
+  con títulos largos (2 líneas).
+
+==============================================================
+RONDA 155 — sesión con el usuario. Freeplay: info del chart. Backup: r155_antes.tgz (FreeplayState.hx).
+==============================================================
+HECHO: bloque "INFO DEL CHART" (panel derecho, y 462-548): BPM (rango si hay changeBPM), NOTAS totales (ambos lados,
+  sin eventos noteData<0 ni sustains), DURACION (última nota + su sustain) y NIVEL = round(notas * minutos / BPM), con
+  color por rango (<15 verde, <30 amarillo, <50 naranja, resto rojo). Se calcula con Song.loadFromJson 0.25 s después
+  de quedarse en una canción/dificultad (no en cada tecla) y se cachea por mod|canción|dificultad (static).
+DECISIÓN: "tiempo" en MINUTOS (en segundos el nivel daría miles: 2032 notas * 224 s / 210 = 2168; en minutos = 36).
+A PROBAR: scroll rápido sin tirones; valores razonables en canciones Psych, V-Slice y Codename.
+RONDA 156: nivel de Freeplay = round((notas * min / BPM) / max(1, min / 2)) (pedido: dividir por 1 más cada 2 minutos).
+  Rejected VIP (7828 notas, 7.7 min, 370 BPM): 163 -> 42. Mindless Reborn (2032, 3.73 min, 210): 36 -> 19. Para
+  canciones > 2 min equivale a 2 * notas / BPM (la duración se cancela). Backup r156_antes.tgz.
+RONDA 157: nivel de Freeplay = round(notas / segundos * 1.5) (opción B elegida). Rejected VIP VOIID (10402 notas, 463 s) = 34; Mindless Reborn = 14. Colores: <15 verde, <30 amarillo, <50 naranja, resto rojo. Backup r157_antes.tgz.
+
+==============================================================
+RONDA 158 — sesión con el usuario. GhostNoteManager eliminado + tirones por texturas.
+Backups: r158_antes.tgz (PlayState.hx, CharacterTrail.hx), r158b_antes.tgz (PerfProfiler.hx).
+==============================================================
+- CharacterTrail.hx: clase GhostNoteManager borrada. PlayState: var ghostManager, markGhostNotes(), playGhostAnim y
+  spawnGhostTrail (sprite fantasma en camHUD al tocar notas duplicadas del oponente) eliminados.
+  markDuplicateNotes se conserva (notas idénticas en mismo tiempo/columna -> "ghost" sin efecto visual).
+- PlayState.warmupTextures(): antes del countdown sube a GPU todas las texturas en caché (BitmapData.getTexture con
+  FlxG.stage.context3D; openfl 9.5.2 verificado). Trace: "[PlayState] texturas en GPU antes del countdown: N (~MB) en ms".
+  Motivo: los tirones de Krakatoa eran "fuera" de update/draw sin GC (heap estable) = subida de textura al primer dibujo.
+- PerfProfiler: línea HITCH agrega "+N textura(s) nueva(s): nombre WxH" si el caché de flixel creció en ese frame
+  (identifica cargas en caliente para precargarlas).
+A PROBAR: F10 en Krakatoa: tirones t=92-96 s menores o ausentes; si siguen, la línea HITCH dice qué textura.
+PENDIENTE: Freeplay fondo por canción + barra de progreso: esperar diseño del usuario (preview en texto).
+
+==================== RONDA 159 ====================
+HECHO:
+- ShaderManager: regex iChannel0 con \b -> ya no genera "flixel_flixel_texture2D" (shader_Glitchy).
+- HScriptManager._hudAlias: "healthBar.bg"->healthBarBG, "healthBar.leftBar/rightBar"->healthBar (Psych 1.0 Bar),
+  "timeBarBG"/"timeBar.bg/leftBar/rightBar"->timeBar (Psych 0.6). Aplicado en getContextual/setContextual/_getSpr/_resolveTweenTarget.
+  Nota: timeBarBG apunta a la propia timeBar (Chimera no tiene fondo separado): visible/alpha afectan la barra entera.
+- execHaxeCode: reintento solo si falla con EUnexpected(new): inserta coma en ")\n new" (Cage Fight zshadTONICO.lua,
+  arrays de ShaderFilter sin coma). Traza una vez "coma faltante antes de new corregida".
+NO ACCIÓN:
+- SmoothHPBar.lua (Cage Fight y otros) 'settings' nil línea 28: global nunca definido por el mod (smoothcam.lua lo declara local).
+  En Psych falla igual; la parte de suavizado (antes de la línea 28) sí corre. Bug del mod.
+
+==================== RONDA 160 — FNF Voyage Musclé V1 ====================
+Auditoría (mod Psych 1.0; charts psych_v1_convert y legacy; 131 lua, 1 hx):
+| Elemento | Estado Chimera antes | Psych 1.0 | Acción |
+| Callbacks Lua usados (todos) | existen | - | ninguna |
+| scripts/results_substate.hx ("Base Game 0.4.0 Result Screen") | onEndSong -> Function_Stop y luego crash del script (FlxAnimate/WeekData/Highscore/Difficulty/game.vocals/uiGroup/controls) => pantalla negra sin salida | funciona | HECHO: PsychShims.hx |
+| animate.FlxAnimate (flixel-animate) | no resolvía | anim.addByFrameLabel/addBySymbol(Indices), library.getSymbol().timeline.frameCount, animation.finishCallback | PsychAnimate sobre flxanimate 4.0.0 (API verificada en el fuente v4.0.0) |
+| Paths.getTextureAtlas / modFolders | no existían | sí | token PsychAtlasToken -> CustomInterp.set(frames) carga el atlas (reusa _buildAnimateFramesSys) |
+| WeekData.getCurrentWeek/getWeekFileName/weeksList(String) | no / Array<WeekDataFile> | sí | PsychWeekData (resto -> WeekData real) |
+| Highscore.getWeekScore(Int)/saveScore | SongScore / no existía | sí | PsychHighscore |
+| Difficulty.getString | no existía | sí | PsychDifficulty |
+| game.vocals/opponentVocals/playbackRate/noteGroup/uiGroup/transitioning/controls/checkForAchievement | Invalid field | sí | CustomInterp._PS_COMPAT (uiGroup/noteGroup = proxy visible/alpha/add/insert; game.remove(proxy) oculta) |
+| PlayState.chartingMode/changedDifficulty, StoryMenuState.weekCompleted, Main.fpsVar | no | sí | campos agregados |
+| sys.FileSystem / sys.io.File en HScript | bloqueados (precacheStickers fallaba) | expuestos | PsychFileSystem/PsychFile SOLO LECTURA dentro de la carpeta del juego; escrituras no-op con aviso |
+| getModSetting | devolvía ClientPrefs.getGameplaySetting | data/settings.json + save.modSettings | HECHO getModSettingPsych (fallback anterior si el mod no tiene settings.json). Afecta WeekEnd 1, Nonsense Duology |
+| stages/BGwawa.json (coma faltante), data/settings.json (coma faltante) | parseJsonLenient los repara | tjson | ninguna |
+| songs/mortel/inst.mp3 | sin chart, no se usa | - | ninguna |
+| scripts/Nouveau dossier/*.lua, epicScripts/*.lua | no se cargan (subcarpetas) | igual | ninguna |
+Otros:
+- CustomInterp: fallback de clases prueba primero la propiedad propia del shim (static get,never no aparece en getClassFields).
+- HScriptManager: fallbacks de Codename ya no dependen de "classFallbacks.length == 0" (_cnFallbacksAdded).
+INCERTIDUMBRES (probar):
+- flxanimate 4.0.0 addByFrameLabel usa curSymbol: si el atlas cambió de símbolo antes, podría no hallar la etiqueta (null -> crash). Labels verificadas en los 5 Animation.json del mod.
+- Resultado de puntajes: el script guarda con Highscore.saveScore -> saveSongScore(song, score, diff, rating). Verificar que Freeplay lo muestre.
+- Sin compilador en esta sesión: revisar errores de compilación de PsychShims.hx/CustomInterp.hx.
+
+==================== RONDA 161 — VC Codename (Bombastic, Rejected VIP, APOTHEOSIS) ====================
+Backup: r161_antes.tgz (tomado después de crear CnFunkinSprite; el resto de r161 va encima).
+HECHO:
+- CnFunkinSprite (FlxSkewedSprite): FunkinSprite de Codename tenía que ser FlxSprite -> sin skew. v2echos.hx tiraba excepción en el
+  2º/3er eco seguido (skew.y) y el eco se perdía. + copyFrom, playAnim/addOffset/hasAnim/getAnimName/isAnimFinished.
+- CnGame.remove/insert/add + CustomInterp members.indexOf(personaje): en Codename los personajes son miembros directos; en Chimera
+  viven en grupos -> indexOf daba -1: ecos insertados en índice 0 (detrás del stage) y wiik3punching agregaba dad dos veces.
+  Ahora indexOf devuelve el índice del grupo y remove/insert sacan al personaje del grupo.
+- Character (Codename): API playSingAnim(dir, sufijo)/playSingAnimUnsafe/getSingAnim/getAnimName/hasAnim/isAnimFinished.
+  wiik3punching (Bombastic: saco "bag" hace singX-block cuando BF pega) daba Null Function Pointer.
+- Character XML de Codename: x/y -> globalOffset (antes positionArray). x queda = posición del stage (scripts VC ubican ecos con
+  boyfriend.x). Lado contrario al declarado (isPlayer != isPlayer del XML): se dibuja en x - globalOffset.x y offsets de anim X negados
+  (Codename Character.playAnim/preDraw). Cámara de personajes Codename = getCameraPosition de Codename: midpoint + (jugador -100 / resto 150)
+  + camx SIN espejar + globalOffset (antes se restaba camx en BF como Psych -> foco invertido con rivales como BF).
+- changeCharacterInPlace: resetea globalOffset y, si VC (characterAndStageChanges.hx salteado), aplica el ajuste pie-centro (-ancho/2, -alto).
+- Varios personajes por strumLine: Song.hx guarda cnExtraChars (personajes 2..N) y el evento interno "__cnExtraChars" en "Change Characters"
+  con varios nombres ("BoyfriendRTXRejected,VC Pico"). PlayState.extraCharacters: se crean en posición del lado + id*20 (StageCharPos),
+  bailan, y cantan con noteType "char[i,j]" (Song.hx ya no borra char[1+]). CnGame.sync expone todos en strumLine.characters.
+- "Play Animation": ahora también en extras que tengan la animación; el principal sin esa animación no se toca (antes specialAnim sin anim).
+- Chart Codename sin strumLine de GF -> GF oculta (SONG.cnNoGf) como Codename (Bombastic, Rejected VIP, APOTHEOSIS).
+PENDIENTES / INCERTIDUMBRES:
+- Espejo (PerlinMirrorRepeatEffect) "cortes": sin captura no se identificó la causa. Pedir screenshot.
+- v2echos 2.33 ms/frame + tirones de 60-70 ms cada ~2.2 s ("fuera" de update/draw = probablemente GC, heap 548 MB): revisar con log tras estos cambios.
+- Offsets de animación espejados: magnitud sin escalar (Codename los aplica antes de la escala en su fork de flixel; no verificable acá).
+- Personajes extra se crean al vuelo en el cambio (posible tirón); precarga pendiente.
+- playAnim de Codename con Context como 3er arg (playAnim(name, force, SING)) choca con reversed:Bool de Chimera: sin revisar.
+- Change Stage de VC (Rejected vortex): no revisado en esta ronda.
+
+==================== RONDA 162 — Botplay tocaba notas de daño ====================
+HECHO (PlayState.updateNotes):
+- Botplay no toca notas con ignoreNote (Psych: goodNoteHit sale si cpuControlled && ignoreNote), avoid (Codename, lo pone
+  vcNoteTypes onNoteCreation) ni hitCausesMiss (notas de daño Lua que no marcan ignoreNote; Psych sí las tocaría: desvío pedido).
+- Con botplay, pasar una nota no genera miss (Psych: !cpuControlled en la condición de noteMiss).
+PROBAR: Hurt Note, notas de daño Lua, VC (notas "avoid"), que las normales y sostenidas sigan tocándose.
+
+==================== RONDA 163 — Cutscenes de Voyage Musclé ====================
+HECHO:
+- startVideo de cutscene (no mid-song): el VideoSprite quedaba en la cámara por defecto (camGame, zoom/scroll del stage) -> fuera
+  de pantalla. Ahora camOther (o camHUD) y scrollFactor 0; VideoSprite copia scrollFactor al FlxVideoSprite interno.
+- Fin de video que bloqueó el countdown: ahora startCountdown() (Psych startAndEnd) en vez de beginCountdownSequence(): el script
+  vuelve a recibir onStartCountdown y encadena el diálogo (plantilla playVideo/playDialogue de Psych: asana, pecho, surdose...).
+PENDIENTE (falta info del usuario):
+- "muerte" durante/tras cutscene, animaciones del fondo que quedan en loop, canciones que crashean: pedir log y nombres de canciones.
+- VC: créditos/nombre de canción mal ubicados (vcSongCredits.hx + VCSongText nativo). Sospecha: HudCamera de Codename con downscroll
+  invierte el HUD y el script compensa (extraText.y, childText) — pedir captura y si usa downscroll.
+
+==================== RONDA 164 — Congelamiento al empezar cada canción ====================
+CAUSA: LoadingState.taskPrecacheAudio llamaba Paths.inst/voices, que solo devuelven la CLAVE (ruta). El OGG se decodificaba
+completo (+ EQ propio de r133 si está activo) recién en playSong -> Paths.sound, justo al "GO".
+HECHO:
+- PlayState.songAudioKeys(): elección de Inst/Voices/Voices-Opponent extraída de playSong (sin cambio de lógica).
+- precacheSongAudio() al final de create() (después de clearUnusedMemory): decodifica esas claves bajo la pantalla de carga.
+  Traza "[PlayState] audio precargado: N archivo(s) en X ms".
+- warmupTextures() también al final de create(); el del countdown solo sube texturas nuevas (_warmedBitmaps). Evita el tirón cuando
+  el countdown arranca después de un video/diálogo.
+PROBAR: que el tirón al GO desaparezca; tiempo de carga un poco mayor (normal).
+
+==================== RONDA 165 — Códex: Modchart Editor de VC en negro ====================
+CAUSA: SKIP_STATES tenía "modcharteditsongselectstate" (typo); el archivo real es ModchartEditorSongSelectState.hx. Es el selector del
+editor de modcharts: usa UIState/UISubstateWindow/OptionsScreen/TextOption de Codename (editores bloqueados en Chimera) -> negro.
+HECHO: nombre corregido + regla general: no se listan en el Códex los states que importan funkin.editors.* (usesEditorUi), salvo FreeplayState (se abre el freeplay base).
+
+==================== RONDA 166 — Pantalla negra en Boxing Match (Wii B-side) + reporte de efectos ====================
+CAUSA: data/Boxing-Match/Shaders.lua aplica ColorOverrideEffect (color *= red/green/blue) con los tres en 0; solo el evento
+FadeScreenOut los sube a 1 y el chart no lo trae -> negro toda la canción. Igual en Rejected, Sporting, Synergy, Ballin, Cleverness,
+Hitstun, Target-Practice (Mingle/Punchout/Ruckus arrancan en 1).
+HECHO:
+- backend/EffectGuard.hx: cada 0.25 s revisa filtros de camGame/camHUD/camOther. ShaderFilter con uniforms red/green/blue que nunca
+  fueron != 0 -> se quita de la cadena. Si después el mod los pone != 0 (FadeScreenOut, RainbowShit) se restaura la cadena original
+  (solo si el mod no reasignó filters mientras tanto). Sin allocs por frame (_guardCams).
+- backend/EffectReport.hx: ./crash/efectos_<canción>_<fecha>.txt, una línea por motivo con el segundo de la canción. Se escribe desde:
+  EffectGuard (filtro quitado/restaurado), límite de 30 sprites por prefijo (rendimiento), shader que no compila (ErrorHandledShader),
+  PerformanceManager al bajar calidad.
+- PlayState.create: EffectReport.beginSong + EffectGuard.reset.
+PROBAR: Boxing Match visible desde el inicio; ver crash/efectos_Boxing-Match_*.txt. Mingle/Punchout (red=1) sin cambios.
+
+==================== RONDA 166b — EffectGuard: falsos positivos ====================
+TESTED: Boxing Match OK (filtro quitado a -0.6s, restaurado a 0.2s: el mod dispara FadeScreenOut en onStepHit curStep==2).
+FALSOS POSITIVOS: Banger, Immortal (VC) y Cage Fight: se quitaban shaders con uniforms red/green/blue que NO multiplican el color
+(VignetteEffect: color de la viñeta = red/255; ColorFillEffect: mix(fill, color, fade)).
+HECHO: solo cuenta si el fragment source multiplica por los tres ("*= red" / "* red", regex sobre glFragmentSource, cacheado por
+shader) y los tres valores fueron ASIGNADOS (null = aún sin asignar -> no se toca).
+SIN ACCIÓN (bugs del mod, igual en Psych): Cage Fight NoteBumpMat.lua 'notePosNeg' nil (global de otro script); Wii BlurEffect
+setFloat("strengthX") inexistente en el shader; Better Cinematics línea 92 (Distance nil antes del primer evento); HUD.lua 'Nps' nil.
+
+==================== RONDA 167 ====================
+- Boxing Match (Wii B-side) sigue negro aunque ColorOverride se restaura a 0.2 s (el mod dispara FadeScreenOut en step 2): la causa es
+  otra. EffectGuard ahora escribe un DIAGNÓSTICO a los 3 s y 12 s en crash/efectos_*.txt: cada cámara (visible/alpha/zoom), su cadena
+  de filtros con TODOS los uniforms y valores, y los sprites Lua que tapan la pantalla (cámara, alpha, color). Pedir ese archivo.
+  (INFORMACIÓN COMPLETA SOBRE WII FUNKIN' B SIDES.txt: genérico, sin datos técnicos útiles.)
+- Character: revertida la negación de offsets X de animación para personajes Codename del lado contrario (r161). BF de VC desalineado.
+  Se mantiene el espejo de globalOffset (x - globalOffset.x), verificado en Character.hx de Codename.
+- FreeplayState: caché en disco (FlxSave "chartinfo") de BPM/notas/duración/nivel: el chart de Codename se convierte una sola vez
+  (micro congelamientos al pasar por canciones grandes).
+- _notas/shaders_banger_vc.txt: shaders de Banger (modchart.xml + Rain Shader.hx + script.lua viejo).
+  Dad no dispara en notas VoiidBullet: en VC Codename ningún script usa la animación "shoot" (script.lua es de la versión Leather y no corre).
+PENDIENTE: imagen mal ubicada/escalada en Banger (pedir captura); revisar mod Cage Fight (pedido del usuario, sin detalle).
+
+==================== RONDA 168 — Cage Fight: camGame en negro (flechas visibles) ====================
+CAUSAS (zshadTONICO.lua arma 17 filtros en camGame con runHaxeCode + game.createRuntimeShader):
+1) "goodchrom.frag" no existe en el mod. Chimera devolvía null -> new ShaderFilter(null) en la cadena -> negro.
+   Psych: new FlxRuntimeShader() vacío. HECHO: createRuntimeShader devuelve vacío + nota en crash/efectos.
+2) createRuntimeShader devolvía la instancia COMPARTIDA del ShaderManager; Psych crea una nueva por llamada. "mirrorRepeat"/
+   "mirrorRepeathud" y "barrel"/"barrelhud" eran el mismo objeto -> los valores del HUD pisaban los de camGame.
+   HECHO: ShaderManager.createInstance por llamada (fallback compartida; vacío si shaders desactivados).
+3) EffectGuard: ShaderFilter con shader null (o filtro null) se quita de la cadena y se reporta.
+Probable que también afecte a Wii B-side (Shaders.lua usa createRuntimeShader igual; confirmar con el diagnóstico de r167).
+
+==================== RONDA 169 — Diagnóstico de camGame negro (Boxing Match / Cage Fight) ====================
+Diagnóstico r167/168: todos los uniforms con valores sanos (ColorOverride 1/1/1, mirror zoom 1, etc.); ningún sprite negro tapando.
+El HUD (mismos tipos de shader salvo algunos) se ve. Solo en la cadena de camGame en ambos mods: SobelEffect (sospechoso #1),
+mirror/barrel (Boxing) y Perlin/EyeFish/Water/WaveBurst/vignette/bloom (Cage). "S" = shader nativo de Chimera (assets/shaders/S.frag),
+se re-agrega al despausar; no es negro.
+HECHO (herramienta, sin cambiar comportamiento):
+- SwagCamera.debugSkip / debugNoFilters.
+- PlayState: F9 = camGame sin filtros (on/off). F8 = omite un filtro de camGame por vez (0..n-1, luego ninguno); se anota en
+  crash/efectos_*.txt cuál se omitió. Cuando la imagen vuelve, ese es el filtro que la ennegrece.
+PENDIENTE: usuario prueba F9/F8 en Cage Fight y Boxing Match.
+
+==================== RONDA 170 ====================
+PRUEBA F9 (Boxing Match): con los filtros de camGame APAGADOS sigue todo negro (ni HUD) -> NO son los shaders.
+Sospecha: cámaras. Boxing carga custom_events/Split Screen.hx (onCreatePost): saca camHUD/camOther/camPopup/camPause de
+FlxG.cameras, agrega camLeft/camRight (alpha 0.001) y leftEdge/rightEdge (alpha 1, fondo negro, x = ±FlxG.width∓1) y vuelve a
+agregar las del HUD. Cage Fight no toca cámaras (revisar aparte).
+HECHO: diagnóstico (3 s / 12 s) ahora lista FlxG.cameras en orden de dibujo con pos/tamaño/zoom/visible/alpha/bgColor/filtros y
+estado del flashSprite (en el juego, visible, alpha, x, filtros dibujados), y avisa si camGame/camHUD/camOther NO están en la lista.
+PENDIENTE: usuario manda crash/efectos_* de Boxing Match y de Cage Fight (con F9 también en Cage).
+
+==================== PLAN DE PUBLICACIÓN (decisión del usuario) ====================
+Publicar en GitHub SOLO cuando se cumpla:
+- Compatibilidad >= 90% (mods de prueba: VC Codename, Wii B-side, Cage Fight, Voyage Musclé, Mindless Reborn, Pibby, rejVIP...).
+- Rendimiento ~99% sin tirones (F10 limpio, sin congelamiento al iniciar/freeplay).
+- Estética pulida y fluida (menús, freeplay, loading, HUD).
+Checklist de publicación (para ese momento):
+1. .gitignore: bin/, export/, mods/, _notas/backup_fuentes/, crash/, *.bak*.
+2. LICENSE de Chimera (a elegir) + licencias de lo portado: Psych Engine (Apache-2.0, confirmar), Codename Engine (confirmar),
+   flxanimate/hscript/linc_luajit/hxCodec según corresponda.
+3. CREDITS: Psych, Codename, V-Slice (Funkin'), autores de libs, ports y referencias.
+4. README: qué es Chimera, cómo compilar (haxelib exactos), cómo funciona (capas de compatibilidad Psych/V-Slice/Codename,
+   EffectGuard/EffectReport, PerfProfiler F10, F8/F9), mods probados.
+5. Repo + primer commit (Claude); push y cuenta de GitHub (usuario).
+6. Nombre propio: verificar que "Chimera Engine" no esté usado por otro engine/mod de FNF (GitHub, GameBanana) antes de publicar;
+   copyright en LICENSE/README ("Copyright (c) <año> <autor>"); logo/arte propios.
+
+==================== RONDA 171 — Filtros de cámara: el salteo nunca funcionó (flixel 6) ====================
+HALLAZGO: flixel 6.1.2 FlxCamera.render() asigna "flashSprite.filters = filtersEnabled ? filters : null" CADA frame, después de
+update(). SwagCamera aplicaba su lista efectiva en update() -> se pisaba siempre. Consecuencias:
+- El salteo de filtros neutros (r55y, rendimiento) nunca tuvo efecto: FD VIP dibuja 16+12+3 = 31 pasadas de pantalla completa por frame.
+- F8/F9 (r169) no hacían nada -> la prueba "F9 sigue negro" de Boxing NO es válida.
+HECHO: SwagCamera.render() override -> super.render() y luego la lista efectiva (neutros, F8, F9). Sin filtros: no toca nada.
+DIAGNÓSTICO (Boxing/Cage): cámaras normales, 5 en la lista, todas en el juego, sin tapas. Split Screen.hx no agregó cámaras
+(onCreatePost no llegó a esa parte o no corre; revisar aparte). camGame flashSprite.x=672 (initialZoom 1.05, normal).
+PENDIENTE:
+- Repetir F9 y F8 en Boxing y Cage con esta build.
+- OJO: ahora el salteo de neutros SÍ actúa; si alguna regla de ShaderManager.isIdentityShader está mal, un efecto podría no verse.
+- Tirones periódicos ~55 ms cada ~1.5 s "fuera" de update/draw (FD VIP, heap 467 MB): probable GC de hxcpp. Opciones: define
+  HXCPP_GC_GENERATIONAL, cpp.vm.Gc.setMinimumFreeSpace; y bajar basura por frame (runHaxeCode por frame, strings).
+
+==================== RONDA 172 ====================
+PRUEBA F8/F9 (Boxing, build r171): sin filtros en camGame sigue negro ("nada"). -> el negro NO viene de camGame.
+Hipótesis: un filtro de camHUD (encima de camGame) que devuelve negro OPACO donde el HUD es transparente taparía todo;
+en Cage explicaría "camGame negro pero flechas visibles". Revisados ChromAb/greyScale/bloom/Mosaic/Blur de ambos: conservan alpha.
+Cage scanline.frag: vec4(0,0,0,1) en líneas (strength 10 a los 3 s).
+HECHO: F9 recorre 5 modos (todo / sin camGame / sin camHUD / sin camOther / sin ninguna) y lo anota en crash/efectos.
+- Cage Fight: RESUELTO (usuario: "perfecto"). Probable efecto combinado de r168 (shader vacío para faltantes + instancia nueva
+  por createRuntimeShader) y r171 (salteo de filtros neutros ahora sí activo). starbust queda como sospechoso si reaparece.
+- Boxing Match: pendiente de prueba con build r172 (F9 por cámara).
+
+==================== RONDA 173 — Boxing Match: onCreatePost de .hx nunca corría ====================
+CAUSA: HScriptManager.loadScriptFromString con callOnCreate=true llamaba solo onCreate (el path Lua ya agendaba onCreatePost).
+Split Screen.hx (Wii-Funkim-bside) crea camLeft/camRight en onCreatePost -> null -> onUpdate: cameras=[camGame,camLeft,camRight]
+-> draw sobre cámara null -> negro; con F10 crash en PlayState._drawProfiled (sin try/catch).
+Afecta a TODO .hx cargado con callOnCreate=true (custom_events, notetypes, scripts/ de mod, addHaxeLibrary/runScript, hot reload,
+evento lazy sin PlayState). Los cargados con false (canción/stage/evento tardío) ya tenían su onCreatePost explícito: sin doble llamada.
+HECHO:
+1. loadScriptFromString: tras onCreate OK agenda onCreatePost con FlxTimer(0) + chequeo isActive (igual que Lua).
+2. CustomInterp.set: f=="cameras" con Array -> se filtran los null.
+3. PlayState._drawProfiled: try/catch en basic.draw() (traza solo el primer error).
+INCERTIDUMBRE: en hxcpp sin HXCPP_CHECK_POINTER un acceso a null puede ser segfault y no excepción -> el try/catch del punto 3
+no garantiza nada en ese caso; la protección real son 1 y 2.
+RIESGO: scripts .hx que antes "funcionaban" sin onCreatePost ahora lo ejecutan (comportamiento Psych correcto, pero puede destapar
+errores nuevos en otros mods).
+PENDIENTE: probar Boxing Match con y sin F10; mirar que Split Screen funcione (evento de pantalla dividida).
+
+==================== RONDA 174 — Animaciones: StoryMenuState y GameOverSubState ====================
+Todo por frame en update (sin FlxTween/FlxTimer nuevos) para no depender del globalManager durante el game over.
+GameOverSubState:
+- Entrada: flash rojizo que se apaga (0.5 s), título cae con backOut + escala elástica, franja se abre desde el centro,
+  paneles entran alternados desde izquierda/derecha escalonados, hint aparece al final. Input bloqueado los primeros 0.45 s.
+- Título flota suave (seno) además del pulso de color.
+- Confirmar: el elegido parpadea y crece, el resto se desvanece. REINICIAR funde a negro (0.7 s) y luego resetSong();
+  SALIR (0.4 s) y luego exitToMenu(). onGameOverConfirm y endSoundName se disparan AL CONFIRMAR (como Psych), no al final.
+  Sin endSoundName del mod suena confirmMenu; al salir suena cancelMenu.
+StoryMenuState:
+- Entrada: barra superior baja, panel derecho entra desde la derecha, semanas entran escalonadas desde la izquierda.
+- Cambio de semana: nombre y lista de canciones deslizan + fade; suena scrollMenu.
+- Dificultad: el texto entra desde el lado de la flecha pulsada; flechas empujan y se mecen suave.
+- Puntaje cuenta hasta el valor real (lerp tipo Psych).
+- ENTER: parpadeo de la semana + confirmMenu 0.9 s, el resto se desvanece, luego carga (si la carga falla se restaura el menú).
+- Semana bloqueada: temblor horizontal además del sonido.
+PENDIENTE: probar ambos menús (y reinicio/salida desde game over con mods que usan onGameOverConfirm / endSoundName).
+INCERTIDUMBRE: el retraso de 0.7 s antes de resetSong podría chocar con mods que en onGameOverConfirm esperan reinicio inmediato.
+
+==================== RONDA 175 — OptionsState más elegante y animado ====================
+Todo por frame (animateScene + animateList), sin tweens nuevos.
+- Entrada: barra superior baja, pestañas caen escalonadas con rebote, panel de detalle entra desde la derecha,
+  filas en cascada desde la izquierda. Título con brillo suave de color.
+- Pestañas: color/escala con transición + indicador único deslizante (tabSlider; tabAccents quedan ocultos).
+  TAB -> filas entran desde la derecha; SHIFT+TAB -> desde la izquierda.
+- Selección: barra con resorte (leve rebote, se estira al moverse) + banda de brillo que la sigue.
+  BUG CORREGIDO: selBar/selGlow existían pero nunca se posicionaban (quedaban en 0,0 sobre la barra superior);
+  los marcadores por fila se eliminaron (los reemplaza selBar).
+- Valores: ON verde menta, OFF gris lila, resto dorado. "Pop" al cambiar (fila y panel).
+- Panel: nombre/descripción deslizan al cambiar de opción; opciones numéricas muestran barra de progreso min-max animada.
+- Reasignar tecla: el valor pulsa mientras espera la tecla.
+- ESC: guardia contra doble transición.
+No tocado: QuickOptionsSubState.
+PENDIENTE: probar en 1280x720 (anchos de pestaña, que la barra numérica no pise "⚠" de opciones deshabilitadas).
+
+==================== RONDA 176 — Viñeteado + parallax de fondo en menús ====================
+NUEVO: source/chimera/ui/MenuDepth.hx
+- MenuDepth.vignette(strength): textura 320x180 generada una vez (radial, smoothstep desde 35% del radio), cacheada
+  (persist) y escalada a pantalla con antialiasing. Costo: 1 sprite, sin shader.
+- MenuParallax(sprite, maxX, maxY): agranda el fondo lo justo para no mostrar bordes y lo desplaza al revés del
+  ratón (cuando se movió al menos una vez; 70% ratón + 30% selección) o según la selección, + deriva lenta.
+  Se apaga con UITheme.effects == 0.
+Aplicado:
+- StoryMenuState: MenuH (20x12 px, sigue a la semana elegida), viñeta 0.65 bajo los paneles.
+- OptionsState: MenuOp (20x12 px, X = pestaña, Y = opción), viñeta 0.6 bajo los paneles.
+- GameOverSubState: G-Omenu (16x10 px, sigue a la opción), viñeta 0.75 sobre partículas, bajo título/paneles.
+PENDIENTE: probar que el fondo no muestre bordes y que la viñeta no oscurezca de más en pantallas claras (ajustar strength).
+
+==================== RONDA 177 — ANÁLISIS de mods (sin cambios de código) ====================
+Escaneo de 47 mods (patrones de diálogo, cutscene, video, V-Slice, Codename) contra el motor.
+A) seenCutscene NO replica Psych (afecta Voyage x10, MFM x8, Bob&Bosip x3, Nonsense x3, Pibby x2, WeekEnd1):
+   - Se guarda PARA SIEMPRE en el save (Highscore.seenCutscenes). En Psych es estático por sesión: tras verla una
+     vez, en una nueva partida de historia (otro día) la cutscene/diálogo no vuelve a salir nunca.
+   - Solo se marca al terminar un VIDEO. Psych pone seenCutscene=true en startCountdown() -> los diálogos sin video
+     (MFM *-pico dialogue.lua, Pibby handlerTextBox) se repiten en cada reintento tras morir.
+   - Se marca ANTES de volver a llamar onStartCountdown (finishVideoCutscene). Patrón plantilla Psych
+     (Voyage asana/...: video -> diálogo con "if isStoryMode and not seenCutscene"): si el global Lua se
+     re-sincroniza antes de esa llamada, el diálogo se salta. En Psych el global Lua se fija al cargar el script
+     (queda false toda la canción). PROBABLE, confirmar con prueba.
+   - INCERTIDUMBRE: dónde reinicia Psych seenCutscene=false (menú de historia/freeplay/próxima canción): verificar
+     contra el fuente de Psych antes de tocar.
+B) Video por librería inexistente (hxCodec 3.0.2 no tiene vlc.MP4Handler; hxvlc no está instalado):
+   - 3EXTRA data/youre-mine/videoSprite.lua y 1VOIID CHRONICLES data/rejected/videoSprite.lua:
+     addHaxeLibrary('MP4Handler','vlc') -> "no encontrada" -> video no aparece.
+   - Voiid Chronicles data/events/video event.hx: import hxvlc.flixel.FlxVideoSprite -> no resuelve.
+   Posible fix: shims MP4Handler / FlxVideoSprite(hxvlc) sobre VideoSprite (APIs distintas: hxvlc load()+play()).
+C) V-Slice: los .hxc NO se ejecutan (solo se leen note kinds). Chart/metadata sí se convierten.
+   - Mindless reborn V-slice-port: 28 .hxc (13 módulos HUD/cámara/countdown, eventos, personajes, VideoCutscene).
+   - Playtime 2026: 8 .hxc (eventos CinematicBars, AdjustStageProp, notas alt).
+   Soportarlo = runtime de ScriptedModule/ScriptedSong/ScriptedSongEvent + ScriptEvent + imports funkin.*: trabajo grande.
+D) Detección de motor: Garcello Relit (port Psych) figura como V-Slice por 3 .hxc sobrantes en "New Folder".
+   Solo cambia el aviso (modEngine solo decide psychCompatHud, igual para todo lo que no sea "chimera"). Menor.
+E) OK: startDialogue/DialogueBox, onNextDialogue/onSkipDialogue, psychDialogue, onEndSong con Function_Stop,
+   startVideo antes de countdown / al final / mid-song, videos referenciados existen todos.
+F) Sobrantes sin uso: pathetic/songs/*/xxxDialogue.txt (formato viejo ":dad:"), nadie los carga. Ignorar.
+
+==================== RONDA 178 — Arreglos de la lista del análisis r177 ====================
+1) seenCutscene como Psych 0.7.3 (verificado contra el fuente: PlayState l.948/2317, PauseSubState l.311,
+   GameOverSubstate l.91, FunkinLua l.108):
+   - PlayState.seenCutscene estático de sesión (ya no se persiste en Highscore; los datos viejos del save quedan sin uso).
+   - true en startCountdown() antes de onStartCountdown (solo si no empezó el countdown); false en endSong() antes de
+     onEndSong y en exitToMenu() (pausa "salir" y game over "salir").
+   - Scripts (Lua y HScript) ven PlayState.seenCutsceneAtLoad = valor al crear el PlayState (FunkinLua lo fija al cargar):
+     el patrón video -> diálogo de la plantilla Psych (Voyage) ya no se salta el diálogo.
+   - Ya no se marca al terminar un video. markCutsceneSeen() (API propia) ahora pone PlayState.seenCutscene = true.
+   Efecto esperado: cutscenes/diálogos salen en cada partida nueva de historia; no se repiten al reintentar tras morir.
+2) NUEVO source/chimera/scripts/VideoShims.hx (sobre hxCodec 3.0.2):
+   - MP4HandlerShim <- "vlc.MP4Handler" / "hxcodec.VideoHandler" (playVideo, finishCallback, readyCallback, bitmapData,
+     volume Float, pause/resume/stop, update no-op). Se libera al terminar o al cambiar de state.
+   - HxvlcVideoSprite <- "hxvlc.flixel.FlxVideoSprite" (load(path, [':no-audio']), play(), bitmap.onFormatSetup
+     (= onTextureSetup), bitmap.onEndReached, pause/resume, volumen del juego).
+   - Registrados en _psychShimFor; addHaxeLibrary ahora consulta los shims primero.
+   INCERTIDUMBRE: Video se libera al frame siguiente (postUpdate.addOnce) porque los scripts lo destruyen dentro de
+   su propio onEndReached; no probado. Volumen hxCodec2 (0..1, a veces >1) -> VLC 0..200.
+4) Mods.analyzeCompatibility: .hxc solo cuenta como V-Slice si está bajo <mod>/scripts/ (Garcello ya no sale como V-Slice).
+PENDIENTE (no hecho, grande/riesgoso): 3) runtime de scripts V-Slice (.hxc: ScriptedModule/Song/SongEvent/Character,
+   ScriptEvent, imports funkin.*) para Mindless Reborn (28) y Playtime 2026 (8). Requiere diseño aparte.
+PROBAR: Voyage (historia: video + diálogo; reintentar tras morir no repite), MFM *-pico (diálogo no se repite al reintentar,
+   sí al entrar de nuevo desde el menú), Bob&Bosip, 3EXTRA youre-mine y 1VOIID rejected (video sprite), Voiid Chronicles
+   ("video event"), Garcello (aviso de motor).

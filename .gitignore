@@ -1,0 +1,24 @@
+# Build y salida
+bin/
+export/
+*.hxcpp_*
+dump/
+
+# Mods de terceros (pesados, no son nuestros)
+mods/
+
+# Backups locales
+_notas/backup_fuentes/
+*.bak*
+*.tgz
+
+# Logs / crash
+crash/
+*.log
+
+# Sistema / editores
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,39 @@
+==============================================================
+PGM28 — CHECKLIST DE PRUEBAS (generado ronda 56, desde "PENDIENTE (usuario)" de faltantes)
+Marcar [x] al probar. Si falla: copiar la línea de consola/crash al final de este archivo.
+==============================================================
+
+A) SIN COMPILAR TODAVÍA (rondas 55s-55z) — compilar primero, en este orden de riesgo
+[ ] 0. Compilar release. Archivos tocados: HScriptManager, PlayState, ShaderManager, SwagCamera, ErrorHandledShader,
+       PerfProfiler, LoadingState, Stage, StrumNote, Note. Pasar el log de errores si falla.
+[ ] 1. (55s) Mod con shaders ChromAb/BarrelBlur/Blur/Mosaic/Sobel -> sin ventanas "ofl_FragColor", efectos visibles.
+[ ] 2. (55y) 2SHAGGY/1VOIID con uftShaders -> F10: "frame real"/GPU bajan; mirrorBeat, bloom y chroma se ven al activarse.
+[ ] 3. (55w) 2SHAGGY X MATT o Wii-Funkim-bside -> F10 "scripts onUpdate" baja; shaders siguen animándose (iTime).
+[ ] 4. (55x) rejVIP rejected-vip -> aberración cromática en el burst. voidmatt Blastout -> sin "global 'initShader'".
+[ ] 5. (55z) rivalry o voidmatt King-Hit (5thKey.lua) -> columnas invertidas scrollean al revés.
+[ ] 6. (55v) Mod con onEventPushed -> sin tirón al disparar. PR/Game Angle.lua -> copiar línea "tween: el objeto (...)".
+[ ] 7. (55u) Girl's Night -> sin warning de gf_sprinklezV2 ni rooftop/bg; stage igual; sin tirón al spawnear personajes.
+[ ] 5b. (56) Freeplay, dificultad erect/soft -> récord separado de normal; script con difficultyName == 'erect' reacciona; pausa muestra ERECT.
+[ ] 5c. (57) Modo historia, week de 3+ canciones -> se juegan TODAS; al volver, puntaje de week visible; week de PR muestra dificultad custom.
+[ ] 5d. (56b, tarea programada) Wii-Funkim-bside -> Ballin o Synergy (extrachar.hx): personaje extra aparece y canta; consola sin errores de note.noteType.
+[ ] 8. (55t) rejVIP 0:19 botplay, F10 -> mandar líneas "draw (render CPU)" y "frame real" + límite de FPS de opciones.
+
+B) COMPILADAS (55a-55r) SIN CONFIRMACIÓN DE PRUEBA
+[ ] 9.  (55q) ChartingState: chart Psych con notas de ambos lados -> 8 columnas; F7 panel de análisis.
+[ ] 10. (55o) Mod V-Slice (data/songs + data/levels) -> aparece en freeplay, notas del lado correcto.
+[ ] 11. (55p) Mod Codename con data/stages/<s>.xml + .hx.
+[ ] 12. (55n) runHaxeCode("MusicBeatState.switchState(new states.MainMenuState());") desde Lua.
+[ ] 13. (55l) Canción con Voices-Player/Voices-Opponent; otra con vocals_file en el JSON del personaje.
+[ ] 14. (55k) Weeks encadenadas (startUnlocked:false + weekBefore); orden de freeplay del mod.
+[ ] 15. (55j) .hx con "import objects.Note;" / "import flixel.addons.display.FlxBackdrop;" -> sin "unknown variable".
+[ ] 16. (55i) dialogue.lua (Sarvente/Repented) en historia -> diálogo 1 sola vez, portraits animados.
+[ ] 17. (55h) Chart 0.5/0.6 con eventos -1 y/o player3; evento en t=0.
+[ ] 18. (55g) gfVersion = personaje jugable; Tutorial (una sola GF); stage con hide_girlfriend.
+[ ] 19. (55f) x.lua + x.hx en scripts/ -> consola "Gemela cargada".
+[ ] 20. (55d) 3 canciones seguidas con F10 -> heap usado/reservado; GPU Cache on/off; HUD sin negro/magenta.
+[ ] 21. (55a) removeLuaSprite('x', false, 'grupoCustom').
+[ ] 22. (56b) Wii-Funkim-bside Ballin/Synergy: MattNight (extrachar.hx) aparece, baila y canta; sin "Error llamando opponentNoteHit" en consola.
+[ ] 23. (56b) Note type Lua con goodNoteHit/noteMiss (voidmatt ParryNote/REJECTED_NOTES): efecto 1 vez por nota (antes 2).
+
+LOG DE FALLOS
+--------------------------------------------------------------

@@ -1,0 +1,88 @@
+====================================================================
+BASE DE CONOCIMIENTO: DESARROLLO Y PUBLICACIÓN DE ENGINE FNF
+(Creación por compatibilidad y derivados)
+====================================================================
+
+CONTEXTO DEL PROYECTO
+--------------------------------------------------------------------
+Este proyecto es un engine de Friday Night Funkin' creado a partir de 
+la compatibilidad y modificación de motores de código abierto existentes 
+(Psych Engine, Codename Engine, V-Slice). No se ha editado el juego base 
+original, sino que se ha construido sobre el código fuente de estos motores.
+
+DEBIDO A ESTO, EL PROYECTO ES UNA "OBRA DERIVADA" Y ESTÁ SUJETO A LAS 
+LICENCIAS DE LOS MOTORES ORIGINALES (Principalmente Apache License 2.0).
+
+====================================================================
+1. OBLIGACIONES LEGALES (Licencia Apache 2.0)
+====================================================================
+Al utilizar y modificar código bajo la Licencia Apache 2.0, se deben 
+cumplir obligatoriamente los siguientes puntos:
+
+- Conservar los avisos de derechos de autor y licencia originales. No 
+  eliminar los créditos de los desarrolladores originales de Psych Engine, 
+  Codename Engine o V-Slice de los archivos del proyecto.
+- Incluir una copia de la Licencia Apache 2.0 en el repositorio.
+- Indicar claramente los cambios realizados a los archivos originales 
+  (se puede hacer en un archivo NOTICE o en los comentarios del código).
+- No utilizar las marcas registradas de los motores originales (ej. 
+  "Psych Engine") para promocionar este engine derivado como si fuera oficial.
+
+====================================================================
+2. FLUJO DE TRABAJO EN GITHUB (Código Fuente)
+====================================================================
+Es obligatorio y estándar en la comunidad subir el código fuente a GitHub.
+
+QUÉ SUBIR:
+- Carpetas de código fuente (ej. source, assets, haxe, etc.).
+- Archivo LICENSE (Licencia Apache 2.0 original).
+- Archivo README.md (Descripción del proyecto, instrucciones de compilación).
+- Archivo CREDITS.md (Créditos a los motores base y desarrolladores).
+
+QUÉ NO SUBIR:
+- Carpetas de compilación o exportación (ej. export, bin, .haxelib, etc.).
+- Archivos temporales o de configuración personal del IDE.
+
+ESTRUCTURA RECOMENDADA DE CRÉDITOS (Ejemplo para README.md):
+"Este engine es un derivado construido sobre el código fuente de 
+[Psych Engine / Codename Engine / V-Slice]. El código original está 
+licenciado bajo Apache 2.0. Los créditos originales pertenecen a 
+[Shadow Mario / Codename Crew / FunkinCrew]."
+
+====================================================================
+3. USO DE CLAUDE CODE Y CRÉDITOS EN LA NUBE
+====================================================================
+Los créditos de "sesiones en la nube" (los $100 disponibles) están 
+diseñados exclusivamente para tareas de desarrollo en Claude Code.
+
+¿PARA QUÉ SIRVEN?
+- Automatizar la gestión del repositorio (clonar, hacer commit, push).
+- Generar scripts de empaquetado (crear archivos ZIP listos para subir).
+- Redactar documentación (README.md, changelogs, guías de instalación).
+- Revisar y optimizar el código fuente del engine.
+
+¿PARA QUÉ NO SIRVEN?
+- NO sirven para subir archivos directamente a GameBanana.
+- NO sirven para editar visualmente la interfaz web de GameBanana.
+- NO sirven para el chat web normal (esos gastan los créditos del plan).
+
+====================================================================
+4. PUBLICACIÓN EN GAMEBANANA
+====================================================================
+La subida a GameBanana es un proceso MANUAL que debe hacerse a través 
+de la interfaz web.
+
+PASOS:
+1. Preparar el archivo comprimido (ZIP/RAR) con el engine compilado.
+2. Entrar a la web de GameBanana y crear una nueva entrada.
+3. Rellenar el formulario (título, categoría, descripción).
+4. Subir el archivo comprimido.
+5. En la descripción o sección de créditos, incluir OBLIGATORIAMENTE:
+   - Mención de que es un engine derivado.
+   - Enlace al repositorio de GitHub con el código fuente.
+   - Créditos a los motores originales (Psych, Codename, V-Slice).
+   - Tipo de licencia (Apache 2.0).
+
+====================================================================
+FIN DEL DOCUMENTO
+====================================================================

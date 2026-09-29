@@ -1,0 +1,39 @@
+AUDITORÍA — Mindless reborn V-slice-port (ronda 147)
+Mod V-Slice 0.7.5 (port móvil): 1 canción (mindless-reborn, normal), stage "lab", noteStyle "piola", 42 texturas .astc.
+
+DATOS (verificado por lectura)
+| Punto | Estado Chimera | Referencia V-Slice | Acción |
+| Chart (v2.0.0, 2032 notas, 8 carriles, bpm 210, speed 3.5) | Song.convertVSliceChart OK; kinds -> noteType | notes[].k | OK |
+| Note kinds: glitchChar 284, n1 515, n6 260, n7 152, GfSing 101, GfandBfSing 44 | solo nombre de noteType, sin comportamiento | NoteKind .hxc | skins de n1/n6/n7 HECHO r147; comportamiento pendiente (.hxc) |
+| Eventos: CamaraZoom 274, BurgerChangeCharEvent 77, FocusCamera 37, FlashCamEvent 18 | FocusCamera nativo; los otros 3 son SongEvent .hxc -> ignorados | scripts/events/*.hxc | pendiente (.hxc) |
+| noteStyle "piola" (shared:NOTE_assets) | ignorado -> skin default | data/notestyles/piola.json | HECHO r147 (arrowSkin) |
+| notestyles n1note/n6note/n7note (shared:n1/n6/n7) | ignorados | NoteKind.noteStyleId | HECHO r147 (textura por kind) |
+| holdNote (NOTE_hold_scared/apocalypse, formato hold V-Slice) | se usan las piezas "hold piece/end" del atlas | holdNote.assetPath | pendiente (formato de textura distinto) |
+| Personajes (15 JSON sparrow, shared:characters/*) | todos con .astc + .xml, salvo nogf (sin imagen: GF vacía a propósito) | CharacterData | OK |
+| Stage lab.json | props: [] -> el fondo lo crea stages/lab.hxc (bg, luces, mesas, versión dark) | Stage.buildStage | SIN FONDO hasta soportar .hxc |
+| Posiciones stage (bf 2950,1720 / dad 290,1720 / gf 2720,1520, zoom 0.6) | pie-centro V-Slice (r91) | characters[] | OK |
+| Imágenes .astc | AstcDecoder (r119) | — | OK (medir tiempos de carga) |
+
+SCRIPTS .hxc (28 archivos, 2939 líneas) — Chimera NO ejecuta .hxc (HScriptManager rechaza imports funkin.*)
+| Script | Tipo | Qué hace |
+| stages/lab.hxc | Stage | Construye el fondo (6 sprites escalados 3.2x2.95), cambia a versión clara/oscura por step, mueve dad/bf |
+| songs/mindless-reborn.hxc (624) | Song | Shaders por step, subtítulos, partículas, colores/negativo de personajes, foco de cámara, game over |
+| events/CamaraZoom.hxc | SongEvent | Tween de FlxG.camera.zoom (currentCameraZoom) con duración |
+| events/ChangeCharEvent.hxc | SongEvent | Cambio de personaje (BurgerChangeCharEvent) |
+| events/FlashEvent.hxc | SongEvent | Flash de cámara |
+| notes/GlitchNoteKind.hxc | NoteKind | glitchChar: shake camGame/camHUD, strums del jugador tiemblan, shader distort en dad 0.12s |
+| notes/GfSing, GfandBfSing | NoteKind | canta GF / GF+BF |
+| notes/n1Note, n6Note, n7Note | NoteKind | solo noteStyleId (skin) -> cubierto r147 |
+| modules/* (14) | Module | HUD propio (MyHUD, FinnHealthBar, PibbyTimebar), cámara (CameraMovement, NoteCameraMovement, CamAngle), countdown propio, icono glitch, drenaje de vida (HD), cambio de personaje, logo |
+| characters/bfscared2, bfsword | SparrowCharacter | animaciones especiales al acertar/fallar |
+| ui/LogoIntro, OptionsAhh | Module (menús) | intro y opciones del mod (fuera de gameplay) |
+
+PROPUESTA (multironda): capa de scripts V-Slice
+1. Cargar .hxc con el parser de clases de Codename (ScriptedClass: "class X extends Y" ya soportado) y registrar por tipo:
+   Module (global), SongEvent (por id de evento), NoteKind (por noteKind), Stage (por id), Song (por id), SparrowCharacter (por id).
+2. Despachar ScriptEvents V-Slice desde los callbacks de Chimera: onUpdate/onBeatHit/onStepHit/onNoteHit/onNoteMiss/
+   onSongStart/onSongEnd/onCountdownStart/onCountdownStep/onSongEvent/onSongRetry/onDestroy/handleEvent/buildStage.
+3. Shims funkin.*: PlayState.instance (camGame, camHUD, playerStrums/opponentStrums como Strumline, currentStage con
+   getDad/getBoyfriend/getGirlfriend, currentCameraZoom, cancelCameraZoomTween, health...), Paths.image/frag, Assets,
+   Save/Preferences (lectura), Conductor.
+4. Prioridad: lab.hxc (fondo) > 3 SongEvent > GlitchNoteKind/GfSing > módulos de cámara/HUD > song script.

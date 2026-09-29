@@ -1,0 +1,20 @@
+AUDITORÍA "Cage Fight" (mods/Cage Fight) — 2026-09-27, solo lectura
+Fanchart Psych 0.6.3 ("Corregido y funcional X BLLS"). 44 MB, 1 canción (Cage-Fight, hard): 2946 notas, 964 eventos.
+140 .lua, 234 shaders, 102 PNG (317 MB en VRAM si se cargan todas; máx 2982x3360 speedlines).
+
+COMPATIBILIDAD PGM28: COMPLETA. Todas las funciones Lua usadas están registradas (solo dkjson.lua usa internas propias).
+Stage Arena-starheatt (json+lua), personajes mii-bf / matt_starheatt / gf. 4 notetypes .hx (Duet, Female666, Orderlings).
+
+COSTO POR FRAME (la canción carga 29 scripts, 9 con onUpdate):
+| # | Origen | Detalle | Impacto |
+| 1 | data/Cage-Fight/zshadTONICO.lua | 51 createRuntimeShader; camGame.setFilters con 16-17 ShaderFilter + camHUD con 8 (una variante comentada de 46) | ~25 pasadas de pantalla completa por frame: el mayor costo (GPU) |
+| 2 | zshadTONICO onUpdatePost | un runHaxeCode por frame con ~30 setFloat armado con getProperty (51 getProperty + 29 os.clock) | CPU; en PGM28 lo cubre la caché de plantillas de runHaxeCode (55w) |
+| 3 | iconbop.lua | 35 setProperty + 30 getProperty por frame | bajo-moderado |
+| 4 | scripts/fpsFix.lua | runTimer cada ~16 ms que hace callOnLuas('onUpdateFixed') a los 29 scripts | bajo (nadie más define onUpdateFixed salvo ese script) |
+| 5 | 964 eventos (756 "mirrorbump") | los maneja zshadTONICO onEvent | bajo |
+Imágenes: sin problema (nada > 4096 px).
+
+OPTIMIZACIÓN POSIBLE EN PGM28 (ShaderManager.IDENTITY_RULES, ronda 55y): de los shaders de Cage Fight solo 4 tienen huella conocida
+(greyScale, MosaicEffect, VignetteEffect, ColorOverrideEffect). Variantes NO reconocidas: ChromAbEffect c59e0e9ba2, SobelEffect 06a3e78af5,
+bloom 9c15e26fc3, mirrorRepeat 8bbe091e1d, barrelblur, Gaussian Blur, etc. Agregar reglas verificadas leyendo cada .frag reduciría las
+pasadas en reposo (mismo método que 55y).

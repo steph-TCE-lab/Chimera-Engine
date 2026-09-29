@@ -1,0 +1,206 @@
+==============================================================
+PGM28 ENGINE — DISEÑO UI "PREMIUM": MENÚS, EDITORES Y MOVIMIENTO
+==============================================================
+Estado: DISEÑO (no implementado). Se ejecuta DESPUÉS de cerrar compatibilidad (pedido usuario, 2026-09-27).
+Complementa (no reemplaza) "PROPUESTA CHARTINGSTATE 2.0.txt": ese archivo define FUNCIONES del chart editor; este, APARIENCIA
+y MOVIMIENTO de todo el engine. Antes de implementar: releer el .hx real de cada state (no asumir).
+Restricciones: Flixel 5.7.0 + libs ya instaladas (flixel-addons, flxanimate, actuate). SIN dependencias nuevas.
+Todo debe poder apagarse (opción "Efectos de menú": Completo / Reducido / Apagado) y respetar el modo de bajo rendimiento.
+
+--------------------------------------------------------------
+0. PUNTO DE PARTIDA (lo que ya existe)
+--------------------------------------------------------------
+- editors/EditorTheme.hx: paleta centralizada (fondo 1A1A24, panel 242432, borde 8B3FE8, acento B86BFF). -> Se convierte en el
+  tema GLOBAL (menús + editores), no solo editores.
+- ui/PsychUI*: botones, tabs, sliders, dropdowns, inputs propios. -> Se re-estilizan, no se reescriben.
+- ui/CustomFadeTransition + DissolveTransitionShader/GlitchTransitionShader: transiciones. El dissolve quedó desactivado por un bug
+  ("solo se ven 2 líneas") -> revisar antes de usar.
+- backend/ParticleManager.hx: emisores con pool. -> Base de las partículas de fondo.
+- Colores sueltos repetidos en states: 292337 (x22), 33205D (x5). -> Migrar todos a tokens del tema.
+- No hay MainMenuState: TitleState hace de menú principal.
+
+--------------------------------------------------------------
+1. IDENTIDAD VISUAL
+--------------------------------------------------------------
+Concepto: "violeta nocturno". Fondo casi negro con tinte violeta, paneles de vidrio oscuro, un solo acento luminoso.
+Regla de oro: el morado se usa como LUZ (bordes, brillo, foco, selección), no como relleno plano de todo.
+
+TOKENS DE COLOR (un solo archivo: EditorTheme -> renombrar a UITheme)
+| Token          | Hex       | Uso |
+| bg.deep        | 0F0B1A    | fondo base de todos los states |
+| bg.mid         | 1A1428    | degradado del fondo (abajo) |
+| panel          | 211A33    | paneles, al 85-90 % de opacidad ("vidrio") |
+| panel.raised   | 2B2242    | panel en hover / popup |
+| border         | 3A2E5C    | borde en reposo (1 px) |
+| accent         | A855F7    | morado principal: selección, foco, barras |
+| accent.glow    | C084FC    | brillo/halo del acento (con blend ADD, alfa baja) |
+| accent.deep    | 6D28D9    | pulsado/activo, sombras de color |
+| text           | EDE9FE    | texto principal (blanco violáceo, no blanco puro) |
+| text.dim       | 9D8FC2    | texto secundario, atajos |
+| ok / warn / err| 4ADE80 / FBBF24 / F87171 | estados (solo en íconos/bordes, nunca fondos grandes) |
+Contraste: text sobre panel >= 7:1; text.dim >= 4.5:1. El acento nunca es color de texto largo.
+Mods con color propio (pack.json "color", weeks "color"): se usa como TINTE del fondo (lerp 25 %), el acento sigue violeta.
+
+TIPOGRAFÍA
+- Títulos: la fuente del engine en tamaño grande, tracking +1 px, con sombra suave (no borde negro grueso).
+- Cuerpo/UI de editores: 1 fuente sans legible; 3 tamaños fijos (12 / 16 / 24). Nada de tamaños intermedios.
+- Números que cambian (score, BPM, tiempo): ancho fijo para que no "bailen".
+
+FORMA
+- Esquinas redondeadas 8 px (paneles) / 6 px (botones) -> textura 9-slice generada una vez y cacheada.
+- Sombra: un 9-slice oscuro difuminado debajo del panel, desplazado 0,6 px, alfa 0.35.
+- Espaciado en grilla de 8 px (márgenes 16/24, separación entre ítems 8/16).
+
+--------------------------------------------------------------
+2. FONDO "VIVO" (partículas y profundidad) — debe notarse poco
+--------------------------------------------------------------
+Capas, de atrás hacia adelante:
+1) Degradado vertical bg.deep -> bg.mid (1 textura, estática).
+2) Nebulosa: 2-3 manchas radiales accent/accent.deep, alfa 0.06-0.10, blend ADD, derivan despacio (ciclo 20-40 s, seno).
+3) Grilla/patrón sutil (FlxBackdrop de flixel-addons) desplazándose en diagonal a 6-10 px/s, alfa 0.04.
+4) Partículas "polvo de luz": 30-40 puntos de 2-4 px, color accent.glow, alfa 0.10-0.35 con parpadeo lento;
+   suben a 8-20 px/s con leve deriva lateral (seno); vida 6-12 s; aparecen/desaparecen con fade (nunca pop).
+   Pool fijo (ParticleManager), cero allocations por frame.
+5) Viñeta oscura en bordes (1 textura, alfa 0.5): centra la mirada y oculta el borde de la nebulosa.
+Parallax con el mouse (solo menús, no gameplay): capas 2-4 se mueven 2-8 px hacia el cursor, con lerp (suave).
+Reacción al ritmo: en el beat de la música del menú, las partículas +10 % de brillo y la nebulosa pulso de 2 % de escala (decay 0.3 s).
+Presupuesto: < 0.5 ms de CPU por frame en total; en "Reducido" solo capas 1, 2 y 5; en "Apagado" solo 1 y 5.
+
+--------------------------------------------------------------
+3. MOVIMIENTO (el 80 % de la sensación "premium")
+--------------------------------------------------------------
+Principios: todo se mueve con curva (nunca lineal salvo loops), nada aparece de golpe, nada tarda más de 0.45 s en responder.
+DURACIONES ESTÁNDAR (tokens, no números sueltos):
+| Token     | Duración | Curva (FlxEase) | Uso |
+| instant   | 0.08 s   | quadOut         | feedback de clic/pulsación |
+| fast      | 0.15 s   | cubeOut         | hover, cambio de selección |
+| normal    | 0.28 s   | expoOut / quintOut | abrir panel, cambiar pestaña, entrar ítem |
+| slow      | 0.45 s   | expoInOut       | transición entre states |
+| spring    | 0.35 s   | backOut (overshoot bajo, 1.2) | confirmaciones, popups |
+Reglas:
+- Selección de lista: el ítem elegido se desplaza +12 px a la derecha, escala 1.0 -> 1.05, texto a color accent; los demás bajan a alfa 0.6.
+  Una "píldora" de selección (panel accent al 18 % + borde accent) se DESLIZA de un ítem al otro (no salta).
+- Scroll de listas: posición por lerp exponencial (factor ~ 1 - e^(-12·dt)), independiente de FPS. Nunca teletransporte.
+- Entrada escalonada (stagger): al abrir un menú los ítems entran desde abajo 20 px + fade, 30-40 ms de separación entre cada uno.
+- Hover (mouse): panel.raised + borde accent en 0.15 s; brillo accent.glow detrás (alfa 0 -> 0.25).
+- Pulsación: escala 0.96 durante instant, rebote a 1.0 con spring. Sonido de clic suave (no el scroll de FNF para todo).
+- Confirmar: destello blanco del ítem (alfa 0.6 -> 0 en 0.3 s) + ondas de luz (anillo que crece y se desvanece).
+- Cancelar/volver: movimiento inverso a la entrada (salida hacia la izquierda), más rápido (0.2 s).
+- Números (score, porcentajes): cuentan hacia el valor nuevo en 0.4 s (no cambian de golpe).
+- Todo tween se cancela al salir del state (evitar tweens huérfanos; hoy es fuente de bugs).
+
+TRANSICIONES ENTRE STATES (reemplaza el fade plano)
+- Opción A (por defecto): "cortina de luz": barrido diagonal de un degradado accent.deep -> bg.deep con borde brillante, 0.45 s,
+  cubre, cambia el state, destapa en la dirección opuesta.
+- Opción B: el dissolve por shader existente, SOLO después de corregir su bug.
+- Durante la transición: la música baja de volumen con curva (no corte) y las partículas continúan (sensación de continuidad).
+- Carga larga (LoadingState): la cortina se queda con un indicador fino (arco giratorio accent) + tip del mod; nunca pantalla negra.
+
+--------------------------------------------------------------
+4. MENÚS (estructura y comportamiento)
+--------------------------------------------------------------
+TÍTULO / MENÚ PRINCIPAL (TitleState)
+- Logo con "respiración" (escala 1.00-1.02 al beat) y halo accent.glow detrás.
+- Opciones en columna a la izquierda con píldora deslizante; a la derecha, panel de vista previa (personaje/arte del mod activo).
+- Pie: versión del engine + mod activo + atajos (text.dim, pequeño).
+FREEPLAY
+- Lista a la izquierda (cápsulas con ícono, nombre, dificultad en color), panel derecho con: arte/ícono grande, BPM, duración,
+  mejor puntaje, rango, mod de origen, variación.
+- Cambio de canción: el panel derecho hace crossfade + desliza 16 px; el fondo se tiñe con el color de la canción (lerp 0.4 s).
+- Preview de audio con fade in/out (ya existe el preview; solo suavizar volumen).
+- Búsqueda con Ctrl+F (filtro en vivo) y filtro por mod.
+HISTORIA
+- Tarjetas horizontales de week con parallax; la seleccionada al frente (escala 1.0) y las vecinas atrás (0.85, alfa 0.5).
+- Dificultad: flechas con rebote y cambio de color del nombre.
+OPCIONES
+- Categorías como pestañas laterales; cada opción en fila con descripción debajo (text.dim) y control a la derecha
+  (switch animado, slider con relleno accent, selector).
+- Cambios con vista previa en vivo (ej. opacidad de la barra de vida muestra la barra).
+PAUSA
+- Desenfoque/oscurecido del juego detrás (capa semitransparente + viñeta), panel central que entra con spring, ítems con stagger.
+- Muestra: canción, dificultad, muertes, tiempo, modo práctica/botplay como insignias.
+RESULTADOS
+- Números que cuentan, rango que aparece con destello y ondas, desglose (sick/good/bad/shit/miss) con barras que crecen.
+MODS / TIENDA
+- Grilla de tarjetas (ícono, nombre, engine detectado con insignia Psych/V-Slice/Codename/Leather, estado de compatibilidad).
+- Tarjeta en hover: se eleva (sombra más grande, +4 px arriba).
+- Ícono REAL del mod (pack.png / _polymod_icon.png, animado si es tira con iconFramerate) a 96-128 px con esquinas redondeadas y halo
+  del color del mod; el mod seleccionado muestra panel lateral con ícono grande, descripción, autor, engine, canciones y estado.
+- Activar/desactivar con switch animado (no "[X]"); reordenar prioridad arrastrando o con Shift+flechas, la tarjeta se desliza.
+- Ver bug de íconos en faltantes (ronda 64): hoy pack.png nunca se carga.
+
+--------------------------------------------------------------
+4B. MEJORAS VISUALES POR MENÚ (lista del usuario, 2026-09-27) — ALCANCE CONFIRMADO
+--------------------------------------------------------------
+Menús: Title, Historia, Freeplay, Game Over, Opciones, sub-states de Opciones, sub-states de Historia y Freeplay.
+Estado actual (código): todos usan un fondo PNG fijo (Menu/MenuH/MenuF/G-Omenu/MenuOp), FlxText simples y pocos tweens
+(Title 18, Story 5, Freeplay 6, GameOver 5, Options 4). Sub-states: QuickOptionsSubState (abierto desde Historia y Freeplay),
+MultikeyBindsSubState (controles). LatencyState es un state aparte (se trata como sub-pantalla de Opciones).
+Común a todos: fondo vivo (sec. 2) encima del PNG actual (el PNG pasa a capa 1 con viñeta), tokens de color/tiempo (sec. 1 y 3),
+transición "cortina de luz", música del ENGINE (bug ronda 65: los mods no pueden pisarla fuera de gameplay).
+
+| Menú | Hoy | Mejoras |
+| TITLE | logo/texto con tweens básicos, fondo Menu.png | intro: fade del fondo + partículas que "se juntan" hacia el logo (0.8 s) -> logo entra con spring y halo; logo respira al beat; "Press Enter" con brillo que recorre el texto (no parpadeo); al confirmar: destello + ondas + el logo sube y las opciones entran escalonadas desde la izquierda con píldora deslizante; panel derecho con arte del mod activo / versión; parallax de mouse suave |
+| HISTORIA | tarjetas y textos planos, fondo MenuH | carrusel de weeks con perspectiva (central 1.0, vecinas 0.85 y alfa 0.5, deslizamiento con lerp); fondo de la week (menubackgrounds) con crossfade 0.4 s y tinte del color de la week; personajes de menú (menucharacters) entran con slide + bop al beat y reacción "confirm" al elegir; lista de canciones con stagger; dificultad con flechas que rebotan y cambio de color; puntaje de week que cuenta; week bloqueada: candado + desaturado + sacudida suave al intentar entrar |
+| FREEPLAY | lista + HealthIcon, fondo MenuF | cápsulas con ícono, nombre y color de dificultad; la seleccionada se desliza +12 px con píldora y el ícono hace bop al beat del preview; panel derecho (arte/ícono grande, BPM, duración, mejor puntaje con rango, mod, variación) con crossfade; fondo teñido con el color de la canción; barra de búsqueda (Ctrl+F) que se despliega; filtros por mod como chips; preview de audio con fade in/out; al elegir: la cápsula se expande a pantalla y pasa a la cortina de carga |
+| GAME OVER | G-Omenu.png + textos, música "gameover" | Psych primero: si el personaje/mod define su game over (bf-dead, gameOver-<sufijo>, scripts onGameOver) se respeta intacto; el diseño aplica solo a la capa de UI del engine: oscurecido radial hacia el personaje, textos "Reintentar / Salir" con píldora, estadísticas de la partida (tiempo, % de canción, muertes) entrando con stagger, confirmación con destello y fade de música con curva |
+| OPCIONES | 5 pestañas (Gameplay, Visual, Audio, Sistema, Controles), filas de texto "ON/OFF" | pestañas laterales con indicador que se desliza; cada fila: nombre + descripción (text.dim) + control a la derecha (switch animado, slider con relleno accent, selector con flechas); opciones deshabilitadas (ya existen: FPS con VSync, GPU Cache/Shaders en memoria baja...) en gris con motivo en tooltip; vista previa en vivo (notas con downscroll/middlescroll, opacidad de barra, fuente); cambio de pestaña con slide + fade de la lista |
+| SUB-STATES DE OPCIONES (MultikeyBinds, Latency) | pantallas planas | MultikeyBinds: teclado visual con las teclas asignadas resaltadas en accent, "esperando tecla" con pulso, conflictos en rojo con sacudida; Latency: metrónomo visual (anillo que late), línea de tiempo con los golpes del usuario y el offset calculado en grande con conteo |
+| SUB-STATES DE HISTORIA/FREEPLAY (QuickOptionsSubState) | panel simple | panel de vidrio que sube desde abajo con spring y oscurece detrás (el menú sigue vivo detrás, sin cortar la música); modificadores (botplay, práctica, scroll, salud) como filas con switches/sliders; resumen de modificadores activos como insignias en el menú al cerrar |
+
+Prioridad de implementación dentro de la fase 5: Freeplay -> Title -> Opciones (+ sub-states) -> Historia -> QuickOptions -> Game Over.
+Restricción Psych: mods con state/substate custom por HScript (o GameOver custom por script) reemplazan estas pantallas y no reciben el tema.
+
+--------------------------------------------------------------
+5. EDITORES (estructura común)
+--------------------------------------------------------------
+Objetivo: los 5 editores (Chart, Character, Week, NoteSplash, MenuCharacter) con la MISMA estructura, para que aprender uno
+sirva para todos.
+LAYOUT
+| Zona | Contenido |
+| Barra superior (40 px) | nombre del archivo + "•" si hay cambios sin guardar, menú Archivo/Editar/Ver, botón probar (play) |
+| Panel izquierdo (colapsable) | explorador: animaciones / secciones / weeks / capas |
+| Centro | lienzo (personaje, grid, preview) con zoom y paneo suaves (lerp) y grilla de referencia opcional |
+| Panel derecho (colapsable, pestañas) | propiedades del elemento seleccionado |
+| Barra inferior (28 px) | estado: zoom, posición del cursor, BPM/tiempo, FPS, último guardado, mensajes |
+- Paneles se colapsan con animación (normal) y recuerdan su estado por editor.
+- Tooltips con retardo 0.4 s, fade 0.15 s, con el atajo de teclado a la derecha.
+- Notificaciones "toast" abajo a la derecha (entran deslizando, se van solas a los 2.5 s): "Guardado", "Error: ...".
+- Diálogo de salida con cambios sin guardar (ya existe): re-estilizado con spring.
+- Paleta de comandos (Ctrl+P): buscar cualquier acción por nombre (patrón de editores modernos).
+- Selección de objetos en el lienzo: contorno accent animado (marching ants lentas o pulso de brillo).
+- Autoguardado cada N minutos con toast discreto (ver propuesta ChartingState 2.0).
+POR EDITOR (solo lo visual; funciones en su propia propuesta)
+- Chart: grid con líneas de beat/compás de distinta intensidad, notas con el color RGB real, playhead con halo, forma de onda
+  (flixel-waveform ya instalado) semitransparente detrás del grid, minimap vertical a la derecha.
+- Character: fondo de stage opcional detrás, fantasma (onion skin) de la animación anterior al 30 %, ejes de offset con flechas.
+- Week: vista previa en vivo de la tarjeta de historia tal como se verá en el menú.
+- NoteSplash / MenuCharacter: preview a tamaño real sobre fondo de juego, reproducción en loop con control de velocidad.
+
+--------------------------------------------------------------
+6. RENDIMIENTO (no negociable)
+--------------------------------------------------------------
+- Texturas de UI (9-slice, degradados, halos, viñeta) generadas UNA vez y cacheadas; nada de makeGraphic por frame.
+- Partículas con pool; tweens reutilizados o cancelados; sin FlxText regenerado por frame (solo cuando cambia el texto).
+- Blend ADD solo en pocas capas grandes (nebulosa, halo); el polvo de luz sin blend si baja FPS.
+- Medir con F10 (PerfProfiler): el fondo vivo completo <= 0.5 ms; ningún menú por debajo de 60 FPS en la PC del usuario.
+- Gameplay NO usa el fondo vivo (solo menús, pausa y editores).
+
+--------------------------------------------------------------
+7. ORDEN DE IMPLEMENTACIÓN (fases)
+--------------------------------------------------------------
+1) UITheme (tokens de color, duraciones, curvas) + migrar colores sueltos (292337, 33205D...).
+2) Componentes base: panel vidrio 9-slice, sombra, píldora de selección, toast, tooltip; re-estilizar PsychUI*.
+3) Fondo vivo (capas + ParticleManager) + opción "Efectos de menú".
+4) Transición "cortina de luz" (y revisar el bug del dissolve).
+5) Menús en orden de uso: Título -> Freeplay -> Pausa -> Opciones -> Historia -> Resultados -> Mods/Tienda.
+6) Layout común de editores (barras, paneles colapsables, toasts, Ctrl+P) empezando por Chart y Character.
+Cada fase se prueba sola antes de la siguiente (compilar + F10).
+
+--------------------------------------------------------------
+8. INCERTIDUMBRES / A DECIDIR CON EL USUARIO
+--------------------------------------------------------------
+- Fuente de UI: DECIDIDO (usuario, 2026-09-27) = VCR OSD Mono (assets/fonts/vcr.ttf, la estándar de FNF/Psych). HTF.ttf ("Road Rage") solo para títulos si se quiere contraste.
+- ¿Los menús vanilla de FNF (Alphabet grande) se mantienen como opción "Clásico" para quien prefiera el look original?
+- Mods que reemplazan menús con states custom (Lua/HScript): el tema NO se aplica encima (no tocar trabajo de terceros).
+- Mouse vs teclado/gamepad: todo debe poder usarse sin mouse (el foco visible = píldora/borde accent).

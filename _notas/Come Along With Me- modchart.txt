@@ -1,0 +1,728 @@
+================================================================================
+  COME ALONG WITH ME — ART BIBLE / MODCHART DESIGN
+  Adventure Time × Pibby Corruption
+  "Everything stays, but it still changes."
+  Psych Engine 1.0.4 — Documento único de diseño
+================================================================================
+
+
+================================================================================
+  0. PITCH — LA IDEA EN UNA FRASE
+================================================================================
+
+  "La canción que cerró un mundo entero, siendo reproducida en una TV que ya no
+   pertenece a ese mundo. El recuerdo de Ooo resiste mientras la corrupción
+   intenta reescribir el último capítulo."
+
+  Este no es un mod de "caos". Es un mod de MEMORIA y PÉRDIDA. El glitch no
+  destruye por diversión: destruye porque es el olvido. Cada efecto de
+  corrupción es un recuerdo que se borra. Cada momento de calma es un momento
+  que el jugador y Finn se aferran a conservar.
+
+  "Come Along With Me" no es una canción de batalla. Es una canción de despedida.
+  El modchart debe sentirse como un VHS de recuerdos que se está degradando
+  frente a nuestros ojos.
+
+
+================================================================================
+  1. CONTEXTO — POR QUÉ ESTA CANCIÓN ES SAGRADA
+================================================================================
+
+  ── La canción original (Rebecca Sugar / Ashley Eriksson)
+  "Island Song (Come Along with Me)" es la canción de créditos finales de
+  Adventure Time. Se convirtió en el nombre del episodio final de la serie,
+  emitido el 3 de septiembre de 2018[reference:0][reference:1].
+
+  Su letra habla de un lugar seguro: "Come along with me / And the butterflies
+  and bees / We can wander through the forest / And do so as we please"[reference:2].
+  Es una invitación a un mundo donde nada malo puede pasar. Un refugio.
+
+  El Music Hole la describe como "about a really specific feeling that's hard
+  to describe"[reference:3]. Fans y críticos coinciden: es la sensación de
+  infancia, de libertad, de pertenencia. Es el sentimiento de estar en casa
+  dentro de un mundo que amás[reference:4].
+
+  ── El final de Adventure Time
+  El episodio final muestra a Finn y Jake enfrentando a GOLB, una deidad
+  del caos. Fern muere y pide ser plantado en las ruinas de la casa del árbol
+  [reference:5][reference:6]. Betty se sacrifica fusionándose con GOLB para salvar
+  a Simon[reference:7]. 1,000 años después, Shermy y Beth (descendientes de
+  Finn y Jake) encuentran la espada[reference:8]. La canción "Time Adventure"
+  suena durante el clímax emocional, cuando los héroes descubren que GOLB es
+  vulnerable a la armonía musical[reference:9].
+
+  El mensaje central: "Everything stays, right where you left it / Everything
+  stays, but it still changes"[reference:10]. Nada permanece igual, pero nada
+  se pierde del todo. El final es agridulce. No es un triunfo. Es un
+  "gracias por todo".
+
+  ── Por qué Pibby encaja aquí
+  Learning with Pibby es sobre personajes de cartoon siendo corrompidos por
+  un glitch que los asimila, borrando lo que eran[reference:11]. Es una
+  metáfora perfecta para el final de Adventure Time: los personajes se van,
+  el mundo cambia, la serie termina. El glitch es la muerte. El glitch es
+  el paso del tiempo. El glitch es el olvido.
+
+  La fusión es natural: Come Along With Me + Pibby = una canción de despedida
+  cantada por un mundo que se está desvaneciendo.
+
+
+================================================================================
+  2. FILOSOFÍA DE DISEÑO — LA REGLA DE ORO
+================================================================================
+
+  ── Tres capas de realidad (adaptadas para esta canción)
+
+  ┌─────────────────────────────────────────────────────────────────────────┐
+  │  CAPA A — "Ooo"          el mundo de Adventure Time, colorido, vivo     │
+  │  CAPA B — "El Recuerdo"  la canción, la memoria, la TV que reproduce    │
+  │  CAPA C — "El Olvido"    la corrupción, lo que borra, lo que se va      │
+  └─────────────────────────────────────────────────────────────────────────┘
+
+  *   Intro      → Capa A pura. Ooo está intacto. La canción apenas empieza.
+  *   Verso 1    → A y B conviven. El recuerdo se materializa.
+  *   Coro 1     → A brilla. Momento de máxima calidez.
+  *   Verso 2    → C empieza a asomarse. La primera grieta.
+  *   Puente     → C invade. El recuerdo se distorsiona.
+  *   Coro final → A y C luchan. El recuerdo resiste.
+  *   Outro      → Solo B queda. La canción se apaga sola.
+
+  ── Diferencia clave con Chaotic Hero
+  En Chaotic Hero, el caos vive en los shaders y la cámara. Acá, el caos
+  vive en la AUSENCIA. El efecto más potente no es el glitch más fuerte:
+  es el momento en que TODO se apaga y solo queda la canción sonando.
+  El silencio visual es el arma más poderosa de este modchart.
+
+  ── Presupuesto emocional
+  *   60% del tiempo: calma, calidez, nostalgia.
+  *   25% del tiempo: tensión, grietas, algo está mal.
+  *   15% del tiempo: caos, corrupción visible, pérdida.
+
+  Si en algún momento el caos supera el 25%, el mod pierde su identidad.
+
+
+================================================================================
+  3. PALETA CROMÁTICA — LOS COLORES DE OOO Y DEL OLVIDO
+================================================================================
+
+  ── Paleta base (Ooo / Cartoon)
+  ┌──────┬──────────┬──────────────────────────────────────────────────────┐
+  │ #01  │ #1A0F2E  │ Cielo nocturno de Ooo. Negro con tinte violeta.       │
+  │      │          │ NO negro puro. Uso: fondos, viñeta base.             │
+  ├──────┼──────────┼──────────────────────────────────────────────────────┤
+  │ #02  │ #2E1A4A  │ Púrpura profundo. El cielo antes del amanecer.        │
+  │      │          │ Uso: capas medias, niebla, peso.                     │
+  ├──────┼──────────┼──────────────────────────────────────────────────────┤
+  │ #03  │ #F5E6C8  │ Crema cálido. El color de los recuerdos felices.      │
+  │      │          │ Uso: luz principal, textos de calma, brillos suaves.  │
+  ├──────┼──────────┼──────────────────────────────────────────────────────┤
+  │ #04  │ #7BC950  │ Verde Ooo. Los pastos, la vida, Finn.                 │
+  │      │          │ Uso: acentos vivos, notas, presencia de personajes.   │
+  ├──────┼──────────┼──────────────────────────────────────────────────────┤
+  │ #05  │ #E8A838  │ Dorado cálido. El sol de Ooo. La nostalgia.           │
+  │      │          │ Uso: luz de tarde, partículas cálidas, calma.         │
+  ├──────┼──────────┼──────────────────────────────────────────────────────┤
+  │ #06  │ #00E5FF  │ Cian Pibby. La señal, el glitch, la verdad fría.      │
+  │      │          │ Uso: corrupción técnica, scanlines, textos de error.  │
+  ├──────┼──────────┼──────────────────────────────────────────────────────┤
+  │ #07  │ #FF2A6D  │ Magenta herida. La corrupción emocional.              │
+  │      │          │ Uso: fallos, pérdida, el olvido. Sagrado.            │
+  └──────┴──────────┴──────────────────────────────────────────────────────┘
+
+  ── Distribución por sección
+
+  ┌────────────┬───────────────────────────────────────────────────────────┐
+  │ Intro      │ 70% #01 + #02, 20% #03, 10% #04                           │
+  │ Verso 1    │ 50% #03 + #05, 30% #04, 20% #01                           │
+  │ Coro 1     │ 60% #05 + #03, 25% #04, 15% #01                           │
+  │ Verso 2    │ 40% #03 + #05, 30% #04, 20% #01, 10% #06                  │
+  │ Puente     │ 40% #01 + #02, 25% #06, 25% #07, 10% #03                  │
+  │ Coro final │ 35% #03 + #05, 25% #04, 20% #07, 20% #01                  │
+  │ Outro      │ 60% #01 + #02, 30% #03, 10% #06                           │
+  └────────────┴───────────────────────────────────────────────────────────┘
+
+  ── La regla del calor
+  Cuanto más cálido es el frame (más #03, #04, #05), más seguro es el momento.
+  Cuanto más frío (más #06, #07), más cerca está el olvido. La temperatura
+  de la pantalla es el termómetro emocional del mod.
+
+
+================================================================================
+  4. LENGUAJE DE MOVIMIENTO — CÓMO SE MUEVE TODO
+================================================================================
+
+  ── Tiempos (timing curves)
+
+  ┌────────────┬─────────────────────────────────────────────────────────┐
+  │ DRIFT      │ 2–4 segundos de entrada, salida larga. Cámara, niebla,  │
+  │            │ luz de fondo. Sensación: RESPIRAR PROFUNDO.             │
+  ├────────────┼─────────────────────────────────────────────────────────┤
+  │ GLIDE      │ 0.5–0.8s, easing suave. Transiciones de sección,       │
+  │            │ movimientos de personajes. Sensación: FLUIR.            │
+  ├────────────┼─────────────────────────────────────────────────────────┤
+  │ STUTTER    │ 3–6 pasos de 0.03s. Saltos, teletransporte,            │
+  │            │ corrupción. Sensación: ERROR / GLITCH.                  │
+  ├────────────┼─────────────────────────────────────────────────────────┤
+  │ BREATH     │ 0.3s entrada, 1.5s salida. Viñeta, zoom, luz.          │
+  │            │ Sensación: SUSPIRO.                                     │
+  └────────────┴─────────────────────────────────────────────────────────┘
+
+  *   DRIFT   → Intro, Outro, momentos de calma profunda.
+  *   GLIDE   → Transiciones entre secciones, movimientos de cámara.
+  *   STUTTER → Solo en momentos de corrupción (puente, fallos).
+  *   BREATH  → El latido de fondo. Presente siempre, sutilmente.
+
+  ── Direcciones
+  *   La cámara se mueve como el viento de Ooo: suave, circular, casi
+      imperceptible. Nunca shakes fuertes excepto en el puente.
+  *   Las partículas caen como polvo de hadas. No explotan, flotan.
+  *   La corrupción STUTTER es horizontal, rápida, como una cinta VHS
+      siendo rebobinada.
+  *   Los textos aparecen con DRIFT, nunca con STUTTER.
+
+  ── Peso de cada capa
+  *   Capa A (Ooo)       → fluida, cálida, lenta. Es el mundo real.
+  *   Capa B (Recuerdo)  → ligeramente desaturada, como una foto vieja.
+  *   Capa C (Olvido)    → STUTTER, fría, rompe el ritmo. Es antinatural.
+
+
+================================================================================
+  5. COMPOSICIÓN — LA PANTALLA COMO UN ÁLBUM DE FOTOS
+================================================================================
+
+  ── Zonas (grid de 5x4 = 20 celdas)
+  ┌─────┬─────┬─────┬─────┬─────┐
+  │  A  │  A  │  B  │  A  │  A  │   Fila 1: cielo / señal
+  ├─────┼─────┼─────┼─────┼─────┤
+  │  A  │  C  │  C  │  C  │  A  │   Fila 2: personajes / foco
+  ├─────┼─────┼─────┼─────┼─────┤
+  │  B  │  C  │  C  │  C  │  B  │   Fila 3: cintura visual
+  ├─────┼─────┼─────┼─────┼─────┤
+  │  A  │  B  │  B  │  B  │  A  │   Fila 4: base / strumline
+  └─────┴─────┴─────┴─────┴─────┘
+
+  A = zona libre (cielo, niebla, luz)
+  B = zona activa (partículas, textos suaves, scanlines)
+  C = zona sagrada (personajes, notas, foco del gameplay)
+
+  REGLA ABSOLUTA: La zona C (columnas 2–4, filas 2–3) nunca debe tener
+  un overlay de alpha > 0.10 durante los actos I, II y IV. Solo el puente
+  puede romper esta regla, y brevemente.
+
+  ── Puntos de anclaje del ojo
+  1.  Strumline    → abajo-centro. El ojo vive acá.
+  2.  Finn (corrupto) → derecha. Es el personaje que recordamos.
+  3.  BF            → izquierda. Es el jugador, el testigo.
+  4.  La luz cálida → centro-arriba. Es Ooo, es la memoria.
+  5.  La viñeta     → marco. Es el paso del tiempo.
+
+  ── Simetría narrativa
+  *   Intro:     simetría perfecta. Como una foto bien encuadrada.
+  *   Verso 1:   casi simétrica, con pequeñas imperfecciones (una hoja,
+                 una partícula fuera de lugar).
+  *   Coro 1:    simetría radiante. El momento más bello de la canción.
+  *   Verso 2:   asimetría leve. Algo se está desviando.
+  *   Puente:    asimetría total. El caos.
+  *   Coro final: simetría rota pero resistente. Como una foto rasgada
+                 que alguien intentó pegar.
+  *   Outro:     simetría vacía. Todo está en su lugar, pero no hay nada.
+
+
+================================================================================
+  6. ARCO NARRATIVO-VISUAL — LA PELÍCULA EN 7 MOVIMIENTOS
+================================================================================
+
+  ─────────────────────────────────────────────────────────────────────────
+  MOVIMIENTO I — "La Sintonía" (Intro instrumental, ~0:00 – 0:20)
+  ─────────────────────────────────────────────────────────────────────────
+  Sensación:      "Estamos sintonizando un canal que ya no existe."
+  Capa dominante: A (Ooo) empezando a materializarse
+  Paleta:         #01, #02, primeros destellos de #03
+  Viñeta:         0.50, color #1A0F2E (casi invisible)
+  Cámara:         estática. Un zoom out lentísimo (DRIFT) de 1.05 → 1.00
+  Partículas:     ninguna
+  Textos:         ninguno
+  Shader:         0
+  Firma:          La pantalla empieza casi negra. Aparece un leve ruido de
+                  TV (#06 al 2% de alpha). Luego, el fondo de Ooo emerge
+                  lentamente como una foto que se revela en líquido.
+
+  Acá no pasa nada. El jugador espera. La calma es el cebo.
+
+  ─────────────────────────────────────────────────────────────────────────
+  MOVIMIENTO II — "El Recuerdo" (Verso 1, ~0:20 – 0:55)
+  ─────────────────────────────────────────────────────────────────────────
+  Sensación:      "Estamos dentro de la canción. Ooo está vivo."
+  Capa dominante: A + B (Ooo + Recuerdo)
+  Paleta:         #03, #04, #05 dominan. Cálido.
+  Viñeta:         0.35, color #F5E6C8 (crema suave)
+  Cámara:         DRIFT sutil. Se mueve como si estuviera flotando.
+  Partículas:     1–2 por compás, doradas (#05), suben lentamente
+  Textos:         "Come along with me" aparece en #03 con alpha 0.3,
+                  se desvanece en 1.5s (DRIFT)
+  Shader:         ChromAb a 0.001 (casi imperceptible)
+  Firma:          Los personajes se ven CÁLIDOS. Finn, aunque corrupto,
+                  tiene un aura dorada. El mundo se ve como una foto
+                  familiar.
+
+  La primera letra de la canción suena. "Come along with me". El texto
+  aparece en el cielo, como si estuviera escrito en las nubes.
+
+  ─────────────────────────────────────────────────────────────────────────
+  MOVIMIENTO III — "El Coro de Ooo" (Coro 1, ~0:55 – 1:30)
+  ─────────────────────────────────────────────────────────────────────────
+  Sensación:      "Esto es lo que estamos perdiendo."
+  Capa dominante: A pura. El recuerdo es más real que nunca.
+  Paleta:         #05 y #04 en su punto máximo. Verde y dorado.
+  Viñeta:         0.30, color #E8A838 (dorado)
+  Cámara:         BREATH lento. La pantalla respira con la música.
+  Partículas:     3–4 por compás, doradas y verdes, flotan como polen
+  Textos:         "And the butterflies and bees" aparece en #04
+  Shader:         0. ChromAb apagado. Todo está limpio.
+  Firma:          Es el momento más BONITO del mod. La pantalla brilla
+                  sin ser saturada. Los personajes se ven en su mejor
+                  versión. El jugador siente que todo está bien.
+
+  Este es el momento que el resto del mod va a intentar recuperar.
+  Este es el recuerdo que se va a romper.
+
+  ─────────────────────────────────────────────────────────────────────────
+  MOVIMIENTO IV — "La Primera Grieta" (Verso 2, ~1:30 – 2:05)
+  ─────────────────────────────────────────────────────────────────────────
+  Sensación:      "Espera... ¿eso siempre estuvo ahí?"
+  Capa dominante: A + B + primeros toques de C
+  Paleta:         #03, #05, pero empieza a aparecer #06 en los bordes
+  Viñeta:         0.45, color mixto #F5E6C8 → #00E5FF (transición lenta)
+  Cámara:         DRIFT, pero con micro-stutters de 1 frame cada 8 compases
+  Partículas:     1–2 por compás, pero ahora algunas son CIAN (#06) y caen
+                  en vez de flotar
+  Textos:         "All of my collections" aparece, pero el texto tiembla
+                  antes de desvanecerse
+  Shader:         ChromAb a 0.003. Vignette empieza a virar a #06.
+  Firma:          Primera aparición de corrupción real. Un bloque de
+                  estática CIAN cruza la pantalla de derecha a izquierda
+                  en 0.15s (STUTTER). Desaparece. Pero el jugador lo vio.
+                  Ya no puede dejar de verlo.
+
+  La segunda estrofa introduce el verso "I'll be here for you always".
+  La letra es más íntima. La corrupción empieza a morder.
+
+  ─────────────────────────────────────────────────────────────────────────
+  MOVIMIENTO V — "El Olvido" (Puente / Bridge, ~2:05 – 2:35)
+  ─────────────────────────────────────────────────────────────────────────
+  Sensación:      "Se está borrando. Y no podemos hacer nada."
+  Capa dominante: C (Olvido) invade
+  Paleta:         #06, #07, #02. Frío, cortante.
+  Viñeta:         0.85, color #FF2A6D (magenta herida)
+  Cámara:         STUTTER. La cámara salta 5px aleatoriamente cada beat.
+  Partículas:     Bloques de estática CIAN y MAGENTA. 3–5 por beat.
+  Textos:         "SIGNAL_LOST", "MEMORY_CORRUPTED", "COME_ALONG_?"
+                  aparecen en STUTTER, se quedan 0.3s, desaparecen.
+  Shader:         glitchChromatic a 0.35 sostenido. Picos a 0.7 en eventos.
+  Firma:          El fondo de Ooo se rompe. Aparece la estática. La foto
+                  se está quemando. Durante 2 compases, TODO el stage
+                  parpadea entre Ooo (#03) y el vacío (#01). El jugador
+                  no sabe si el mundo va a volver.
+
+  Este es el movimiento más corto pero más intenso. Es el momento en que
+  la canción "se cae". La corrupción gana temporalmente.
+
+  ─────────────────────────────────────────────────────────────────────────
+  MOVIMIENTO VI — "Todo Permanece" (Coro Final, ~2:35 – 3:10)
+  ─────────────────────────────────────────────────────────────────────────
+  Sensación:      "Todavía está acá. Aunque sea un poco."
+  Capa dominante: A y C luchan. A resiste.
+  Paleta:         #05 y #03 empujan contra #07 y #06.
+  Viñeta:         0.60, color alterna entre #E8A838 y #FF2A6D cada 8 beats
+  Cámara:         GLIDE. Movimiento suave pero decidido. La cámara empuja
+                  hacia adelante, como queriendo recuperar algo.
+  Partículas:     Mezcla: doradas que suben (recuerdo) y cian que caen
+                  (olvido). Chocan a mitad de pantalla.
+  Textos:         "We'll still want to be" aparece en #05. Es el texto más
+                  grande del mod. Alpha 0.5. Se queda 2 segundos.
+  Shader:         ChromAb a 0.005. Vignette en su punto máximo de color.
+  Firma:          El coro final es la RESISTENCIA. Cada vez que la
+                  corrupción aparece (bloque cian), la luz dorada la
+                  empuja de vuelta. La canción y la memoria ganan, pero
+                  con esfuerzo. Con cicatrices.
+
+  ─────────────────────────────────────────────────────────────────────────
+  MOVIMIENTO VII — "Adiós" (Outro / Final, ~3:10 – fin)
+  ─────────────────────────────────────────────────────────────────────────
+  Sensación:      "Se terminó. Pero estuvo bien."
+  Capa dominante: B (Recuerdo) sola
+  Paleta:         #01, #02, #03. Todo vuelve a la calma.
+  Viñeta:         0.40, color #1A0F2E (neutro)
+  Cámara:         DRIFT. Un zoom out lentísimo. La pantalla se aleja.
+  Partículas:     Ninguna. El aire está quieto.
+  Textos:         "Thank you for everything." aparece en #03, alpha 0.4.
+                  Se queda 3 segundos. Se desvanece.
+  Shader:         0. Todo se apaga.
+  Firma:          Todo vuelve a la calma. Pero la calma está más vacía
+                  que al principio. La simetría se recupera, pero los
+                  personajes se ven ligeramente más pequeños, más lejos.
+                  El mundo no es el mismo. Pero sigue ahí.
+
+  "Everything stays, right where you left it. Everything stays, but it
+  still changes."
+
+
+================================================================================
+  7. ESTRUCTURA DE SECCIONES — TIMELINE
+================================================================================
+
+  ┌──────────────────┬─────────────┬──────────┬──────────────┬──────────────┐
+  │ Sección          │ Tiempo aprox │ ChaosLvl │ Vignette     │ Cámara       │
+  ├──────────────────┼─────────────┼──────────┼──────────────┼──────────────┤
+  │ Intro            │ 0:00 – 0:20  │ 0.00     │ 0.50 #1A0F2E │ DRIFT out    │
+  │ Verso 1          │ 0:20 – 0:55  │ 0.10     │ 0.35 #F5E6C8 │ DRIFT float  │
+  │ Coro 1           │ 0:55 – 1:30  │ 0.05     │ 0.30 #E8A838 │ BREATH       │
+  │ Verso 2          │ 1:30 – 2:05  │ 0.30     │ 0.45 #00E5FF │ DRIFT+micro  │
+  │ Puente           │ 2:05 – 2:35  │ 0.75     │ 0.85 #FF2A6D │ STUTTER      │
+  │ Coro Final       │ 2:35 – 3:10  │ 0.55     │ 0.60 #E8A838 │ GLIDE fwd    │
+  │ Outro            │ 3:10 – fin   │ 0.00     │ 0.40 #1A0F2E │ DRIFT out    │
+  └──────────────────┴─────────────┴──────────┴──────────────┴──────────────┘
+
+  ── Duración estimada
+  La canción original de Adventure Time dura ~2:12. Una versión extendida
+  para FNF puede durar 3–4 minutos. Esta estructura asume ~3:30. Ajustar
+  proporcionalmente si es más corta o larga.
+
+
+================================================================================
+  8. EFECTOS VISUALES — QUÉ HACE CADA UNO Y CUÁNDO
+================================================================================
+
+  ── ChromAbEffect (en game y hud)
+  Pincel:    "La señal se descentra"
+  Intensidad: 0.000 → 0.005 máximo. MUY sutil.
+  Ritmo:     Sube con chaosLevel. Picos a 0.008 en el puente.
+  Sensación: Los colores R y B se separan 1–2px. El ojo lo registra como
+             "algo está mal con la TV".
+  Uso:       Presente durante todo el mod, pero casi invisible.
+  NO usar:   Con valores > 0.01. Acá no es un mod de acción.
+
+  ── glitchChromatic (en game)
+  Pincel:    "La señal se rompe"
+  Intensidad: 0.0 → 0.35 sostenido, picos 0.7 en el puente.
+  Ritmo:     Solo en Verso 2 (0.15), Puente (0.35), Coro Final (0.20).
+  Sensación: Bloques horizontales de la imagen se desplazan. Timing
+             aleatorio. "Datamosh" de VHS.
+  Uso:       Corrupción, pérdida, olvido.
+  NO usar:   En Intro, Verso 1, Coro 1, Outro. Esos son momentos de calma.
+
+  ── VignetteEffect (en game)
+  Pincel:    "El peso del tiempo"
+  Intensidad: 0.30 → 0.85 según sección.
+  Color:     Cambia según la temperatura emocional:
+             - Calma:  #1A0F2E (casi invisible)
+             - Cálido: #F5E6C8 / #E8A838
+             - Frío:   #00E5FF
+             - Herida: #FF2A6D
+  Ritmo:     BREATH. Sube y baja lento, no por beat.
+  Sensación: Las esquinas se oscurecen o se tiñen. El mundo se cierra o
+             se abre según el color.
+  Uso:       Siempre presente. Es el latido emocional del mod.
+
+  ── Scanlines
+  Pincel:    "Es una señal de TV"
+  Intensidad: 0.02 → 0.12 según sección.
+  Ritmo:     Estáticas. No pulsan. Son el "estado base" de la señal.
+  Sensación: Es una TV. Estamos viendo un recuerdo, no la realidad.
+  Uso:       Siempre presente. Alpha bajo (0.02–0.08) excepto en el puente
+             donde sube a 0.12.
+
+  ── Partículas doradas (#05, #04)
+  Pincel:    "La memoria"
+  Aparecen:  Verso 1, Coro 1, Coro Final.
+  Movimiento: Flotan hacia arriba lentamente. Vida 0.5–1.0s.
+  Sensación: Polvo de hadas, polen, luciérnagas. Es Ooo.
+  Tamaño:   2–4px. Pequeñas. Cálidas.
+
+  ── Partículas cian (#06)
+  Pincel:    "El olvido"
+  Aparecen:  Verso 2 (pocas), Puente (muchas), Coro Final (algunas).
+  Movimiento: Caen rápido. Vida 0.1–0.3s.
+  Sensación: Píxeles muertos. Estática. Frío.
+  Tamaño:   1–3px. Pequeñas. Frías.
+
+  ── Bloques de estática (#06, #07)
+  Pincel:    "La corrupción"
+  Aparecen:  Verso 2 (1–2 por sección), Puente (3–5 por beat).
+  Movimiento: Cruzan la pantalla horizontalmente en 0.1–0.2s.
+  Sensación: VHS glitch. Cintas rompiéndose.
+  Tamaño:   Random: 20–200px de ancho, 2–8px de alto.
+
+  ── Textos glitch (#03, #06, #07)
+  Pincel:    "La letra de la canción como memoria"
+  Aparecen:  Versos y coros.
+  Formato:   Fuente vcr_osd_mono. Alpha 0.3–0.5.
+  Contenido: Fragmentos de la letra: "Come along with me", "Butterflies
+             and bees", "I'll be here for you always", "Everything stays".
+  Sensación: La canción está escrita en la pantalla. Se lee. Se siente.
+  NO usar:   Textos de error como "SIGNAL_LOST" fuera del puente.
+
+  ── Viñeta de color (custom sprite)
+  Pincel:    "El recuerdo como un marco de foto"
+  Aparecen:  Siempre.
+  Formato:   Overlay del color de la sección, alpha bajo (0.05–0.15).
+  Sensación: Toda la pantalla tiene un tinte emocional. No es un efecto,
+             es el "mood" del frame.
+
+
+================================================================================
+  9. MOMENTOS FIRMA — LOS "WOW BEATS" EMOCIONALES
+================================================================================
+
+  Estos son los momentos que la gente va a recordar. Ocurren en los puntos
+  más importantes de la canción. No son frecuentes. Son MEMORABLES.
+
+  ── FIRMA #1 — "La Sintonía" (Intro, ~0:00)
+  *   Pantalla negra absoluta (#1A0F2E) durante 2 segundos.
+  *   Ruido de TV (#06) aparece al 1% de alpha.
+  *   El fondo de Ooo emerge lentamente como una foto revelándose.
+  *   Sensación: "estamos sintonizando algo que ya no está".
+
+  ── FIRMA #2 — "La Primera Palabra" (Inicio Verso 1, ~0:20)
+  *   La primera línea de la canción suena.
+  *   El texto "Come along with me" aparece en el cielo, en #03.
+  *   Se desvanece lentamente, como humo.
+  *   La luz de la pantalla sube 10% en 0.5s (GLIDE).
+  *   Sensación: "Ooo está vivo. La canción es real".
+
+  ── FIRMA #3 — "El Coro Dorado" (Inicio Coro 1, ~0:55)
+  *   Un pulso de luz dorada (#E8A838) recorre la pantalla de abajo a
+     arriba en 0.8s (GLIDE).
+  *   La viñeta se abre al máximo (0.25) durante 0.5s.
+  *   Las partículas doradas aumentan temporalmente de 3 a 8.
+  *   Sensación: "esto es lo más bonito que hemos visto".
+
+  ── FIRMA #4 — "La Grieta" (Mitad Verso 2, ~1:45)
+  *   Un bloque de estática CIAN (#06) cruza la pantalla de izquierda a
+     derecha en 0.12s.
+  *   La cámara hace un micro-stutter de 2px.
+  *   La viñeta vira bruscamente a #00E5FF durante 0.3s. Vuelve a #03.
+  *   Sensación: "¿qué fue eso?".
+
+  ── FIRMA #5 — "El Colapso" (Inicio Puente, ~2:05)
+  *   Frame congelado 3 frames (0.05s).
+  *   Al volver, todo el fondo parpadea entre Ooo (#03) y el vacío (#01)
+     durante 2 compases.
+  *   La cámara STUTTER: 5 saltos de 3px en 1 segundo.
+  *   Todos los textos de error aparecen a la vez: "SIGNAL_LOST",
+     "MEMORY_CORRUPTED", "COME_ALONG_?".
+  *   Sensación: "se está borrando. No podemos pararlo".
+
+  ── FIRMA #6 — "El Respiro" (Mitad Puente, ~2:20)
+  *   Todo se apaga. Pantalla casi negra durante 0.8s.
+  *   Solo queda la canción sonando. Sin visuales. Sin personajes.
+  *   Un solo texto en #03, alpha 0.3: "Still here."
+  *   Sensación: "todavía está acá. Todavía podemos salvarlo".
+
+  ── FIRMA #7 — "Todo Permanece" (Inicio Coro Final, ~2:35)
+  *   La luz dorada vuelve con fuerza.
+  *   El texto "We'll still want to be" aparece en el centro, el más
+     grande del mod.
+  *   Las partículas doradas y cian chocan a mitad de pantalla.
+  *   La cámara empuja hacia adelante (GLIDE) durante 2 compases.
+  *   Sensación: "resistimos. Todavía estamos acá".
+
+  ── FIRMA #8 — "Adiós" (Outro, último compás)
+  *   Todo se desvanece a la vez en 2s (DRIFT inverso).
+  *   Queda solo el texto "Thank you for everything" en #03, alpha 0.4.
+  *   Se queda 3s. Se desvanece.
+  *   La pantalla queda en #1A0F2E absoluto.
+  *   Sensación: se terminó. Pero estuvo bien.
+
+
+================================================================================
+  10. REGLAS DURAS — DO / DON'T
+================================================================================
+
+  ── DO (siempre)
+  *   El silencio visual es el efecto más poderoso. Usarlo.
+  *   La zona C (personajes + notas) está protegida. Siempre.
+  *   Los picos son cortos. Nunca más de 0.5s.
+  *   El brillo cálido precede a la corrupción fría. Siempre.
+  *   El HUD se lee siempre, a cualquier intensidad.
+  *   Los textos son de la canción. No de error genérico.
+  *   El cian #06 solo aparece cuando la corrupción está presente.
+  *   El magenta #07 solo aparece cuando algo se pierde.
+
+  ── DON'T (nunca)
+  *   No usar efectos SNAP fuertes fuera del Puente.
+  *   No girar la cámara más de 2°.
+  *   No hacer zoom > 1.08.
+  *   No usar más de 3 colores por frame.
+  *   No saturar el HUD con glitch.
+  *   No usar texto de error más de 0.5s seguidos.
+  *   No repetir el mismo efecto dos veces seguidas.
+  *   No aplicar efectos a los personajes directamente.
+  *   No usar rojo #FF2A6D de forma decorativa. Es sagrado.
+  *   No olvidar que esta es una canción de DESPEDIDA, no de batalla.
+
+  ── La regla del 16
+  Cada 16 beats (4 compases), el ojo debe recibir UN cambio significativo.
+  Si pasaron 16 beats sin cambio → el mod está dormido.
+  Si pasan 4 beats con cambios fuertes → el mod está gritando.
+  Esta canción respira lento. Los cambios son lentos.
+
+
+================================================================================
+  11. FIRMAS DE AUDIO-REACTIVIDAD
+================================================================================
+
+  ── En el KICK
+  *   Micro-breath de viñeta: se abre 0.03 en 0.1s. Vuelve.
+  *   Una partícula dorada extra si estamos en sección cálida.
+  *   Nada más. El kick no merece efecto grande.
+
+  ── En el SNARE
+  *   Un barrido horizontal de scanlines (izq → der) en 0.2s.
+  *   ChromAb sube 0.001 por 0.15s.
+
+  ── En la VOZ (Finn canta)
+  *   Un pulso de luz dorada sutil en los bordes de la pantalla.
+  *   La viñeta se abre ligeramente.
+
+  ── En notas largas (sustains > 0.5s)
+  *   La scanline más cercana al sustain se alarga verticalmente.
+  *   El sustain "respira" con la nota.
+
+  ── En misses
+  *   Un bloque de estática MAGENTA (#07) aparece fuera de la zona C.
+  *   Dura 0.1s. Desaparece.
+  *   La viñeta vira a #FF2A6D durante 0.15s.
+  *   Nada más. El fallo no debe destruir el mood.
+
+  ── En eventos del chart
+  *   Picos de intensidad. Son los "momentos firma" chicos.
+  *   Cada evento = 1 pico visual claro. No dos.
+
+
+================================================================================
+  12. IMPLEMENTACIÓN EN PSYCH ENGINE 1.0.4
+================================================================================
+
+  ── Variables publicadas entre scripts
+  ┌────────────────┬──────────┬────────────────────────────────────────────────┐
+  │ Variable       │ Rango    │ Propósito                                      │
+  ├────────────────┼──────────┼────────────────────────────────────────────────┤
+  │ chaosLevel     │ 0.0–1.0  │ Intensidad emocional de la sección             │
+  │ warmthLevel    │ 0.0–1.0  │ 1.0 = cálido (Ooo), 0.0 = frío (olvido)        │
+  │ memoryBurst    │ 0.0–1.0  │ Pico de memoria (dorado)                       │
+  │ corruption     │ 0.0–1.0  │ Pico de olvido (cian/magenta)                  │
+  │ currentSection │ string   │ "intro", "verse1", "chorus1", etc.             │
+  └────────────────┴──────────┴────────────────────────────────────────────────┘
+
+  ── Shaders recomendados
+  1.  VignetteEffect — Color dinámico según warmthLevel.
+  2.  ChromAbEffect — Intensidad baja, solo en puente.
+  3.  glitchChromatic — Solo en puente y fallos.
+  4.  Un shader custom de "warmth" — Tinte dorado/crema según warmthLevel.
+      (Puede ser un ColorMatrix o un overlay simple con blend mode.)
+
+  ── Sprites necesarios (presupuesto: ≤ 15)
+  *   Scanlines (6 sprites, alpha 0.02–0.12)
+  *   Partículas doradas (pool de 6)
+  *   Partículas cian (pool de 6)
+  *   Bloques de estática (pool de 6)
+  *   Viñeta de color (1 sprite overlay)
+  *   Textos (usar makeLuaText, no sprites)
+  Total: ~25 sprites. Es un mod LIGERO. No necesita más.
+
+  ── Textos
+  *   makeLuaText con setTextFont('vcr_osd_mono')
+  *   Alpha máximo 0.5. Fuente 20–28px.
+  *   Posición: cielo (arriba), centro (medio), o base (abajo).
+  *   Nunca en la zona C.
+
+  ── Cámara
+  *   DRIFT: doTweenZoom con easing 'sineOut' o 'quadOut'.
+  *   BREATH: doTweenZoom + doTweenAngle suave.
+  *   STUTTER: setProperty directo, sin tween. Saltos de 2–5px.
+  *   GLIDE: doTweenX/Y con 'quadOut'.
+
+  ── Transiciones entre secciones
+  *   Usar onBeatHit para detectar cambios de sección.
+  *   Cuando cambia la sección, iniciar un DRIFT de viñeta y cámara.
+  *   Nunca cortar de golpe. Siempre transicionar.
+
+  ── Comunicación con eventos del chart
+  *   "RedVG" → warmthLevel = 0, corruption = 0.5
+  *   "Shader Glitch" → corruption = 0.8, memoryBurst = 0
+  *   "Blammed Lights" → memoryBurst = 0.6
+  *   "BlackOut" → warmthLevel = 0, corruption = 1.0, fade total
+
+
+================================================================================
+  13. PRESUPUESTO DE RENDIMIENTO
+================================================================================
+
+  ┌────────────────────────────┬──────────┬────────────────────────────────────┐
+  │ Recurso                    │ Límite   │ Notas                              │
+  ├────────────────────────────┼──────────┼────────────────────────────────────┤
+  │ luaSprites totales         │ ≤ 25     │ Mod ligero. Priorizar calidad.     │
+  │ Sprites full-screen        │ 1        │ Solo la viñeta de color.           │
+  │ Pool partículas doradas    │ 6        │ Pequeñas, lentas.                  │
+  │ Pool partículas cian       │ 6        │ Pequeñas, rápidas.                  │
+  │ Pool bloques estática      │ 6        │ Solo en puente.                    │
+  │ Scanlines                  │ 6        │ Alpha bajo.                        │
+  │ Draw calls por frame       │ ≤ 20     │                                    │
+  │ FPS objetivo               │ 60       │ Esta canción NO necesita más.      │
+  └────────────────────────────┴──────────┴────────────────────────────────────┘
+
+  Este mod debe correr en CUALQUIER PC. No es Chaotic Hero. No es un mod de
+  acción. Es un mod de memoria. La ligereza es parte de la estética.
+
+
+================================================================================
+  14. CHECKLIST DE IMPLEMENTACIÓN
+================================================================================
+
+  [ ] Definir duración exacta de la canción y ajustar timeline.
+  [ ] Implementar las 7 secciones con transiciones DRIFT.
+  [ ] Crear sistema warmthLevel / chaosLevel / corruption.
+  [ ] Implementar viñeta de color dinámica (1 sprite, blend mode 'multiply'
+      o 'overlay').
+  [ ] Crear pool de 6 partículas doradas (flotan hacia arriba).
+  [ ] Crear pool de 6 partículas cian (caen rápido).
+  [ ] Crear pool de 6 bloques de estática (cruzan horizontalmente).
+  [ ] Implementar scanlines (6 sprites, alpha 0.02–0.12).
+  [ ] Implementar textos de la letra (DRIFT, alpha ≤ 0.5).
+  [ ] Configurar cámara DRIFT / BREATH / STUTTER / GLIDE.
+  [ ] Configurar shaders (Vignette, ChromAb, glitchChromatic).
+  [ ] Implementar los 8 momentos firma.
+  [ ] Conectar eventos del chart (RedVG, Shader Glitch, Blammed Lights,
+      BlackOut) al sistema warmthLevel / corruption.
+  [ ] Probar en Psych 1.0.4 y verificar FPS.
+  [ ] Verificar que la zona C (personajes + notas) esté protegida.
+  [ ] Verificar que el HUD se lea siempre.
+  [ ] Probar la canción completa en las 3 dificultades.
+  [ ] Asegurar que no haya memory leaks (reproducir 3 veces).
+
+
+================================================================================
+  15. FRASE DE CIERRE
+================================================================================
+
+  El mejor modchart no es el que tiene más efectos.
+  Es el que tiene MENOS efectos, pero cada uno aparece EXACTAMENTE
+  en el momento en que el corazón del jugador lo está pidiendo.
+
+  "Come Along With Me" no necesita caos. Necesita silencio.
+  Necesita que el jugador sienta que está despidiéndose de algo.
+  Necesita que al final, cuando todo se apague, el jugador se quede
+  mirando la pantalla durante unos segundos, sin querer apretar nada.
+
+  El glitch no está para destruir Ooo. Está para recordarnos que Ooo
+  ya no está. Y que aun así, mientras la canción suene, sigue acá.
+
+  "Everything stays, right where you left it.
+   Everything stays, but it still changes."
+
+  Eso es Adventure Time. Eso es Pibby. Eso es Come Along With Me.
+
+================================================================================
+  FIN DEL ART BIBLE
+================================================================================

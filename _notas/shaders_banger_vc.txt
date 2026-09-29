@@ -1,0 +1,34 @@
+SHADERS DE BANGER (VC Codename) — content/V2 Content/songs/Banger/
+
+1) modchart.xml (lo aplica Chimera con VCModchart, reemplazo nativo de vcModcharts.hx)
+
+  - "rain" = RainEffect.frag  cámaras: game  valores iniciales: -
+      uniforms: float iTime
+  - "mirror" = BarrelBlurEffect.frag  cámaras: game, hud  valores iniciales: {'zoom': '1', 'barrel': '0', 'doChroma': '1'}
+      uniforms: float barrel, float zoom, float doChroma, float angle, float iTime, float x, float y
+  - "mirror2" = MirrorRepeatEffect.frag  cámaras: game, hud  valores iniciales: {'zoom': '1'}
+      uniforms: float zoom, float angle, float iTime, float x, float y
+  - "grey" = GreyscaleEffect.frag  cámaras: game, hud  valores iniciales: {'strength': '1'}
+      uniforms: float strength
+  - "vignette" = VignetteEffect.frag  cámaras: hud, game  valores iniciales: {'strength': '15', 'size': '0.75'}
+      uniforms: float strength, float size, float red, float green, float blue
+
+  Eventos de la canción (shader, tipo, propiedad: cantidad, steps):
+    None      addCameraZoom          None       x 345  steps 256..1612
+    None      addHUDZoom             None       x 345  steps 256..1612
+    mirror    tweenShaderProperty    zoom       x 218  steps 120..1616
+    colorswap setShaderProperty      hue        x  96  steps 1152..1532
+    mirror    tweenShaderProperty    barrel     x  79  steps 120..1536
+    mirror    tweenShaderProperty    angle      x  27  steps 440..1616
+    mirror    tweenShaderProperty    y          x  17  steps 1120..1144
+    mirror    setShaderProperty      zoom       x  12  steps 240..254
+    grey      tweenShaderProperty    strength   x   6  steps 120..1616
+    vignette  tweenShaderProperty    strength   x   2  steps 1152..1616
+    mirror2   tweenShaderProperty    zoom       x   2  steps 1504..1543
+
+2) scripts/Rain Shader.hx (script Codename): CustomShader("rain") -> camGame.addShader; cada frame iTime, iIntensity=0.05, iTimescale=0.7.
+   modchart.xml tiene su propio "rain" = RainEffect.frag; son dos shaders distintos de lluvia sobre camGame (rain.frag por script y RainEffect.frag por modchart).
+
+3) scripts/script.lua: modchart Lua de la versión Leather/Voiid anterior (createPost, playerOneSing, setupShaders con los mismos shaders).
+   Codename no ejecuta .lua: en el mod original no corre. Tampoco hace disparar a dad: en notas VoiidBullet solo suma noteRangeBoost.
+   En la versión Codename ningún script usa la animación "shoot" de Wiik100Matt (está en el XML pero nada la llama).

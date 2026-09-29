@@ -1,0 +1,255 @@
+{
+	"version": "1.0.0",
+	"noteDirections": ["Left","Down","Up","Right","Space","AltLeft","AltDown","AltUp","AltRight"],
+	"noteColorsRGB": ["0xFFC34B9A","0xFF00FFFF","0xFF12FB06","0xFFF9393F","0xFFcccccc","0xFFf4f400","0xFF823cff","0xFFe40000","0xFF0033ff"],
+	"noteAnimations": [
+		{ "prefix": "noteLeft0" },
+		{ "prefix": "noteDown0" },
+		{ "prefix": "noteUp0" },
+		{ "prefix": "noteRight0" },
+		{ "prefix": "noteSpace0" },
+		{ "prefix": "noteAltLeft0" },
+		{ "prefix": "noteAltDown0" },
+		{ "prefix": "noteAltUp0" },
+		{ "prefix": "noteAltRight0" }
+	],
+	"strumStaticAnimations": [
+		{ "prefix": "staticLeft0" },
+		{ "prefix": "staticDown0" },
+		{ "prefix": "staticUp0" },
+		{ "prefix": "staticRight0" },
+		{ "prefix": "staticSpace0" },
+		{ "prefix": "staticLeft0" },
+		{ "prefix": "staticDown0" },
+		{ "prefix": "staticUp0" },
+		{ "prefix": "staticRight0" }
+	],
+	"strumPressAnimations": [
+		{ "prefix": "pressedLeft0" },
+		{ "prefix": "pressedDown0" },
+		{ "prefix": "pressedUp0" },
+		{ "prefix": "pressedRight0" },
+		{ "prefix": "pressedSpace0" },
+		{ "prefix": "pressedAltLeft0" },
+		{ "prefix": "pressedAltDown0" },
+		{ "prefix": "pressedAltUp0" },
+		{ "prefix": "pressedAltRight0" }
+	],
+	"strumConfirmAnimations": [
+		{ "prefix": "confirmLeft0" },
+		{ "prefix": "confirmDown0" },
+		{ "prefix": "confirmUp0" },
+		{ "prefix": "confirmRight0" },
+		{ "prefix": "confirmSpace0" },
+		{ "prefix": "confirmAltLeft0" },
+		{ "prefix": "confirmAltDown0" },
+		{ "prefix": "confirmAltUp0" },
+		{ "prefix": "confirmAltRight0" }
+	],
+	"strumConfirmHoldAnimations": [
+		{ "prefix": "confirmLeft0" },
+		{ "prefix": "confirmDown0" },
+		{ "prefix": "confirmUp0" },
+		{ "prefix": "confirmRight0" },
+		{ "prefix": "confirmSpace0" },
+		{ "prefix": "confirmAltLeft0" },
+		{ "prefix": "confirmAltDown0" },
+		{ "prefix": "confirmAltUp0" },
+		{ "prefix": "confirmAltRight0" }
+	],
+	"keyCountData": [
+		{
+			"noteDirectionIndexes": [4],
+			"singDirectionIndexes": [2],
+			"noteScale": 1,
+			"noteSpacing": 1,
+			"noteXOffset": 0,
+			"strumlineOffsets": [0,-3],
+			"holdNoteOffsets": [0,0],
+			"holdCoverOffsets": [0,0],
+			"splashOffsets": [0,0]
+		},
+		{
+			"noteDirectionIndexes": [0,3],
+			"singDirectionIndexes": [0,3],
+			"noteScale": 1,
+			"noteSpacing": 1,
+			"noteXOffset": 0,
+			"strumlineOffsets": [0,-3],
+			"holdNoteOffsets": [0,0],
+			"holdCoverOffsets": [0,0],
+			"splashOffsets": [0,0]
+		},
+		{
+			"noteDirectionIndexes": [0,4,3],
+			"singDirectionIndexes": [0,2,3],
+			"noteScale": 1,
+			"noteSpacing": 1,
+			"noteXOffset": 0,
+			"strumlineOffsets": [0,-3],
+			"holdNoteOffsets": [0,0],
+			"holdCoverOffsets": [0,0],
+			"splashOffsets": [0,0]
+		},
+		{
+			"noteDirectionIndexes": [0,1,2,3],
+			"singDirectionIndexes": [0,1,2,3],
+			"noteScale": 1,
+			"noteSpacing": 1,
+			"noteXOffset": 0,
+			"strumlineOffsets": [0,-3],
+			"holdNoteOffsets": [0,0],
+			"holdCoverOffsets": [0,0],
+			"splashOffsets": [0,0]
+		},
+		{
+			"noteDirectionIndexes": [0,1,4,2,3],
+			"singDirectionIndexes": [0,1,2,2,3],
+			"noteScale": 1,
+			"noteSpacing": 1,
+			"noteXOffset": 0,
+			"strumlineOffsets": [0,-3],
+			"holdNoteOffsets": [0,0],
+			"holdCoverOffsets": [0,0],
+			"splashOffsets": [0,0]
+		},
+		{
+			"noteDirectionIndexes": [0,2,3,5,1,8],
+			"singDirectionIndexes": [0,2,3,0,1,3],
+			"noteScale": 0.85,
+			"noteSpacing": 0.75,
+			"noteXOffset": -13,
+			"strumlineOffsets": [7,-3],
+			"holdNoteOffsets": [0,8],
+			"holdCoverOffsets": [0,3.2],
+			"splashOffsets": [0,0]
+		},
+		{
+			"noteDirectionIndexes": [0,2,3,4,5,1,8],
+			"singDirectionIndexes": [0,2,3,2,0,1,3],
+			"noteScale": 0.8,
+			"noteSpacing": 0.7,
+			"noteXOffset": -15,
+			"strumlineOffsets": [10,-4],
+			"holdNoteOffsets": [0,9],
+			"holdCoverOffsets": [0,5],
+			"splashOffsets": [0,0]
+		},
+		{
+			"noteDirectionIndexes": [0,1,2,3,5,6,7,8],
+			"singDirectionIndexes": [0,1,2,3,0,1,2,3],
+			"noteScale": 0.75,
+			"noteSpacing": 0.65,
+			"noteXOffset": -20,
+			"strumlineOffsets": [12,-4],
+			"holdNoteOffsets": [0,16],
+			"holdCoverOffsets": [0,5],
+			"splashOffsets": [0,0]
+		},
+		{
+			"noteDirectionIndexes": [0,1,2,3,4,5,6,7,8],
+			"singDirectionIndexes": [0,1,2,3,2,0,1,2,3],
+			"noteScale": 0.65,
+			"noteSpacing": 0.56,
+			"noteXOffset": -30,
+			"strumlineOffsets": [18,-3],
+			"holdNoteOffsets": [0,14],
+			"holdCoverOffsets": [0,10],
+			"splashOffsets": [8,0]
+		}
+	],
+	"splashData": [
+		[
+			{"prefix":"purple1"},
+			{"prefix":"purple2"},
+			{"prefix":"purple3"}
+		],
+		[
+			{"prefix":"blue1"},
+			{"prefix":"blue2"},
+			{"prefix":"blue3"}
+		],
+		[
+			{"prefix":"green1"},
+			{"prefix":"green2"},
+			{"prefix":"green3"}
+		],
+		[
+			{"prefix":"orange1"},
+			{"prefix":"orange2"},
+			{"prefix":"orange3"}
+		],
+		[
+			{"prefix":"white1"},
+			{"prefix":"white2"},
+			{"prefix":"white3"}
+		],
+		[
+			{"prefix":"yellow1"},
+			{"prefix":"yellow2"},
+			{"prefix":"yellow3"}
+		],
+		[
+			{"prefix":"violet1"},
+			{"prefix":"violet2"},
+			{"prefix":"violet3"}
+		],
+		[
+			{"prefix":"darkred1"},
+			{"prefix":"darkred2"},
+			{"prefix":"darkred3"}
+		],
+		[
+			{"prefix":"darkblue1"},
+			{"prefix":"darkblue2"},
+			{"prefix":"darkblue3"}
+		]
+	],
+	"holdCoverData": [
+		{
+			"start": {"prefix":"loop0000"},
+			"hold": {"prefix":"loop"},
+			"end": {"prefix":"explode"}
+		},
+		{
+			"start": {"prefix":"loop0000"},
+			"hold": {"prefix":"loop"},
+			"end": {"prefix":"explode"}
+		},
+		{
+			"start": {"prefix":"loop0000"},
+			"hold": {"prefix":"loop"},
+			"end": {"prefix":"explode"}
+		},
+		{
+			"start": {"prefix":"loop0000"},
+			"hold": {"prefix":"loop"},
+			"end": {"prefix":"explode"}
+		},
+		{
+			"start": {"prefix":"loop0000"},
+			"hold": {"prefix":"loop"},
+			"end": {"prefix":"explode"}
+		},
+		{
+			"start": {"prefix":"loop0000"},
+			"hold": {"prefix":"loop"},
+			"end": {"prefix":"explode"}
+		},
+		{
+			"start": {"prefix":"loop0000"},
+			"hold": {"prefix":"loop"},
+			"end": {"prefix":"explode"}
+		},
+		{
+			"start": {"prefix":"loop0000"},
+			"hold": {"prefix":"loop"},
+			"end": {"prefix":"explode"}
+		},
+		{
+			"start": {"prefix":"loop0000"},
+			"hold": {"prefix":"loop"},
+			"end": {"prefix":"explode"}
+		}
+	]
+}

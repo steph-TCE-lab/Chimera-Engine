@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project>
+
+	<app main="Main" file="ChimeraEngine" />
+	<icon path="art/chimera/chimera_icono_morado.png" />
+
+	<meta title="Chimera Engine" package="chimera.engine" version="1.0.0" company="m28KING" />
+
+	<window title="Chimera Engine" fps="1000" background="#000000" hardware="true" vsync="false" antialiasing="24" />
+	<window width="1280" height="720" unless="mobile" />
+	<window fullscreen="false" unless="mobile" />
+
+	<source path="source" />
+
+	<haxelib name="actuate" />
+	<haxelib name="box2d" />
+	<haxelib name="flixel" />
+	<!-- Soporte real de atlas Adobe Animate/FlxAnimate — necesario para
+	     makeFlxAnimateSprite/addAnimationBySymbol (HScriptManager.hx),
+	     confirmado real y crítico para mods que crean personajes
+	     animados propios desde stages/eventos (ej. Garcello: animación
+	     especial de fin de canción, formato FlxAnimate distinto de
+	     Sparrow). -->
+	<haxelib name="flxanimate" />
+	<haxelib name="flixel-addons" />
+	<haxelib name="flixel-ui" />
+	
+	<haxelib name="linc_openal" if="desktop" />
+	<haxelib name="grig.audio" if="desktop" />
+	<haxelib name="hxaudio" if="desktop" />
+	<haxedef name="enable_asio" if="desktop" />
+
+	<haxelib name="tjson" />
+	<haxelib name="hxtea" />
+	<haxelib name="systools" />
+	<haxelib name="hscript" />
+	<haxelib name="hxCodec" if="desktop" />
+	<!-- Análisis de audio real para efectos como Bass Zoom (reacciona al
+	     contenido genuino del audio, no a una simulación matemática) —
+	     librería real y mantenida (haxelib install flixel-waveform),
+	     confirmada como alternativa segura a reimplementar un FFT propio
+	     (que hubiera dependido de APIs internas de FlxSoundData no
+	     confirmadas en esta versión de Flixel). -->
+	<haxelib name="flixel-waveform" if="desktop" />
+	<!-- GIF animado como fondo de stage — opcional. Si no está instalada
+	     (haxelib install haxe-gif), el motor cae automáticamente al modo
+	     estático (primer frame) sin romper nada. -->
+	<haxelib name="haxe-gif" if="desktop" />
+	<haxedef name="GIF_ALLOWED" if="desktop" />
+	<haxelib name="hxdiscord_rpc" if="desktop" />
+	<!-- CRÍTICO: cambiar de la versión genérica de haxelib al fork real
+	     específico usado por prácticamente TODO el ecosistema real de
+	     mods FNF/Psych (confirmado con 6+ engines reales distintos:
+	     OSEngine, WeirdEngine, KnucklesMod, etc. — todos con crédito real
+	     a "Nebula the Zorua - LUA JIT Fork and some Lua reworks"). Este
+	     fork real incluye fixes/extensiones de Lua no presentes en la
+	     versión genérica (ej. soporte real de "goto"/labels, confirmado
+	     real como bug de nuestra versión actual con mods reales de
+	     prueba). El repositorio real está archivado (ya no recibe
+	     actualizaciones) pero sigue siendo el estándar de facto real que
+	     la comunidad de modders espera.
+	     Para aplicar este cambio real, ejecutar en terminal:
+	       haxelib remove linc_luajit
+	       haxelib git linc_luajit https://github.com/nebulazorua/linc_luajit
+	-->
+	<haxelib name="linc_luajit" if="desktop" />
+
+	<assets path="assets" rename="assets" exclude="*.ogg" if="web" />
+	<assets path="assets" rename="assets" exclude="*.mp3" unless="web" />
+	<!-- Ronda 76: mods/ vive en la raíz del proyecto (como Psych) y se copia a bin en cada build (solo archivos nuevos
+	     o modificados). Así una compilación limpia (-clean) no la borra. Instalar/editar mods en <proyecto>/mods. -->
+	<assets path="mods" rename="mods" embed="false" unless="web" />
+
+	<haxedef name="HSCRIPT_ALLOWED" />
+	<haxedef name="hxCodec" if="desktop" />
+	<haxedef name="DISCORD_ALLOWED" if="desktop" />
+	<haxedef name="LINC_LUAJIT" if="desktop" />
+	<haxedef name="HXCPP_STACK_TRACE" if="debug" />
+	<!-- Ronda 68: como Psych (CRASH_HANDLER): en release un acceso a null nativo cerraba el juego sin
+	     reporte. Con esto se convierte en excepción -> CrashHandler guarda crash_reports/ con línea. -->
+	<haxedef name="HXCPP_CHECK_POINTER" unless="debug" />
+	<!-- Ronda 77: STACK_LINE actualiza el número de línea en CADA línea ejecutada (costo alto en release). Solo con -D crashlines. -->
+	<haxedef name="HXCPP_STACK_LINE" if="crashlines" />
+	<haxedef name="HXCPP_STACK_TRACE" unless="debug" />
+	<haxedef name="windows" if="windows" />
+	<!-- Ronda 66: "full" eliminaba métodos/campos de flixel/openfl que el código del engine no usa, pero que
+	     los scripts (HScript/runHaxeCode) llaman por reflexión: camGame.setFilters -> "Null Function Pointer",
+	     animation.frameName -> "Invalid field". "std" (default de Haxe) solo recorta la librería estándar. -->
+	<haxeflag name="-dce" value="std" unless="debug" />
+
+</project>
