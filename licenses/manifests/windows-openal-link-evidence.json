@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "capturedUtc": "2026-11-06",
+  "target": "Windows x64 clean release build",
+  "lincOpenal": {
+    "gitRef": "8626b4d8b10dfd33e41cea5debd186cd0e993c25",
+    "includeXmlDeclares": "OpenAL32.lib as Windows link library",
+    "openal32LibSha256": "C72A43092B021ADA44C791951FCE5CE44618B1DF3AA08C43C8C7C5FDC640780C",
+    "openal32DllSha256": "0603C00BB8C96F6B4C88D20DA4BD635EF41708F9963D4D139F53D3B28DEFD557",
+    "importLibraryConfirmedByDumpbin": true
+  },
+  "lime": {
+    "packageVersion": "8.3.2",
+    "sourceNdlRelativeToPackage": "ndll/Windows64/lime.ndll",
+    "sourceNdlSha256": "858D59373224CB0E3CC5A96799E8A6DA1EB31B510975FCAE7BAD87AAC12543CC",
+    "buildOutputNdlSha256": "858D59373224CB0E3CC5A96799E8A6DA1EB31B510975FCAE7BAD87AAC12543CC",
+    "sourceMatchesOutput": true,
+    "openalSoftStringPresent": true,
+    "alcEntryPointStringsPresent": true,
+    "openal32DllNamePresent": false
+  },
+  "cleanBuildEvidence": {
+    "executableImportsOpenAL32Dll": false,
+    "limeNdlImportsOpenAL32Dll": false,
+    "generatedBuildXmlReferencesOpenAL32Lib": false,
+    "conclusion": "OpenAL Soft-related strings exist in Lime native runtime; the exact linkage, embedded source version and provenance could not be established from local package evidence."
+  },
+  "licensingStatus": "OpenAL Soft license text from the pinned linc_openal source is included; it is not sufficient evidence for the exact implementation embedded or used by Lime 8.3.2."
+}

@@ -1,0 +1,561 @@
+﻿{
+    "schemaVersion":  2,
+    "capturedUtc":  "2026-12-12",
+    "package":  "hxCodec 3.0.2",
+    "runtime":  "LibVLC 3.0.18 (VideoLAN), Windows x64",
+    "observedProductVersion":  "3,0,18,0",
+    "sourceRelativeToHaxelib":  "project/vlc/dll/Windows",
+    "buildOutputRelativeToProject":  "bin/windows/bin",
+    "trimmedBy":  "tools/vlc/trim-vlc-plugins.ps1 + tools/vlc/vlc-plugins.txt",
+    "licenseSource":  "Cadena vlc_entry_license__3_0_0f exportada por cada plugin; libvlc/libvlccore: COPYING.LIB de VLC 3.0.18",
+    "payloadOriginal":  {
+                            "dll":  366,
+                            "jar":  2,
+                            "pluginsLGPL":  330,
+                            "pluginsGPL":  34
+                        },
+    "fileCount":  77,
+    "allLicensesLGPL":  true,
+    "allFilesMatchHxCodec":  true,
+    "files":  [
+                  {
+                      "path":  "libvlc.dll",
+                      "bytes":  191096,
+                      "sha256":  "A9340C99206F3388153D85DF4CA94D33B28C60879406CC10FF1FD10EAE16523F",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "libvlccore.dll",
+                      "bytes":  2806392,
+                      "sha256":  "1FED66191A0CDA73B37BA2BC58F6EBAD3EE1EC4F8193608F3AC1D8AD2B97640D",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/access/libfilesystem_plugin.dll",
+                      "bytes":  70776,
+                      "sha256":  "1074ED0713B19008C9D6CF9BAA85215AA8F5F5DE1A3986B757F67D2EC891AD7A",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/access/libidummy_plugin.dll",
+                      "bytes":  41592,
+                      "sha256":  "74329123435229D3A28C2935FB9471C7C2333E75AE82EC94704840ED92521BBC",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/audio_filter/libaudio_format_plugin.dll",
+                      "bytes":  65656,
+                      "sha256":  "CCDEC3BAD40714EB1F5A27946F6C9AD6002524F9E15F0C39733322598FC8D08B",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/audio_filter/libgain_plugin.dll",
+                      "bytes":  41080,
+                      "sha256":  "2C5C751A6627C3FE692C023023D9BFFDBE9050E75257F4C8680BB6AE38E52771",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/audio_filter/libremap_plugin.dll",
+                      "bytes":  47736,
+                      "sha256":  "A064BCC80B1843CA371D120149481D451C0DF89BA41AF56184ACA81DE6F148ED",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/audio_filter/libscaletempo_pitch_plugin.dll",
+                      "bytes":  55416,
+                      "sha256":  "D716A2FAA0D1EA5A8A062AA03234DDEB970B5FB5710742B110FF78F79A601595",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/audio_filter/libscaletempo_plugin.dll",
+                      "bytes":  49272,
+                      "sha256":  "10A17B2469EC355A96D212FCD612ABD7EEB9F59CA6A5DEB9E374041F25AD29F8",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/audio_filter/libsimple_channel_mixer_plugin.dll",
+                      "bytes":  49272,
+                      "sha256":  "18DB2CD6D9B8A3BD009D28CDA5A2D247F7B34E09C8228CD899C5D77ACE8B5368",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/audio_filter/libspeex_resampler_plugin.dll",
+                      "bytes":  52856,
+                      "sha256":  "164E11093FE075A3EF8F007F39701A67E0BAF8E7CE8DFAB5BF7E545CD8126A2D",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/audio_filter/libtrivial_channel_mixer_plugin.dll",
+                      "bytes":  43640,
+                      "sha256":  "B65962043A6DED305728699C632E4123E8AA4B095004DA69C8D069BBE54C0A22",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/audio_filter/libugly_resampler_plugin.dll",
+                      "bytes":  41080,
+                      "sha256":  "1B31CE6DD75338C6D25022AFB5A685C4A0CBB659F6D7F43114B2841AE4567A3F",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/audio_mixer/libfloat_mixer_plugin.dll",
+                      "bytes":  41080,
+                      "sha256":  "9B94EAEAD06C7ECCD779AA14BDBAB01A8A60C1EFA6E8ABFAD84865852A3C26A8",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/audio_mixer/libinteger_mixer_plugin.dll",
+                      "bytes":  44664,
+                      "sha256":  "B93B8770F9A416A8641806454FB92FFE9963C06415E05C8C6CE06BF98182131B",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/audio_output/libadummy_plugin.dll",
+                      "bytes":  39544,
+                      "sha256":  "E7CA03A7F11A1C1B50B34C255A97391176C458A10315A5A2480AB54FCF487752",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/audio_output/libdirectsound_plugin.dll",
+                      "bytes":  62072,
+                      "sha256":  "9BB2580FC8DEAE52AFD6AC22720507E62F53668531E846B53C4A6F5916579C21",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/audio_output/libmmdevice_plugin.dll",
+                      "bytes":  68728,
+                      "sha256":  "AEE6A8135DC9888D9F67DF516A7B923DDAE81AE80448BE26632556B926BABA38",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/audio_output/libwasapi_plugin.dll",
+                      "bytes":  59512,
+                      "sha256":  "D64353BE5E7061906765DB900D0A685923B51D4B16D53CED3663307DF39701D5",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/audio_output/libwaveout_plugin.dll",
+                      "bytes":  59512,
+                      "sha256":  "D94B7824447A064EC1151DE1807292F2C6C8D86B6CDD164F1370BAEE41106196",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/codec/libaraw_plugin.dll",
+                      "bytes":  64632,
+                      "sha256":  "1717D1E08A7D998E2C4420394D9F1F543C37813281CB43A099B0DBEE0AD206DF",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/codec/libavcodec_plugin.dll",
+                      "bytes":  17243256,
+                      "sha256":  "46AD9BB38ADA7293E4798FE4B9497B7EC0FCA986566B1596C7861CD0DD33E328",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/codec/libd3d11va_plugin.dll",
+                      "bytes":  295544,
+                      "sha256":  "E325CE155AA602FBFDA55F6483A635A65B7BE637D2FC8F4C3F3D01286A85A181",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/codec/libddummy_plugin.dll",
+                      "bytes":  65656,
+                      "sha256":  "CE27EADB14138C8B56C7366BD7704CE35B07A812FC8CB84F7B11232FC4B558FE",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/codec/libdxva2_plugin.dll",
+                      "bytes":  252536,
+                      "sha256":  "AD7CF4BA9809FEB279B934DBEFD2086DD6DD9D52D4C307AC702AC5E76F7612E0",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/codec/libflac_plugin.dll",
+                      "bytes":  244344,
+                      "sha256":  "35BF58B92A3A34432172A506D0E97367EF5E5A927613C6B955858480EF96B14A",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/codec/libmpg123_plugin.dll",
+                      "bytes":  420984,
+                      "sha256":  "8763DF6665ACD2139AC1E3E03B3C2D94958EB03B936B4DE2F3E30F1AD2071E0C",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/codec/libopus_plugin.dll",
+                      "bytes":  375928,
+                      "sha256":  "C45B75961AE02F0419AFA25C6CA1DF3A35BBD261CA162D51748C0570867B2FB4",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/codec/libvorbis_plugin.dll",
+                      "bytes":  784504,
+                      "sha256":  "8DC4315CCB4DE4AAA6FCC3F85A11D69896D6AD3AEA60932E1C1BBE8BC6E9C207",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/d3d11/libdirect3d11_filters_plugin.dll",
+                      "bytes":  200312,
+                      "sha256":  "804BD9376D00DCBF5A00C3B3C96C3171A872643FF287F8956169679AE3C9E1C5",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/d3d9/libdirect3d9_filters_plugin.dll",
+                      "bytes":  148600,
+                      "sha256":  "325E8BFF40B2CAD92CEB4D9030406386092C8C59F2A777AC668EE5B7D5CD1234",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/demux/libavi_plugin.dll",
+                      "bytes":  136312,
+                      "sha256":  "D1E8477D2A63B3B962B19A99D422FCEA9D0899CC57659F3BE36A4CB0150F03EC",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/demux/libes_plugin.dll",
+                      "bytes":  70776,
+                      "sha256":  "1F83AF81A4C57AD26DAC115242420383DE5AC2607662AE2BACA4DE586C9283F6",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/demux/libflacsys_plugin.dll",
+                      "bytes":  117880,
+                      "sha256":  "88686016657CF24937FF165256A63FB5433F8F1809DFD5CB91437BDC1AA16F3A",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/demux/libh26x_plugin.dll",
+                      "bytes":  143992,
+                      "sha256":  "7DDC4EB5E11E3242F3BD08014E0CDB004DEFB0217F145CCD4C174B7E0DED8A8F",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/demux/libmkv_plugin.dll",
+                      "bytes":  1744504,
+                      "sha256":  "6612E7E8F89EBA7E66587C044B03E168732102545B5CA4D615282D66F41A98DA",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/demux/libmp4_plugin.dll",
+                      "bytes":  325240,
+                      "sha256":  "AB2A5273162A9BE9C505FBDCD61FC90284F5F7A984553F35F2A25C6BF8AE94F8",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/demux/libogg_plugin.dll",
+                      "bytes":  346744,
+                      "sha256":  "E251E36232A3854FBA8CBCF30C3C882EC93B2AEAD0DDB0E1A08399DE9A295F9E",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/demux/libps_plugin.dll",
+                      "bytes":  72312,
+                      "sha256":  "7B987C53CE45D357C14A1648A80EE5BA79642CA2E9DB161FBB0D3798910C82BE",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/demux/libts_plugin.dll",
+                      "bytes":  623224,
+                      "sha256":  "625295EECCCC2C066ACA47A6F6D297D9E6D538A315DB9C178E3BA1DE56E4BA26",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/demux/libwav_plugin.dll",
+                      "bytes":  50296,
+                      "sha256":  "0356DB1DC2E06B80447B190945B1BB8A8329C1CEA9066FA898FBA89C265547A0",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/packetizer/libpacketizer_copy_plugin.dll",
+                      "bytes":  42104,
+                      "sha256":  "B000F51B61139D1968DFB76353874C5AD95346D5F55F70A169281E38730F6094",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/packetizer/libpacketizer_flac_plugin.dll",
+                      "bytes":  50808,
+                      "sha256":  "72BFA51D495940C5956E46DE0490ECEBDB74DD9F3EA413F7AF88F9CCE132EE5B",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/packetizer/libpacketizer_h264_plugin.dll",
+                      "bytes":  173176,
+                      "sha256":  "5670C2F113D16B0866076BAF9986779DC967E36E699A65650889D323765424BD",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/packetizer/libpacketizer_hevc_plugin.dll",
+                      "bytes":  155256,
+                      "sha256":  "00A9C862AFCC4C1C178B7689776F77C0C21EBCC0539800EAFEEDEC84AE9A7057",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/packetizer/libpacketizer_mpeg4audio_plugin.dll",
+                      "bytes":  93304,
+                      "sha256":  "5BC43B86B7128945D16D3CC558723E20B0605FD12B3C626CBDD42BCE8EF62178",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/packetizer/libpacketizer_mpeg4video_plugin.dll",
+                      "bytes":  55928,
+                      "sha256":  "853DB8534356CAFACFC3EBA47ABB7BED097D3E207CD4C19176BDC6FC704550FF",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/packetizer/libpacketizer_mpegaudio_plugin.dll",
+                      "bytes":  47224,
+                      "sha256":  "418C22519AFC5198CBA5ABA217BCC4F23144E30B44EA04D5DBCF470B3E151B2A",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/packetizer/libpacketizer_mpegvideo_plugin.dll",
+                      "bytes":  55928,
+                      "sha256":  "496D49771BF34B646D750951577032C7F226897A487A60E50B87DBB63A260347",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/stream_filter/libcache_block_plugin.dll",
+                      "bytes":  43640,
+                      "sha256":  "851EB93C90622362FEC4B85EB941B6DB94452AFC24CF138F60A704A500DC687D",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/stream_filter/libcache_read_plugin.dll",
+                      "bytes":  44152,
+                      "sha256":  "C091BB4684B1AD7D4BDE8561F13D7050F746A4703DF8F2665A785E8C5DE27467",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/stream_filter/libprefetch_plugin.dll",
+                      "bytes":  45176,
+                      "sha256":  "818129B34834D23B619DF7298447129B71B215C0927D7AEABB50EB25C0486115",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/stream_filter/libskiptags_plugin.dll",
+                      "bytes":  42104,
+                      "sha256":  "6270C305CB257325193A87E2AF4563885C852BFD0BA44C6D082EFE4809B42FB9",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/text_renderer/libtdummy_plugin.dll",
+                      "bytes":  39544,
+                      "sha256":  "786FCFE1545107DF3E2685283499DD3361062984CB91757F7487D20330AAF6FB",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/video_chroma/libchain_plugin.dll",
+                      "bytes":  69240,
+                      "sha256":  "1A745E0AFAB828BA1128B37F1F0CB8BB094D8B626AB1FE7353C56A588A21CCFE",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/video_chroma/libgrey_yuv_plugin.dll",
+                      "bytes":  45688,
+                      "sha256":  "81FD935A7AC6C3FD0297E46E14F6736D7464301488CD6DB284D97E86139AE62F",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/video_chroma/libi420_10_p010_plugin.dll",
+                      "bytes":  115320,
+                      "sha256":  "66DCABD0848DFB01AFB094B454958306D404B23F4AC1E38EA89E61B64FD296E0",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/video_chroma/libi420_nv12_plugin.dll",
+                      "bytes":  117368,
+                      "sha256":  "EDFB5DEF2DD9D7A0938B9EEE6AE56B10508A708E0E1FA3A358CB72AC0C0053ED",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/video_chroma/libi420_rgb_mmx_plugin.dll",
+                      "bytes":  82552,
+                      "sha256":  "C1693636E07591B13E2127DF39CF8D14040F26A1A79A566F0E6ED2B6DCCBC335",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/video_chroma/libi420_rgb_plugin.dll",
+                      "bytes":  59000,
+                      "sha256":  "A6B337CDC7C18B2306D4C00F8DD5951D24F2A518C4872DF9B38B9F3A0968A6DB",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/video_chroma/libi420_rgb_sse2_plugin.dll",
+                      "bytes":  147064,
+                      "sha256":  "5E4E9ACF89939B58B405960A29785E8CD7B65AF407E93984423FEF49261F9FBA",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/video_chroma/libi420_yuy2_mmx_plugin.dll",
+                      "bytes":  49784,
+                      "sha256":  "A09C7BD36182713808280757337EC828FD0EBCBDE3CC426387CAD5930DCC8EBE",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/video_chroma/libi420_yuy2_plugin.dll",
+                      "bytes":  61048,
+                      "sha256":  "72739AD57DF4C8259CEFF3980129CB2167220AB6F9FF18077685BB1F5DEF495E",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/video_chroma/libi420_yuy2_sse2_plugin.dll",
+                      "bytes":  59512,
+                      "sha256":  "2F424220B2F67D8C577191594BEDEA855A229621C2C5214CC95196ECD93BF10F",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/video_chroma/libi422_i420_plugin.dll",
+                      "bytes":  42616,
+                      "sha256":  "D4D2AED724F558F5F4FACB93AF40B4D7F58ECF8FA2C593CE8E99B265F4552239",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/video_chroma/libi422_yuy2_mmx_plugin.dll",
+                      "bytes":  46200,
+                      "sha256":  "FD0F90318F483B124063827563C4E4F2A8BA1C327C03C8308B01DF707B8F5340",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/video_chroma/libi422_yuy2_plugin.dll",
+                      "bytes":  56440,
+                      "sha256":  "82BE45EAC6C01AFF4539A8B32BD009DC0FFA62287015DB23A8D82AE1E36EBF6B",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/video_chroma/libi422_yuy2_sse2_plugin.dll",
+                      "bytes":  52344,
+                      "sha256":  "8F30967DECCB0B21C1EF85FB499ECC41E27812EC6569B7D29906DAFE3234A9EF",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/video_chroma/librv32_plugin.dll",
+                      "bytes":  40568,
+                      "sha256":  "8D1DC00DE5064A0C6DE15A46B932B73796490A69F905C13C00A9AB3DA714C094",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/video_chroma/libswscale_plugin.dll",
+                      "bytes":  1010808,
+                      "sha256":  "2656C5CB4112C243EC3FDB2C6B1F4FDB9F8258155BE87857DE895EA28FCA957E",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/video_chroma/libyuvp_plugin.dll",
+                      "bytes":  42104,
+                      "sha256":  "C10F487F1DB4F1FC4985E671B1DC3B62FAF8FA50A2887F32D6CE9C6112C308ED",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/video_chroma/libyuy2_i420_plugin.dll",
+                      "bytes":  58488,
+                      "sha256":  "1246084127F73BDD4CC6F54A5B82BB97F1EA098EA4C68FFE7C25247127142D80",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/video_chroma/libyuy2_i422_plugin.dll",
+                      "bytes":  51832,
+                      "sha256":  "B02AA843489359551AA6C773F6C711BBB2AB4C2AC0DF7A21B1438D3DC4BC3C71",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/video_filter/libdeinterlace_plugin.dll",
+                      "bytes":  162936,
+                      "sha256":  "FEFCF1FDFC42A5207F09D0E281E78338A2DFEDE9D6C648B529824C337D575E0C",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/video_filter/libtransform_plugin.dll",
+                      "bytes":  57464,
+                      "sha256":  "CF7D0368E6AE8556E378068D3E2AA7FCEB02CDCBC7E7D26FAD4A432E804355D9",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/video_output/libvdummy_plugin.dll",
+                      "bytes":  42616,
+                      "sha256":  "352358F01C2DBF2E2757E6ECB9CD4DA46D1DD84D40550827C8273F849B0FED20",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  },
+                  {
+                      "path":  "plugins/video_output/libvmem_plugin.dll",
+                      "bytes":  43640,
+                      "sha256":  "57390F8199C56C5CE43E882E2B5D71F0C117866C4913049DE6773AB854930D2A",
+                      "license":  "LGPL-2.1-or-later",
+                      "matchesHxCodec":  true
+                  }
+              ]
+}

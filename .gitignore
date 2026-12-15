@@ -1,0 +1,90 @@
+# ─────────────────────────────────────────────────────────────
+# Chimera Engine — .gitignore
+# ─────────────────────────────────────────────────────────────
+
+# Builds y artefactos generados
+bin/
+export/
+obj/
+*.exe
+*.app
+*.pdb
+*.ilk
+*.idb
+*.exp
+*.lib
+*.dll
+*.so
+*.dylib
+
+# Carpeta de mods de prueba: no se publica, ni siquiera vacía
+mods/
+/mods
+
+# Plataforma Android generada / copia de build
+platform/android/bin/
+.gradle/
+local.properties
+
+# Credenciales y firmas: nunca al repositorio
+.env
+.env.*
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+keystore.properties
+signing.properties
+secrets.*
+*credentials*
+*.token
+
+# Documentación interna (no pública)
+_notas/
+_DIFFS/
+
+# Crash reports y logs de runtime
+crash/
+crash_reports/
+*.log
+performance_log.txt
+dbg_out.txt
+log_arranque.txt
+log_vc.txt
+TESTED.txt
+
+# Backups de archivos
+*.bak
+*.bak?
+*.bak.*
+*_antes.tgz
+*_despues.tgz
+
+# Descargas y cachés
+downloads/
+chimera_downloads/
+cache/
+temp_*.mp4
+temp_*.ogg
+
+# Estado del editor de charts
+charts_export/
+
+# Archivos de sistema y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*.lock
+
+# Cachés de Haxe/Lime
+.haxelib/
+haxe_libraries/
+.direnv/
+*.hxml.user
+*.hxml.bak

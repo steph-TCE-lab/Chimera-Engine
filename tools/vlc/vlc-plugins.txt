@@ -1,0 +1,93 @@
+# Plugins de VLC (libvlc 3.0.18, de hxCodec 3.0.2) que se conservan en la build de Windows.
+# Todos son LGPL 2.1 o posterior. Una línea por plugin: carpeta/nombre (sin "lib" ni "_plugin.dll").
+# Para restaurar uno que un mod necesite, añádelo aquí y vuelve a compilar (ver README, "Video").
+
+# Lectura de archivos locales
+access/filesystem
+access/idummy
+stream_filter/cache_read
+stream_filter/cache_block
+stream_filter/prefetch
+stream_filter/skiptags
+
+# Contenedores: mp4/m4v/m4a/mov, mkv/webm, ogg/ogv, avi, wav, MPEG-TS/PS, mp3/aac/flac sueltos, H.264/H.265 en bruto.
+# FLV, WMV/ASF y otros los abre el demuxer de FFmpeg que va dentro de codec/avcodec.
+demux/mp4
+demux/mkv
+demux/ogg
+demux/avi
+demux/wav
+demux/es
+demux/h26x
+demux/flacsys
+demux/ts
+demux/ps
+
+# Decodificadores (avcodec = FFmpeg 4.4, LGPL: H.264, H.265, VP8, VP9, MPEG-4, Theora, AAC, MP3, Vorbis, Opus...)
+codec/avcodec
+codec/d3d11va
+codec/dxva2
+codec/mpg123
+codec/vorbis
+codec/opus
+codec/flac
+codec/araw
+codec/ddummy
+
+# Empaquetadores
+packetizer/packetizer_h264
+packetizer/packetizer_hevc
+packetizer/packetizer_mpeg4video
+packetizer/packetizer_mpegvideo
+packetizer/packetizer_mpeg4audio
+packetizer/packetizer_mpegaudio
+packetizer/packetizer_flac
+packetizer/packetizer_copy
+
+# Salida de audio y conversión
+audio_output/mmdevice
+audio_output/wasapi
+audio_output/directsound
+audio_output/waveout
+audio_output/adummy
+audio_mixer/float_mixer
+audio_mixer/integer_mixer
+audio_filter/audio_format
+audio_filter/speex_resampler
+audio_filter/ugly_resampler
+audio_filter/trivial_channel_mixer
+audio_filter/simple_channel_mixer
+audio_filter/remap
+audio_filter/scaletempo
+audio_filter/scaletempo_pitch
+audio_filter/gain
+
+# Salida de video a memoria (hxCodec pinta los frames en una textura) y conversión de color
+video_output/vmem
+video_output/vdummy
+video_chroma/chain
+video_chroma/swscale
+video_chroma/rv32
+video_chroma/grey_yuv
+video_chroma/i420_10_p010
+video_chroma/i420_nv12
+video_chroma/i420_rgb
+video_chroma/i420_rgb_mmx
+video_chroma/i420_rgb_sse2
+video_chroma/i420_yuy2
+video_chroma/i420_yuy2_mmx
+video_chroma/i420_yuy2_sse2
+video_chroma/i422_i420
+video_chroma/i422_yuy2
+video_chroma/i422_yuy2_mmx
+video_chroma/i422_yuy2_sse2
+video_chroma/yuvp
+video_chroma/yuy2_i420
+video_chroma/yuy2_i422
+d3d11/direct3d11_filters
+d3d9/direct3d9_filters
+video_filter/deinterlace
+video_filter/transform
+
+# Texto: sin render de subtítulos ni OSD
+text_renderer/tdummy

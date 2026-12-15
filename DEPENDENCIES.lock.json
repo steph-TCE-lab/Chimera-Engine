@@ -1,0 +1,71 @@
+{
+  "formatVersion": 2,
+  "toolchain": {
+    "haxe": "4.3.7",
+    "lime": "8.3.2",
+    "openfl": "9.5.2",
+    "hxcpp": "4.3.2"
+  },
+  "haxelibs": {
+    "actuate": "1.9.0",
+    "box2d": "1.2.4",
+    "flixel": "6.2.0",
+    "flxanimate": "4.0.0",
+    "flixel-addons": "4.0.2",
+    "flixel-ui": "2.6.5",
+    "grig.audio": "0.0.5",
+    "hxaudio": "0.1.0",
+    "tjson": "1.4.0",
+    "hxtea": "1.2.0",
+    "systools": "1.1.0",
+    "hscript": "2.7.0",
+    "hxCodec": "3.0.2",
+    "flixel-waveform": "2.1.2",
+    "haxe-gif": "0.3.3",
+    "hxdiscord_rpc": "1.3.0",
+    "format": "3.8.0",
+    "hscript-iris": "1.1.3",
+    "layout": "1.2.1",
+    "newgrounds": "1.1.5",
+    "SScript": "21.0.1",
+    "stb_ogg_sound": "0.0.2",
+    "TeaScript": "1.0.1",
+    "tink_core": "1.26.0"
+  },
+  "gitHaxelibs": {
+    "linc_luajit": {
+      "url": "https://github.com/nebulazorua/linc_luajit",
+      "haxelibVersion": "0.0.6",
+      "ref": "58429d4b5c934d50b3895ca99b3ac37d0c8dd93d"
+    },
+    "linc_openal": {
+      "url": "https://github.com/snowkit/linc_openal.git",
+      "haxelibVersion": "0.0.0",
+      "ref": "8626b4d8b10dfd33e41cea5debd186cd0e993c25",
+      "submodules": {
+        "lib/openal-android": "9e1f7974dbe36eddf93c1f97b2926b75b63a10aa"
+      }
+    }
+  },
+  "nativeRuntimeArtifacts": {
+    "windowsHxCodecVlc": {
+      "package": "hxCodec 3.0.2",
+      "observedLibVlcProductVersion": "3.0.18.0",
+      "manifest": "licenses/manifests/windows-hxcodec-vlc-payload.json",
+      "manifestSha256": "C37C8842C5EAD3A4CC148BFA44F45EB1C138B472AA9F5B54B48A9B8077C05AC3",
+      "fileCount": 368,
+      "filesCopiedToCleanBuildAndHashMatched": true
+    },
+    "windowsLimeNative": {
+      "package": "lime 8.3.2",
+      "artifact": "bin/windows/bin/lime.ndll",
+      "sha256": "858D59373224CB0E3CC5A96799E8A6DA1EB31B510975FCAE7BAD87AAC12543CC",
+      "evidence": "licenses/manifests/windows-openal-link-evidence.json",
+      "evidenceSha256": "52BD767303E6B0A4E872846902B460092C0E1A34AA0AEBE4B6B450C1308D034D"
+    }
+  },
+  "unresolvedNativeRuntime": [
+    "The pinned hxCodec VLC payload lacks per-plugin license notices and complete provenance; do not redistribute the Windows binary until audited or reduced to a verified subset.",
+    "Lime 8.3.2 lime.ndll contains OpenAL Soft-related strings but local evidence does not establish the exact implementation version, source, or linkage model."
+  ]
+}
