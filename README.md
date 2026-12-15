@@ -1,8 +1,8 @@
 # Chimera Engine v1.0.1
 
-> **Primera versión pública (v1.0.0).** El ejecutable para Windows de 64 bits
+> **Versión v1.0.1.** El ejecutable para Windows de 64 bits
 > está en la página de *Releases* del repositorio como
-> `Chimera Engine v1.zip`: descomprimir, añadir mods en `mods/` y abrir
+> `Chimera Engine v1.0.1.zip`: descomprimir, añadir mods en `mods/` y abrir
 > `ChimeraEngine.exe`. Para compilar desde el código, ver más abajo.
 
 > **Aviso de compatibilidad.** Chimera intenta correr contenido de varios
