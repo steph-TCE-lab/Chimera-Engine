@@ -1,9 +1,16 @@
-# Chimera Engine v1.0.0
+# Chimera Engine v1.0.1
 
 > **Primera versión pública (v1.0.0).** El ejecutable para Windows de 64 bits
 > está en la página de *Releases* del repositorio como
 > `Chimera Engine v1.zip`: descomprimir, añadir mods en `mods/` y abrir
 > `ChimeraEngine.exe`. Para compilar desde el código, ver más abajo.
+
+> **Aviso de compatibilidad.** Chimera intenta correr contenido de varios
+> engines a la vez (Psych, Codename, V-Slice, Leather/Voiid), así que algunos
+> mods pueden fallar o comportarse distinto por diferencias entre esos
+> sistemas. El soporte de **V-Slice** todavía no está completo: es el sistema
+> más nuevo y hay poca información accesible sobre cómo funciona por dentro.
+> Si un mod falla, abre un issue con los datos de la sección *Bugs conocidos*.
 
 Motor de Friday Night Funkin' escrito en **Haxe / HaxeFlixel**, diseñado con un
 objetivo concreto: **correr mods de otros engines sin modificarlos**, con foco
@@ -12,7 +19,7 @@ en rendimiento y sin sacrificar calidad.
 Prioridad de compatibilidad: **Psych Engine** > **V-Slice** > **Codename Engine**.
 Ante conflicto de comportamiento, se replica Psych.
 
-- **Versión actual:** `1.0.0`
+- **Versión actual:** `1.0.1`
 - **Autor:** m28KING
 - **Plataforma verificada:** Windows 10/11 de 64 bits. Otros destinos requieren
   su propio entorno de compilación y pruebas; no se consideran verificados por
